@@ -4613,6 +4613,9 @@ const mainCommentList = document.getElementById('main-comment-list');
             renderCompanyList();
             updateCompanySelector();
 
+            // Re-apply live company identity to any draft loaded before branches finished loading
+            syncActiveCompanyIdentity();
+
             // Retroactive repair: align corporate records with live branch master data
             reconcileCorporateCompanyNames();
         }
@@ -4648,17 +4651,7 @@ const mainCommentList = document.getElementById('main-comment-list');
 
             const digits = (v) => String(v == null ? '' : v).replace(/\D/g, '');
             const clean = (v) => String(v == null ? '' : v).trim();
-
-            const byTrn = new Map();
-            const dupTrn = new Set();
-            companiesData.forEach(c => {
-                const t = digits(c.trn);
-                if (!t) return;
-                if (byTrn.has(t)) { dupTrn.add(t); return; }
-                byTrn.set(t, c);
-            });
-            dupTrn.forEach(t => byTrn.delete(t));
-
+            const soleCompany = companiesData.length === 1 ? companiesData[0] : null;
             let patched = 0;
 
             // 1) Saved drafts (users/{uid}/financial_drafts)
@@ -4667,10 +4660,12 @@ const mainCommentList = document.getElementById('main-comment-list');
                 const writes = [];
                 snap.forEach(ds => {
                     const d = ds.data() || {};
-                    const fd = d.formData || {};
-                    const comp = byTrn.get(digits(fd['vat-trn-no']));
+                    const comp = findLiveCompanyForRecord(d, d, false) || soleCompany;
                     if (!comp) return;
+                    const fd = d.formData || {};
                     const patch = {};
+                    if (comp.id && String(d.companyId || '') !== String(comp.id)) patch.companyId = comp.id;
+                    if (comp.name && d.companyName !== undefined && d.companyName !== comp.name) patch.companyName = comp.name;
                     if (comp.name && clean(fd['company-name']) !== comp.name) patch['formData.company-name'] = comp.name;
                     if (comp.trn && digits(fd['vat-trn-no']) !== digits(comp.trn)) patch['formData.vat-trn-no'] = comp.trn;
                     if (comp.licenceNumber && clean(fd['license-reg-no']) !== clean(comp.licenceNumber)) patch['formData.license-reg-no'] = comp.licenceNumber;
@@ -4683,6 +4678,35 @@ const mainCommentList = document.getElementById('main-comment-list');
                 if (writes.length) await Promise.all(writes);
             } catch (e) { console.warn('reconcile: drafts', e); }
 
+            // 1b) Local-only draft cache
+            try {
+                const localKey = `corp_drafts_${userId || 'default'}`;
+                const localDrafts = JSON.parse(localStorage.getItem(localKey) || '{}');
+                let localChanged = false;
+                Object.keys(localDrafts).forEach(k => {
+                    const d = localDrafts[k];
+                    if (!d) return;
+                    const comp = findLiveCompanyForRecord(d, d, false) || soleCompany;
+                    if (!comp) return;
+                    if (!d.formData) d.formData = {};
+                    if (comp.id && String(d.companyId || '') !== String(comp.id)) { d.companyId = comp.id; localChanged = true; }
+                    if (comp.name) {
+                        if (d.companyName !== undefined && d.companyName !== comp.name) { d.companyName = comp.name; localChanged = true; }
+                        if (d.formData['company-name'] !== comp.name) { d.formData['company-name'] = comp.name; localChanged = true; }
+                    }
+                    if (comp.trn && digits(d.formData['vat-trn-no']) !== digits(comp.trn)) { d.formData['vat-trn-no'] = comp.trn; localChanged = true; }
+                    if (comp.licenceNumber && clean(d.formData['license-reg-no']) !== clean(comp.licenceNumber)) { d.formData['license-reg-no'] = comp.licenceNumber; localChanged = true; }
+                    if (comp.corporateNo && clean(d.formData['corporate-reg-no']) !== clean(comp.corporateNo)) { d.formData['corporate-reg-no'] = comp.corporateNo; localChanged = true; }
+                });
+                if (localChanged) { localStorage.setItem(localKey, JSON.stringify(localDrafts)); patched++; }
+                (allSavedDraftsList || []).forEach(entry => {
+                    const d = localDrafts[entry.name];
+                    if (!d) return;
+                    const nm = (d.formData && d.formData['company-name']) || d.companyName;
+                    if (nm) entry.companyName = nm;
+                });
+            } catch (e) { console.warn('reconcile: local drafts', e); }
+
             // 2) Finalised / confirmed reports (app_data/finalized_corps)
             try {
                 if (finalizedCorpsDocRef) {
@@ -4691,17 +4715,11 @@ const mainCommentList = document.getElementById('main-comment-list');
                         const list = Array.isArray(finSnap.data().list) ? finSnap.data().list : [];
                         let finChanged = false;
                         list.forEach(rec => {
-                            const fd = (rec.data && rec.data.formData) || {};
-                            let comp = null;
-                            if (rec.companyId) {
-                                comp = companiesData.find(c =>
-                                    String(c.id) === String(rec.companyId) ||
-                                    String(c.branchId) === String(rec.companyId)) || null;
-                            }
-                            if (!comp) comp = byTrn.get(digits(fd['vat-trn-no'])) || null;
+                            const comp = findLiveCompanyForRecord(rec, rec.data, false) || soleCompany;
                             if (!comp) return;
                             if (!rec.data) rec.data = {};
                             if (!rec.data.formData) rec.data.formData = {};
+                            if (comp.id && String(rec.companyId || '') !== String(comp.id)) { rec.companyId = comp.id; finChanged = true; }
                             if (comp.name && rec.companyName !== comp.name) { rec.companyName = comp.name; finChanged = true; }
                             if (comp.name && rec.data.formData['company-name'] !== comp.name) { rec.data.formData['company-name'] = comp.name; finChanged = true; }
                             if (comp.trn && digits(rec.data.formData['vat-trn-no']) !== digits(comp.trn)) { rec.data.formData['vat-trn-no'] = comp.trn; finChanged = true; }
@@ -4722,10 +4740,12 @@ const mainCommentList = document.getElementById('main-comment-list');
                 console.info('[corporate] reconciled master data on ' + patched + ' record(s)');
                 try { renderSavedDraftsCards(); } catch (e) {}
                 try { renderCompanyList(); } catch (e) {}
-                try { updateFinalizedBadgeCounts(); renderCompanyWiseCorps(); } catch (e) {}
+                try { updateFinalizedBadgeCounts(); renderCompanyWiseCorps(); renderOriginalCorpMasterList(); } catch (e) {}
+                try { syncActiveCompanyIdentity(); } catch (e) {}
             }
         }
         window.reconcileCorporateCompanyNames = reconcileCorporateCompanyNames;
+
 
         function renderCompanyList() {
             if (!companyListContainer) return;
@@ -5547,6 +5567,7 @@ const mainCommentList = document.getElementById('main-comment-list');
             });
             
             return {
+                companyId: activeCompanyId || '',
                 formData: JSON.parse(JSON.stringify(formData)),
                 ppeData: JSON.parse(JSON.stringify(ppeData || [])),
                 adminExpData: JSON.parse(JSON.stringify(adminExpData || [])),
@@ -5584,8 +5605,64 @@ const mainCommentList = document.getElementById('main-comment-list');
             };
         }
 
+        // Resolve the live VAT branch (company) that a draft/report belongs to.
+        // Prefers an explicit companyId, then a unique TRN, then a unique name.
+        function findLiveCompanyForRecord(rec, data, allowActiveFallback) {
+            const list = companiesData || [];
+            if (!list.length) return null;
+            const d = data || {};
+            const fd = d.formData || {};
+            const digits = (v) => String(v == null ? '' : v).replace(/\D/g, '');
+            const cid = (rec && (rec.companyId || rec.branchId)) || d.companyId || d.branchId;
+            if (cid) {
+                const byId = list.find(c => String(c.id) === String(cid) || String(c.branchId) === String(cid));
+                if (byId) return byId;
+            }
+            const tKey = digits(fd['vat-trn-no']);
+            if (tKey) {
+                const byTrn = list.filter(c => digits(c.trn) === tKey);
+                if (byTrn.length === 1) return byTrn[0];
+            }
+            const rawName = (rec && (rec.companyName || rec.name)) || fd['company-name'] || d.companyName || '';
+            const nKey = companyNameKey(rawName);
+            if (nKey) {
+                const byName = list.filter(c => companyNameKey(c.name) === nKey);
+                if (byName.length === 1) return byName[0];
+                const cKey = companyNameKey(canonicalCompanyName(rawName));
+                if (cKey && cKey !== nKey) {
+                    const byAlias = list.filter(c => companyNameKey(c.name) === cKey);
+                    if (byAlias.length === 1) return byAlias[0];
+                }
+            }
+            if (allowActiveFallback !== false && activeCompanyId) {
+                const cur = list.find(c => String(c.id) === String(activeCompanyId) || String(c.branchId) === String(activeCompanyId));
+                if (cur) return cur;
+            }
+            if (list.length === 1) return list[0];
+            return null;
+        }
+
+        // Re-apply the live branch identity to the currently loaded draft/report.
+        function syncActiveCompanyIdentity() {
+            if (!companiesData || !companiesData.length) return;
+            if (!draftNameInput || !draftNameInput.value) return;
+            const nameEl = document.getElementById('company-name');
+            if (!nameEl) return;
+            const trnEl = document.getElementById('vat-trn-no');
+            const comp = findLiveCompanyForRecord(
+                { companyId: activeCompanyId },
+                { formData: { 'company-name': nameEl.value, 'vat-trn-no': trnEl ? trnEl.value : '' } }
+            );
+            if (!comp) return;
+            activeCompanyId = comp.id;
+            if ((nameEl.value || '') !== (comp.name || '')) nameEl.value = comp.name || '';
+            if (currentActiveCompanyLabel) currentActiveCompanyLabel.textContent = comp.name || '';
+            try { populateEntryCompanySelector(); } catch (e) {}
+            try { populateCompanyPicker(); } catch (e) {}
+        }
+
         // Populates all form fields and state
-        function setFullDraftData(data) {
+        function setFullDraftData(data, meta) {
             if (!data) return;
             
             // 1. Restore form fields
@@ -5597,6 +5674,24 @@ const mainCommentList = document.getElementById('main-comment-list');
                 });
             }
             
+            // 1b. Keep company identity aligned with the live VAT branch master data
+            const liveMeta = meta || {};
+            const liveComp = findLiveCompanyForRecord(liveMeta, data);
+            if (liveComp) {
+                const curText = (id) => {
+                    const el = document.getElementById(id);
+                    return el ? String(el.value || '').trim() : '';
+                };
+                activeCompanyId = liveComp.id;
+                setVal('company-name', liveComp.name || '');
+                if (liveComp.trn && (!liveMeta.isFinalized || !curText('vat-trn-no'))) setVal('vat-trn-no', liveComp.trn);
+                if (liveComp.licenceNumber && (!liveMeta.isFinalized || !curText('license-reg-no'))) setVal('license-reg-no', liveComp.licenceNumber);
+                if (liveComp.corporateNo && (!liveMeta.isFinalized || !curText('corporate-reg-no'))) setVal('corporate-reg-no', liveComp.corporateNo);
+                if (currentActiveCompanyLabel) currentActiveCompanyLabel.textContent = liveComp.name || '';
+                try { populateEntryCompanySelector(); } catch (e) {}
+                try { populateCompanyPicker(); } catch (e) {}
+            }
+
             // 2. Restore modal data states (deep clone to detach references)
             ppeData = data.ppeData ? JSON.parse(JSON.stringify(data.ppeData)) : ppeData;
             adminExpData = data.adminExpData ? JSON.parse(JSON.stringify(data.adminExpData)) : adminExpData;
@@ -7639,7 +7734,7 @@ const mainCommentList = document.getElementById('main-comment-list');
             if (!report || !report.data) return;
             rememberLastOpened('finalized', reportId);
 
-            setFullDraftData(report.data);
+            setFullDraftData(report.data, { companyId: report.companyId, companyName: report.companyName, isFinalized: true });
             if (draftNameInput) draftNameInput.value = report.draftName;
             if (activeDraftNameText) activeDraftNameText.textContent = report.draftName;
             if (activeDraftNameBadge) activeDraftNameBadge.classList.remove('hidden');
@@ -7659,7 +7754,7 @@ const mainCommentList = document.getElementById('main-comment-list');
             if (activePeriodBadge) activePeriodBadge.classList.remove('hidden');
             syncCorporatePeriod();
 
-            const compName = report.companyName || (report.data.formData && report.data.formData['company-name']);
+            const compName = (document.getElementById('company-name') ? document.getElementById('company-name').value : '') || report.companyName;
             if (compName && currentActiveCompanyLabel) {
                 currentActiveCompanyLabel.textContent = compName;
             }
@@ -8425,7 +8520,7 @@ const mainCommentList = document.getElementById('main-comment-list');
                 if (activePeriodBadge) activePeriodBadge.classList.remove('hidden');
                 syncCorporatePeriod();
 
-                const compName = (loadedData.formData && loadedData.formData['company-name']) || loadedData.companyName;
+                const compName = (document.getElementById('company-name') ? document.getElementById('company-name').value : '') || loadedData.companyName;
                 if (compName && currentActiveCompanyLabel) {
                     currentActiveCompanyLabel.textContent = compName;
                 }
@@ -12425,6 +12520,7 @@ renderMainCommentsList(); // Clear comment list on new form
         window.addEventListener('message', (e) => {
             if (e.origin !== window.location.origin) return;
             if (e.data && e.data.type === 'corp-refresh') {
+                corporateNamesReconciled = false;
                 loadCompanies();
                 loadFinalizedCorps();
                 loadCorporateHistory();
