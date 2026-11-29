@@ -875,6 +875,12 @@
                                 </form>
                             </div>
                             <div class="mt-8">
+                                <div class="mb-3 rounded-lg border border-amber-200 bg-amber-50 p-3">
+                                    <p class="text-xs text-amber-800 mb-2">If a branch was renamed and old VAT vouchers still show the previous name, rewrite the database records here.</p>
+                                    <button onclick="window.repairBranchRenames && window.repairBranchRenames()" class="bg-amber-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-amber-700 w-full text-left">
+                                        <i class="fas fa-wrench mr-2"></i> Repair old branch names in database
+                                    </button>
+                                </div>
                                 <button onclick="toggleBranchList()" class="bg-gray-200 text-gray-800 font-bold py-2 px-4 rounded-lg hover:bg-gray-300 w-full text-left flex justify-between items-center">
                                     <span>Details of Branches</span>
                                     <i class="fas fa-chevron-down"></i>
@@ -6073,6 +6079,75 @@
                 }
             }
 
+            // ------------------------------------------------------------------
+            // One-time repair: rewrite old branch names in Firestore to the live
+            // branch names (for renames made before the automatic cascade existed).
+            // ------------------------------------------------------------------
+            window.repairBranchRenames = async function () {
+                if (!window.currentUserId) { customAlert('Please sign in first.', 'Repair'); return; }
+                const branches = window.branchList || [];
+                if (!branches.length) { customAlert('No branches loaded. Open Manage Branches first.', 'Repair'); return; }
+
+                const norm = (v) => String(v == null ? '' : v).trim().toLowerCase().replace(/\s+/g, ' ');
+                const liveSet = new Set(branches.map(b => norm(b.name)));
+                const cols = ['salesVouchers', 'purchaseVouchers', 'paymentVouchers', 'receiptVouchers',
+                    'importVouchers', 'exportVouchers', 'worksheets', 'vatSubmissionRecords', 'vatRefunds', 'customers', 'importHistory'];
+                const orphans = new Map();
+                for (const col of cols) {
+                    try {
+                        const snap = await getDocs(collection(db, path(col)));
+                        snap.forEach(d => {
+                            const b = d.data() && d.data().branch;
+                            if (!b) return;
+                            if (!liveSet.has(norm(b))) orphans.set(b, (orphans.get(b) || 0) + 1);
+                        });
+                    } catch (err) { /* ignore unreadable collections */ }
+                }
+
+                if (!orphans.size) {
+                    customAlert('All records already use the current branch names. Nothing to repair.', 'Repair');
+                    return;
+                }
+
+                const orphanList = [...orphans.keys()];
+                const guide = orphanList.map(o => `- ${o} (${orphans.get(o)} records)`).join('\n');
+                let pairs = [];
+                if (branches.length === 1) {
+                    if (!confirm(`Found ${orphanList.length} old branch name(s) that do not match the current branch:\n\n${guide}\n\nMove all of them to "${branches[0].name}"?`)) return;
+                    pairs = orphanList.map(o => [o, branches[0].name]);
+                } else {
+                    const answer = prompt(
+                        'Found these old branch names:\n' + guide +
+                        '\n\nEnter mappings as  OLD NAME => CURRENT BRANCH NAME  (one per line):',
+                        orphanList[0] + ' => '
+                    );
+                    if (!answer) return;
+                    pairs = answer.split(/\n+/)
+                        .map(l => l.split('=>').map(x => x.trim()))
+                        .filter(p => p.length === 2 && p[0] && p[1]);
+                }
+
+                let done = 0;
+                for (const [oldName, newName] of pairs) {
+                    const target = branches.find(b => norm(b.name) === norm(newName));
+                    if (!target) { customAlert(`Branch "${newName}" not found.`, 'Repair'); continue; }
+                    try {
+                        await propagateBranchRename(target.id, { id: target.id, name: oldName }, { ...target });
+                        try {
+                            const hist = Array.isArray(target.nameHistory) ? target.nameHistory.slice() : [];
+                            if (!hist.includes(oldName)) hist.push(oldName);
+                            await updateDoc(doc(db, path('branches'), target.id), { nameHistory: hist });
+                            target.nameHistory = hist;
+                        } catch (_) { /* history is best-effort */ }
+                        done++;
+                    } catch (err) {
+                        console.warn('repair failed for', oldName, err);
+                    }
+                }
+                customAlert(`Repair complete. ${done} old name mapping(s) applied to the database.`, 'Repair');
+                if (typeof window.reloadCorporateSection === 'function') window.reloadCorporateSection();
+            };
+
             const saveOrUpdateFormData = (formId, collectionName) => {
                 const form = document.getElementById(formId);
                 if (!form) return;
@@ -6462,10 +6537,27 @@
                             
                         } else {
                             if (docId) {
-                                const oldBranch = collectionName === 'branches'
+                                let oldBranch = collectionName === 'branches'
                                     ? ((window.branchList || []).find(b => String(b.id) === String(docId)) || null)
                                     : null;
+                                if (collectionName === 'branches' && !oldBranch) {
+                                    try {
+                                        const cur = await getDoc(doc(db, path('branches'), docId));
+                                        if (cur.exists()) oldBranch = { id: docId, ...cur.data() };
+                                    } catch (err) { /* ignore */ }
+                                }
+                                if (collectionName === 'branches' && oldBranch) {
+                                    const oldNameRaw = String(oldBranch.name || '');
+                                    const newNameRaw = String(data.name || '');
+                                    if (oldNameRaw && oldNameRaw !== newNameRaw) {
+                                        const hist = Array.isArray(oldBranch.nameHistory) ? oldBranch.nameHistory.slice()
+                                            : (oldBranch.nameHistory ? [oldBranch.nameHistory] : []);
+                                        if (!hist.includes(oldNameRaw)) hist.push(oldNameRaw);
+                                        data.nameHistory = hist;
+                                    }
+                                }
                                 await updateDoc(doc(db, path(collectionName), docId), data);
+
                                 if (collectionName === 'branches' && oldBranch) {
                                     try {
                                         await propagateBranchRename(docId, oldBranch, data);
@@ -10812,7 +10904,7 @@
         // ── Release version ──────────────────────────────────────────────────────
 // Bump APP_VERSION for every release (1.2 → 1.3 → …). It drives the shown
 // version, the corporate iframe URL (cache-busting) and future PWA updates.
-const APP_VERSION = '1.25';
+const APP_VERSION = '1.26';
 const CORP_BUILD_VERSION = APP_VERSION;
         let _corpPrevActiveLink = null;
         window.openCorporateSection = () => {

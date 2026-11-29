@@ -4584,6 +4584,7 @@ const mainCommentList = document.getElementById('main-comment-list');
                         trn: b.trnNumber || profile.trn || '',
                         licenceNumber: b.licenceNumber || profile.licenceNumber || '',
                         corporateNo: b.corporateNo || profile.corporateNo || '',
+                        nameHistory: Array.isArray(b.nameHistory) ? b.nameHistory : (Array.isArray(profile.nameHistory) ? profile.nameHistory : []),
                         corporatePeriodStart: b.corporatePeriodStart || profile.corporatePeriodStart || '',
                         corporatePeriodEnd: b.corporatePeriodEnd || profile.corporatePeriodEnd || '',
                         vatFilingPeriodStart: b.vatFilingPeriodStart || profile.vatFilingPeriodStart || '',
@@ -12521,6 +12522,7 @@ renderMainCommentsList(); // Clear comment list on new form
             if (e.origin !== window.location.origin) return;
             if (e.data && e.data.type === 'corp-refresh') {
                 corporateNamesReconciled = false;
+                window.__vatVoucherCache = {};
                 loadCompanies();
                 loadFinalizedCorps();
                 loadCorporateHistory();
@@ -13777,6 +13779,7 @@ renderMainCommentsList(); // Clear comment list on new form
             }
         }
 
+        window.unlockVatField = unlockVatField;
         async function fetchVatPeriodTotals(companyName, startStr, endStr) {
             if (!userId) return { ok: false, message: 'Sign in to sync with the VAT app.' };
             if (!companyName) return { ok: false, message: 'Select a company first.' };
@@ -13812,6 +13815,24 @@ renderMainCommentsList(); // Clear comment list on new form
             const voucherCache = (window.__vatVoucherCache = window.__vatVoucherCache || {});
             const CACHE_TTL_MS = 5 * 60 * 1000;
 
+            // Accept the live branch name plus any previous names recorded on the branch.
+            const nameAliases = (() => {
+                const list = [companyName];
+                try {
+                    const comp = (companiesData || []).find(c => companyNameKey(c.name) === companyNameKey(companyName));
+                    if (comp && Array.isArray(comp.nameHistory)) {
+                        comp.nameHistory.forEach(n => { if (n) list.push(n); });
+                    }
+                } catch (_) {}
+                const seen = new Set();
+                return list.filter(n => {
+                    const k = norm(n);
+                    if (!k || seen.has(k)) return false;
+                    seen.add(k);
+                    return true;
+                });
+            })();
+
             const fetchCol = async (col) => {
                 const cacheKey = col + "|" + norm(companyName);
                 const cached = voucherCache[cacheKey];
@@ -13820,13 +13841,15 @@ renderMainCommentsList(); // Clear comment list on new form
                 const paths = [`users/${userId}/${col}`, col];
                 let rows = [];
 
-                // 1. Indexed exact match, as the app has always tried.
+                // 1. Indexed exact match on the live name and any previous names.
                 for (const p of paths) {
-                    try {
-                        const snap = await getDocs(query(collection(db, p), where("branch", "==", companyName)));
-                        const exact = snap.docs.map(d => d.data());
-                        if (exact.length) { rows = exact; break; }
-                    } catch (e) { /* missing index or path — try the next shape */ }
+                    for (const nm of nameAliases) {
+                        try {
+                            const snap = await getDocs(query(collection(db, p), where("branch", "==", nm)));
+                            snap.docs.forEach(d => rows.push(d.data()));
+                        } catch (e) { /* missing index or path — try the next shape */ }
+                    }
+                    if (rows.length) break;
                 }
 
                 // 2. Loose branch match over the whole collection.
@@ -13834,7 +13857,7 @@ renderMainCommentsList(); // Clear comment list on new form
                     for (const p of paths) {
                         try {
                             const snap = await getDocs(collection(db, p));
-                            const matched = snap.docs.map(d => d.data()).filter(v => branchMatches(v.branch, companyName));
+                            const matched = snap.docs.map(d => d.data()).filter(v => nameAliases.some(nm => branchMatches(v.branch, nm)));
                             if (matched.length) { rows = matched; break; }
                         } catch (e) { /* ignore and try the next shape */ }
                     }
