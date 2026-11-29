@@ -880,6 +880,9 @@
                                     <button onclick="window.repairBranchRenames && window.repairBranchRenames()" class="bg-amber-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-amber-700 w-full text-left">
                                         <i class="fas fa-wrench mr-2"></i> Repair old branch names in database
                                     </button>
+                                    <button onclick="window.debugVatBranches && window.debugVatBranches()" class="mt-2 bg-slate-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-slate-700 w-full text-left">
+                                        <i class="fas fa-stethoscope mr-2"></i> Diagnose VAT branch names
+                                    </button>
                                 </div>
                                 <button onclick="toggleBranchList()" class="bg-gray-200 text-gray-800 font-bold py-2 px-4 rounded-lg hover:bg-gray-300 w-full text-left flex justify-between items-center">
                                     <span>Details of Branches</span>
@@ -6128,24 +6131,86 @@
                 }
 
                 let done = 0;
-                for (const [oldName, newName] of pairs) {
-                    const target = branches.find(b => norm(b.name) === norm(newName));
-                    if (!target) { customAlert(`Branch "${newName}" not found.`, 'Repair'); continue; }
+                const report = [];
+                for (const [oldNameRaw, newNameRaw] of pairs) {
+                    let target = branches.find(b => norm(b.name) === norm(newNameRaw));
+                    let srcName = oldNameRaw;
+                    if (!target) {
+                        const swapped = branches.find(b => norm(b.name) === norm(oldNameRaw));
+                        if (swapped) { target = swapped; srcName = newNameRaw; }
+                    }
+                    if (!target) { report.push(`- "${oldNameRaw}" => "${newNameRaw}": branch not found, skipped`); continue; }
                     try {
-                        await propagateBranchRename(target.id, { id: target.id, name: oldName }, { ...target });
+                        await propagateBranchRename(target.id, { id: target.id, name: srcName }, { ...target });
                         try {
                             const hist = Array.isArray(target.nameHistory) ? target.nameHistory.slice() : [];
-                            if (!hist.includes(oldName)) hist.push(oldName);
+                            if (!hist.includes(srcName)) hist.push(srcName);
                             await updateDoc(doc(db, path('branches'), target.id), { nameHistory: hist });
                             target.nameHistory = hist;
                         } catch (_) { /* history is best-effort */ }
+
+                        // Legacy data may live in top-level collections rather than users/{uid}.
+                        for (const col of cols) {
+                            try {
+                                const snap = await getDocs(query(collection(db, col), where('branch', '==', srcName)));
+                                if (snap.size) {
+                                    for (let i = 0; i < snap.docs.length; i += 400) {
+                                        const batch = writeBatch(db);
+                                        snap.docs.slice(i, i + 400).forEach(d => batch.update(d.ref, { branch: target.name }));
+                                        await batch.commit();
+                                    }
+                                }
+                            } catch (_) { /* top-level may be legacy or read-only */ }
+                        }
+
+                        let remainingOld = 0, nowNamed = 0;
+                        for (const col of cols) {
+                            try {
+                                const oldSnap = await getDocs(query(collection(db, path(col)), where('branch', '==', srcName)));
+                                remainingOld += oldSnap.size;
+                                const newSnap = await getDocs(query(collection(db, path(col)), where('branch', '==', target.name)));
+                                nowNamed += newSnap.size;
+                            } catch (_) { /* skip unreadable */ }
+                        }
                         done++;
+                        report.push(`- "${srcName}" => "${target.name}": ${nowNamed} record(s) now under the new name; ${remainingOld} still under the old name`);
                     } catch (err) {
-                        console.warn('repair failed for', oldName, err);
+                        report.push(`- "${srcName}" => "${target.name}": failed (${err && err.message ? err.message : err})`);
                     }
                 }
-                customAlert(`Repair complete. ${done} old name mapping(s) applied to the database.`, 'Repair');
+                customAlert(`Repair finished: ${done}/${pairs.length} mapping(s) applied.\n\n` + report.join('\n'), 'Repair');
                 if (typeof window.reloadCorporateSection === 'function') window.reloadCorporateSection();
+            };
+
+            window.debugVatBranches = async function () {
+                if (!window.currentUserId) { customAlert('Please sign in first.', 'Diagnostics'); return; }
+                const live = (window.branchList || []).map(b => b.name);
+                const cols = ['salesVouchers', 'purchaseVouchers', 'importVouchers', 'exportVouchers'];
+                const lines = ['User: ' + window.currentUserId, 'Live branches: ' + (live.length ? live.join(' | ') : '(none)')];
+                for (const col of cols) {
+                    for (const colPath of [`users/${window.currentUserId}/${col}`, col]) {
+                        try {
+                            const snap = await getDocs(collection(db, colPath));
+                            if (!snap.size) continue;
+                            const counts = {};
+                            snap.forEach(d => {
+                                const b = (d.data() && d.data().branch) || '(none)';
+                                counts[b] = (counts[b] || 0) + 1;
+                            });
+                            const entries = Object.entries(counts).sort((a, b) => b[1] - a[1]);
+                            lines.push('', colPath + ' - ' + snap.size + ' docs');
+                            entries.slice(0, 12).forEach(([name, n]) => {
+                                const liveMatch = live.some(l => String(l == null ? '' : l).trim().toLowerCase() === String(name).trim().toLowerCase());
+                                lines.push('  ' + (liveMatch ? '[ok]' : '[old]') + ' ' + name + ' : ' + n);
+                            });
+                        } catch (err) {
+                            lines.push('', colPath + ' - read error: ' + (err && err.message ? err.message : err));
+                        }
+                    }
+                }
+                const text = lines.join('\n');
+                console.log('[debugVatBranches]\n' + text);
+                customAlert(text, 'VAT Branch Diagnostics');
             };
 
             const saveOrUpdateFormData = (formId, collectionName) => {
@@ -10904,7 +10969,7 @@
         // ── Release version ──────────────────────────────────────────────────────
 // Bump APP_VERSION for every release (1.2 → 1.3 → …). It drives the shown
 // version, the corporate iframe URL (cache-busting) and future PWA updates.
-const APP_VERSION = '1.26';
+const APP_VERSION = '1.27';
 const CORP_BUILD_VERSION = APP_VERSION;
         let _corpPrevActiveLink = null;
         window.openCorporateSection = () => {
