@@ -284,6 +284,224 @@
             border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #0f172a;
         }
     </style>
+    <style id="ledger-elite-styles">
+        /* ================= Elite ledger UI (presentation only) ================= */
+        .ledger-page {
+            margin: -1.5rem;
+            min-height: calc(100vh - 3.75rem);
+            background: #f8fafc;
+        }
+        .ledger-page:not(.hidden) {
+            display: flex;
+            flex-direction: column;
+        }
+        .ledger-page.hidden { display: none; }
+
+        .ledger-theme-green { background: #ecfdf5; }
+        .ledger-theme-gold  { background: #fdf6e3; }
+        .ledger-theme-slate { background: #f8fafc; }
+
+        .ledger-page .ledger-toolbar {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 0.55rem 0.8rem;
+            padding: 0.7rem 1rem;
+            background: rgba(255, 255, 255, 0.86);
+            -webkit-backdrop-filter: blur(10px);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+            box-shadow: 0 1px 0 rgba(15, 23, 42, 0.03);
+        }
+        .ledger-page .ledger-toolbar > div {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin: 0;
+        }
+        .ledger-page .ledger-toolbar label {
+            margin: 0;
+            font-size: 0.66rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: #64748b;
+            white-space: nowrap;
+        }
+        .ledger-page .ledger-toolbar input[type="date"],
+        .ledger-page .ledger-toolbar input[type="text"],
+        .ledger-page .ledger-toolbar select {
+            height: 2.15rem;
+            margin: 0;
+            padding: 0.2rem 0.6rem;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: #1e293b;
+            background: #fff;
+            border: 1px solid #cbd5e1;
+            border-radius: 0.6rem;
+            box-shadow: none;
+        }
+        .ledger-page .ledger-toolbar button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.4rem;
+            height: 2.15rem;
+            margin: 0;
+            padding: 0 0.85rem;
+            font-size: 0.8rem;
+            font-weight: 700;
+            border-radius: 0.6rem;
+            border: 1px solid transparent;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+        .ledger-page .ledger-toolbar button[onclick^="applyDateFilter"],
+        .ledger-page .ledger-toolbar button[onclick^="applyPartyListFilter"],
+        .ledger-page .ledger-toolbar button[onclick^="applyDetailedLedgerFilter"] {
+            background: #4f46e5; color: #fff;
+        }
+        .ledger-page .ledger-toolbar button[onclick^="applyDateFilter"]:hover,
+        .ledger-page .ledger-toolbar button[onclick^="applyPartyListFilter"]:hover,
+        .ledger-page .ledger-toolbar button[onclick^="applyDetailedLedgerFilter"]:hover { background: #4338ca; }
+
+        .ledger-page .ledger-toolbar button[onclick^="clearDateFilter"],
+        .ledger-page .ledger-toolbar button[onclick^="clearPartyListFilter"],
+        .ledger-page .ledger-toolbar button[onclick^="clearDetailedLedgerFilter"] {
+            background: #e2e8f0; color: #334155;
+        }
+        .ledger-page .ledger-toolbar button[onclick^="clearDateFilter"]:hover,
+        .ledger-page .ledger-toolbar button[onclick^="clearPartyListFilter"]:hover,
+        .ledger-page .ledger-toolbar button[onclick^="clearDetailedLedgerFilter"]:hover { background: #cbd5e1; }
+
+        .ledger-page .ledger-toolbar button[onclick^="toggleLedgerSearch"] {
+            width: 2.15rem; padding: 0;
+            background: #eef2ff; color: #4f46e5;
+        }
+        .ledger-page .ledger-toolbar button[onclick^="toggleLedgerSearch"]:hover { background: #e0e7ff; }
+        .ledger-page .ledger-toolbar button[onclick^="toggleDetailedLedgerSearch"] {
+            background: #eef2ff; color: #4f46e5;
+        }
+        .ledger-page .ledger-toolbar button[onclick^="toggleDetailedLedgerSearch"]:hover { background: #e0e7ff; }
+
+        .ledger-page .ledger-toolbar button[onclick^="exportLedgerToPDF"],
+        .ledger-page .ledger-toolbar button[onclick^="exportDetailedLedgerToPDF"] {
+            background: #fee2e2; color: #b91c1c;
+        }
+        .ledger-page .ledger-toolbar button[onclick^="exportLedgerToPDF"]:hover,
+        .ledger-page .ledger-toolbar button[onclick^="exportDetailedLedgerToPDF"]:hover { background: #fecaca; }
+
+        .ledger-page .ledger-toolbar button[onclick^="exportLedgerToExcel"],
+        .ledger-page .ledger-toolbar button[onclick^="exportDetailedLedgerToExcel"] {
+            background: #dcfce7; color: #15803d;
+        }
+        .ledger-page .ledger-toolbar button[onclick^="exportLedgerToExcel"]:hover,
+        .ledger-page .ledger-toolbar button[onclick^="exportDetailedLedgerToExcel"]:hover { background: #bbf7d0; }
+
+        /* icons for text buttons */
+        .ledger-page .ledger-toolbar button[onclick^="applyDateFilter"]::before,
+        .ledger-page .ledger-toolbar button[onclick^="applyPartyListFilter"]::before,
+        .ledger-page .ledger-toolbar button[onclick^="applyDetailedLedgerFilter"]::before {
+            content: "\f0b0"; font-family: "Font Awesome 6 Free"; font-weight: 900;
+        }
+        .ledger-page .ledger-toolbar button[onclick^="clearDateFilter"]::before,
+        .ledger-page .ledger-toolbar button[onclick^="clearPartyListFilter"]::before,
+        .ledger-page .ledger-toolbar button[onclick^="clearDetailedLedgerFilter"]::before {
+            content: "\f12d"; font-family: "Font Awesome 6 Free"; font-weight: 900;
+        }
+
+        /* icon sizes inside action buttons */
+        .ledger-page .ledger-toolbar button[onclick^="toggleLedgerSearch"] i,
+        .ledger-page .ledger-toolbar button[onclick^="toggleDetailedLedgerSearch"] i,
+        .ledger-page .ledger-toolbar button[onclick^="exportLedgerToPDF"] i,
+        .ledger-page .ledger-toolbar button[onclick^="exportLedgerToExcel"] i,
+        .ledger-page .ledger-toolbar button[onclick^="exportDetailedLedgerToPDF"] i,
+        .ledger-page .ledger-toolbar button[onclick^="exportDetailedLedgerToExcel"] i {
+            font-size: 1rem;
+        }
+
+        /* summary chips */
+        .ledger-page .ledger-toolbar .total-box {
+            background: #ffffff;
+            border: 1px solid rgba(15, 23, 42, 0.10);
+            padding: 0.35rem 0.7rem;
+            border-radius: 0.7rem;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #334155;
+            white-space: nowrap;
+            box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        }
+        .ledger-theme-green .ledger-toolbar .total-box { border-color: #a7f3d0; color: #065f46; }
+        .ledger-theme-gold  .ledger-toolbar .total-box { border-color: #fde68a; color: #92400e; }
+
+        /* search strip */
+        .ledger-page > [id$="search-container"] {
+            margin: 0.6rem 1rem;
+        }
+
+        /* data table */
+        .ledger-page .ledger-table-wrap { flex: 1 1 auto; overflow-x: auto; min-height: 0; }
+        .ledger-page table {
+            width: 100%;
+            border-collapse: collapse;
+            background: rgba(255, 255, 255, 0.7);
+        }
+        .ledger-page table thead th {
+            background: rgba(241, 245, 249, 0.95);
+            color: #475569;
+            font-size: 10px !important;
+            font-weight: 800;
+            letter-spacing: 0.03em;
+            text-transform: uppercase;
+            white-space: nowrap;
+        }
+        .ledger-page table td {
+            font-size: 11px !important;
+            color: #1e293b;
+        }
+        .ledger-page table tbody tr:nth-child(even) { background: rgba(255, 255, 255, 0.55); }
+        .ledger-page table tbody tr:hover { background: rgba(238, 242, 255, 0.85); }
+
+        /* pagination */
+        .ledger-page .pagination-controls {
+            margin-top: 0;
+            padding: 0.65rem 1rem;
+            border-top: 1px solid rgba(15, 23, 42, 0.08);
+            background: rgba(255, 255, 255, 0.82);
+            gap: 0.4rem;
+        }
+        .ledger-page .pagination-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.4rem 0.8rem;
+            font-size: 0.78rem;
+        }
+        .ledger-page .page-info {
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #475569;
+        }
+
+        /* spacing for party/receivables/payables content captured inside a full-bleed page */
+        #partyLedgerList-content > #party-ledger-summary,
+        #partyLedgerList-content > p,
+        #partyLedgerList-content > .mb-4,
+        #detailedPartyLedger-content > .grid,
+        #detailedPartyLedger-content > .mb-4,
+        #detailedPartyLedger-content > .flex.items-center.justify-between {
+            margin-left: 1rem;
+            margin-right: 1rem;
+        }
+        #partyLedgerList-content > table,
+        #detailedPartyLedger-content > table {
+            width: 100%;
+        }
+    </style>
 </head>
 <body class="bg-gray-100">
 
@@ -1038,9 +1256,9 @@
                             </form>
                         </div>
                         
-                        <div id="salesLedger-content" class="hidden bg-white p-8 rounded-lg shadow-md overflow-x-auto">
-                            <h2 class="text-2xl font-bold text-gray-800 mb-4">Sales Ledger</h2>
-                            <div class="flex space-x-4 mb-4 items-center">
+                        <div id="salesLedger-content" class="hidden ledger-page ledger-theme-green">
+                            
+                            <div class="ledger-toolbar">
                                 <div class="text-indigo-800 flex space-x-2" id="salesLedger-totals"></div>
                                 <div><label for="sales-start-date" class="text-sm font-medium text-gray-700">Start Date:</label><input type="date" id="sales-start-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
                                 <div><label for="sales-end-date" class="text-sm font-medium text-gray-700">End Date:</label><input type="date" id="sales-end-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
@@ -1069,13 +1287,13 @@
                                 </div>
                                 <span id="sales-search-status" class="text-xs font-semibold text-indigo-700 whitespace-nowrap"></span>
                             </div>
-                            <table class="w-full text-sm"><thead><tr><th>Date</th><th>Customer</th><th>TRN</th><th>Cust Ref</th><th>Our Ref</th><th>Item</th><th>Amount</th><th>VAT</th><th>5% VAT</th><th>View</th><th>Actions</th></tr></thead><tbody id="salesLedger-table"></tbody></table>
+                            <div class="ledger-table-wrap"><table class="w-full text-sm"><thead><tr><th>Date</th><th>Customer</th><th>TRN</th><th>Cust Ref</th><th>Our Ref</th><th>Item</th><th>Amount</th><th>VAT</th><th>5% VAT</th><th>View</th><th>Actions</th></tr></thead><tbody id="salesLedger-table"></tbody></table></div>
                             <div id="salesLedger-pagination" class="pagination-controls"></div>
                         </div>
                         
-                        <div id="purchaseLedger-content" class="hidden bg-white p-8 rounded-lg shadow-md overflow-x-auto">
-                            <h2 class="text-2xl font-bold text-gray-800 mb-4">Purchase Ledger</h2>
-                            <div class="flex space-x-4 mb-4 items-center">
+                        <div id="purchaseLedger-content" class="hidden ledger-page ledger-theme-gold">
+                            
+                            <div class="ledger-toolbar">
                                 <div class="text-indigo-800 flex space-x-2" id="purchaseLedger-totals"></div>
                                 <div><label for="purchase-start-date" class="text-sm font-medium text-gray-700">Start Date:</label><input type="date" id="purchase-start-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
                                 <div><label for="purchase-end-date" class="text-sm font-medium text-gray-700">End Date:</label><input type="date" id="purchase-end-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
@@ -1104,13 +1322,13 @@
                                 </div>
                                 <span id="purchase-search-status" class="text-xs font-semibold text-indigo-700 whitespace-nowrap"></span>
                             </div>
-                            <table class="w-full text-sm"><thead><tr><th>Date</th><th>Customer</th><th>TRN</th><th>Cust Ref</th><th>Our Ref</th><th>Item</th><th>Amount</th><th>VAT</th><th>5% VAT</th><th>View</th><th>Actions</th></tr></thead><tbody id="purchaseLedger-table"></tbody></table>
+                            <div class="ledger-table-wrap"><table class="w-full text-sm"><thead><tr><th>Date</th><th>Customer</th><th>TRN</th><th>Cust Ref</th><th>Our Ref</th><th>Item</th><th>Amount</th><th>VAT</th><th>5% VAT</th><th>View</th><th>Actions</th></tr></thead><tbody id="purchaseLedger-table"></tbody></table></div>
                             <div id="purchaseLedger-pagination" class="pagination-controls"></div>
                         </div>
 
-                        <div id="paymentLedger-content" class="hidden bg-white p-8 rounded-lg shadow-md overflow-x-auto">
-                            <h2 class="text-2xl font-bold text-gray-800 mb-4">Payment Ledger</h2>
-                             <div class="flex space-x-4 mb-4 items-center">
+                        <div id="paymentLedger-content" class="hidden ledger-page ledger-theme-slate">
+                            
+                             <div class="ledger-toolbar">
                                 <div class="text-indigo-800 flex space-x-2" id="paymentLedger-totals"></div>
                                 <div><label for="payment-start-date" class="text-sm font-medium text-gray-700">Start Date:</label><input type="date" id="payment-start-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
                                 <div><label for="payment-end-date" class="text-sm font-medium text-gray-700">End Date:</label><input type="date" id="payment-end-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
@@ -1139,13 +1357,13 @@
                                 </div>
                                 <span id="payment-search-status" class="text-xs font-semibold text-indigo-700 whitespace-nowrap"></span>
                             </div>
-                            <table class="w-full text-sm"><thead><tr><th>Date</th><th>Customer</th><th>Cust Ref</th><th>Our Ref</th><th>Amount</th><th>Bank/Cash</th><th>Against Ref</th><th>On Acct</th><th>Files</th><th>Actions</th></tr></thead><tbody id="paymentLedger-table"></tbody></table>
+                            <div class="ledger-table-wrap"><table class="w-full text-sm"><thead><tr><th>Date</th><th>Customer</th><th>Cust Ref</th><th>Our Ref</th><th>Amount</th><th>Bank/Cash</th><th>Against Ref</th><th>On Acct</th><th>Files</th><th>Actions</th></tr></thead><tbody id="paymentLedger-table"></tbody></table></div>
                             <div id="paymentLedger-pagination" class="pagination-controls"></div>
                         </div>
 
-                        <div id="receiptLedger-content" class="hidden bg-white p-8 rounded-lg shadow-md overflow-x-auto">
-                            <h2 class="text-2xl font-bold text-gray-800 mb-4">Receipt Ledger</h2>
-                            <div class="flex space-x-4 mb-4 items-center">
+                        <div id="receiptLedger-content" class="hidden ledger-page ledger-theme-slate">
+                            
+                            <div class="ledger-toolbar">
                                 <div class="text-indigo-800 flex space-x-2" id="receiptLedger-totals"></div>
                                 <div><label for="receipt-start-date" class="text-sm font-medium text-gray-700">Start Date:</label><input type="date" id="receipt-start-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
                                 <div><label for="receipt-end-date" class="text-sm font-medium text-gray-700">End Date:</label><input type="date" id="receipt-end-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
@@ -1174,13 +1392,13 @@
                                 </div>
                                 <span id="receipt-search-status" class="text-xs font-semibold text-indigo-700 whitespace-nowrap"></span>
                             </div>
-                            <table class="w-full text-sm"><thead><tr><th>Date</th><th>Customer</th><th>Cust Ref</th><th>Our Ref</th><th>Amount</th><th>Bank/Cash</th><th>Against Ref</th><th>On Acct</th><th>Files</th><th>Actions</th></tr></thead><tbody id="receiptLedger-table"></tbody></table>
+                            <div class="ledger-table-wrap"><table class="w-full text-sm"><thead><tr><th>Date</th><th>Customer</th><th>Cust Ref</th><th>Our Ref</th><th>Amount</th><th>Bank/Cash</th><th>Against Ref</th><th>On Acct</th><th>Files</th><th>Actions</th></tr></thead><tbody id="receiptLedger-table"></tbody></table></div>
                             <div id="receiptLedger-pagination" class="pagination-controls"></div>
                         </div>
 
-                        <div id="importLedger-content" class="hidden bg-white p-8 rounded-lg shadow-md overflow-x-auto">
-                            <h2 class="text-2xl font-bold text-gray-800 mb-4">Import Ledger</h2>
-                             <div class="flex space-x-4 mb-4 items-center">
+                        <div id="importLedger-content" class="hidden ledger-page ledger-theme-gold">
+                            
+                             <div class="ledger-toolbar">
                                 <div class="text-indigo-800 flex space-x-2" id="importLedger-totals"></div>
                                 <div><label for="import-start-date" class="text-sm font-medium text-gray-700">Start Date:</label><input type="date" id="import-start-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
                                 <div><label for="import-end-date" class="text-sm font-medium text-gray-700">End Date:</label><input type="date" id="import-end-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
@@ -1209,13 +1427,13 @@
                                 </div>
                                 <span id="import-search-status" class="text-xs font-semibold text-indigo-700 whitespace-nowrap"></span>
                             </div>
-                            <table class="w-full text-sm"><thead><tr><th>Date</th><th>Customer</th><th>ED Ref</th><th>Our Ref</th><th>Item</th><th>Amount</th><th>VAT</th><th>Files</th><th>Actions</th></tr></thead><tbody id="importLedger-table"></tbody></table>
+                            <div class="ledger-table-wrap"><table class="w-full text-sm"><thead><tr><th>Date</th><th>Customer</th><th>ED Ref</th><th>Our Ref</th><th>Item</th><th>Amount</th><th>VAT</th><th>Files</th><th>Actions</th></tr></thead><tbody id="importLedger-table"></tbody></table></div>
                             <div id="importLedger-pagination" class="pagination-controls"></div>
                         </div>
 
-                        <div id="exportLedger-content" class="hidden bg-white p-8 rounded-lg shadow-md overflow-x-auto">
-                            <h2 class="text-2xl font-bold text-gray-800 mb-4">Export Ledger</h2>
-                            <div class="flex space-x-4 mb-4 items-center">
+                        <div id="exportLedger-content" class="hidden ledger-page ledger-theme-green">
+                            
+                            <div class="ledger-toolbar">
                                 <div class="text-indigo-800 flex space-x-2" id="exportLedger-totals"></div>
                                 <div><label for="export-start-date" class="text-sm font-medium text-gray-700">Start Date:</label><input type="date" id="export-start-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
                                 <div><label for="export-end-date" class="text-sm font-medium text-gray-700">End Date:</label><input type="date" id="export-end-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
@@ -1244,13 +1462,13 @@
                                 </div>
                                 <span id="export-search-status" class="text-xs font-semibold text-indigo-700 whitespace-nowrap"></span>
                             </div>
-                            <table class="w-full text-sm"><thead><tr><th>Date</th><th>Customer</th><th>ED Ref</th><th>Our Ref</th><th>Item</th><th>Amount</th><th>Inv. Count</th><th>Files</th><th>Actions</th></tr></thead><tbody id="exportLedger-table"></tbody></table>
+                            <div class="ledger-table-wrap"><table class="w-full text-sm"><thead><tr><th>Date</th><th>Customer</th><th>ED Ref</th><th>Our Ref</th><th>Item</th><th>Amount</th><th>Inv. Count</th><th>Files</th><th>Actions</th></tr></thead><tbody id="exportLedger-table"></tbody></table></div>
                             <div id="exportLedger-pagination" class="pagination-controls"></div>
                         </div>
 
-                        <div id="vatRefundLedger-content" class="hidden bg-white p-8 rounded-lg shadow-md overflow-x-auto">
-                            <h2 class="text-2xl font-bold text-gray-800 mb-4">VAT Refund Ledger</h2>
-                            <div class="flex space-x-4 mb-4 items-center">
+                        <div id="vatRefundLedger-content" class="hidden ledger-page ledger-theme-slate">
+                            
+                            <div class="ledger-toolbar">
                                 <div class="text-indigo-800 flex space-x-2" id="vatRefundLedger-totals"></div>
                                 <div><label for="vatRefund-start-date" class="text-sm font-medium text-gray-700">Start Date:</label><input type="date" id="vatRefund-start-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
                                 <div><label for="vatRefund-end-date" class="text-sm font-medium text-gray-700">End Date:</label><input type="date" id="vatRefund-end-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
@@ -1279,13 +1497,13 @@
                                 </div>
                                 <span id="vatRefund-search-status" class="text-xs font-semibold text-indigo-700 whitespace-nowrap"></span>
                             </div>
-                            <table class="w-full text-sm"><thead><tr><th>Filing Date</th><th>Amount Received</th><th>Actions</th></tr></thead><tbody id="vatRefundLedger-table"></tbody></table>
+                            <div class="ledger-table-wrap"><table class="w-full text-sm"><thead><tr><th>Filing Date</th><th>Amount Received</th><th>Actions</th></tr></thead><tbody id="vatRefundLedger-table"></tbody></table></div>
                             <div id="vatRefundLedger-pagination" class="pagination-controls"></div>
                         </div>
                         
-                        <div id="partyLedgerList-content" class="hidden bg-white p-8 rounded-lg shadow-md overflow-x-auto">
-                            <h2 class="text-2xl font-bold text-gray-800 mb-4">Customer & Branch Ledgers</h2>
-                            <div class="flex flex-wrap items-end gap-4 mb-6 bg-white p-4 rounded-lg border border-gray-200 shadow-sm">
+                        <div id="partyLedgerList-content" class="hidden ledger-page ledger-theme-slate">
+                            
+                            <div class="ledger-toolbar">
                                 <div>
                                     <label class="block text-xs font-bold text-gray-700 uppercase">Start Date</label>
                                     <input type="date" id="party-list-start-date" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 text-sm">
@@ -1340,13 +1558,13 @@
                             </table>
                         </div>
 
-                        <div id="detailedPartyLedger-content" class="hidden bg-white p-8 rounded-lg shadow-md overflow-x-auto">
+                        <div id="detailedPartyLedger-content" class="hidden ledger-page ledger-theme-slate">
                             <div class="flex items-center justify-between mb-2">
                                 <h2 class="text-2xl font-bold text-gray-800">Detailed Ledger for: <span id="detailed-ledger-party-name" class="text-indigo-600"></span></h2>
                                 <button type="button" onclick="showForm('partyLedgerList')" class="text-gray-500 hover:text-gray-800 p-2" title="Back to party ledgers" aria-label="Back to party ledgers"><i class="fas fa-times text-xl"></i></button>
                             </div>
 
-                            <div class="flex flex-wrap items-end gap-4 mb-6 bg-gray-50 p-4 rounded-lg border border-gray-200">
+                            <div class="ledger-toolbar">
                                 <div>
                                     <label class="block text-xs font-bold text-gray-700 uppercase">Start Date</label>
                                     <input type="date" id="detailed-ledger-start-date" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 text-sm">
@@ -6842,8 +7060,8 @@
             
                 container.innerHTML = `
                     <span class="page-info">Page ${state.currentPage} of ${totalPages}</span>
-                    <button id="${formPrefix}-prev-btn" class="pagination-btn" ${!canGoPrev ? 'disabled' : ''}>Previous</button>
-                    <button id="${formPrefix}-next-btn" class="pagination-btn" ${!canGoNext ? 'disabled' : ''}>Next</button>
+                    <button id="${formPrefix}-prev-btn" class="pagination-btn" ${!canGoPrev ? 'disabled' : ''}><i class="fas fa-chevron-left"></i><span>Previous</span></button>
+                    <button id="${formPrefix}-next-btn" class="pagination-btn" ${!canGoNext ? 'disabled' : ''}><span>Next</span><i class="fas fa-chevron-right"></i></button>
                 `;
             
                 document.getElementById(`${formPrefix}-prev-btn`).addEventListener('click', () => {
@@ -10994,7 +11212,7 @@
         // ── Release version ──────────────────────────────────────────────────────
 // Bump APP_VERSION for every release (1.2 → 1.3 → …). It drives the shown
 // version, the corporate iframe URL (cache-busting) and future PWA updates.
-const APP_VERSION = '1.28';
+const APP_VERSION = '1.29';
 const CORP_BUILD_VERSION = APP_VERSION;
         let _corpPrevActiveLink = null;
         window.openCorporateSection = () => {
