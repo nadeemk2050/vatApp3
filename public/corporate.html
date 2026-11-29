@@ -361,7 +361,7 @@
         window.firebase = {
             initializeApp,
             getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged,
-            getFirestore, doc, getDoc, setDoc, deleteDoc, onSnapshot, collection, query, where, getDocs, setLogLevel,
+            getFirestore, doc, getDoc, setDoc, deleteDoc, onSnapshot, collection, query, where, getDocs, updateDoc, setLogLevel,
             getAnalytics,
             // Add new auth functions
             createUserWithEmailAndPassword,
@@ -3285,7 +3285,7 @@
         const {
             initializeApp,
             getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged,
-            getFirestore, doc, getDoc, setDoc, deleteDoc, onSnapshot, collection, query, where, getDocs, setLogLevel,
+            getFirestore, doc, getDoc, setDoc, deleteDoc, onSnapshot, collection, query, where, getDocs, updateDoc, setLogLevel,
             getAnalytics, // Added this line
             // Add new auth functions
             createUserWithEmailAndPassword,
@@ -4612,6 +4612,9 @@ const mainCommentList = document.getElementById('main-comment-list');
             if (companiesModal) populateCompanyPicker();
             renderCompanyList();
             updateCompanySelector();
+
+            // Retroactive repair: align corporate records with live branch master data
+            reconcileCorporateCompanyNames();
         }
 
         async function saveCompanies() {
@@ -4629,6 +4632,100 @@ const mainCommentList = document.getElementById('main-comment-list');
                 console.error("Error saving companies to Firestore: ", error);
             }
         }
+
+        // ---------------------------------------------------------------
+        // Retroactive company-name repair
+        // Keeps corporate drafts and finalised reports aligned with the live
+        // VAT branch master data even if a branch was renamed before the
+        // rename cascade existed. Runs once per session.
+        // ---------------------------------------------------------------
+        let corporateNamesReconciled = false;
+
+        async function reconcileCorporateCompanyNames() {
+            if (corporateNamesReconciled) return;
+            if (!userId || !db || !Array.isArray(companiesData) || !companiesData.length) return;
+            corporateNamesReconciled = true;
+
+            const digits = (v) => String(v == null ? '' : v).replace(/\D/g, '');
+            const clean = (v) => String(v == null ? '' : v).trim();
+
+            const byTrn = new Map();
+            const dupTrn = new Set();
+            companiesData.forEach(c => {
+                const t = digits(c.trn);
+                if (!t) return;
+                if (byTrn.has(t)) { dupTrn.add(t); return; }
+                byTrn.set(t, c);
+            });
+            dupTrn.forEach(t => byTrn.delete(t));
+
+            let patched = 0;
+
+            // 1) Saved drafts (users/{uid}/financial_drafts)
+            try {
+                const snap = await getDocs(collection(db, `users/${userId}/financial_drafts`));
+                const writes = [];
+                snap.forEach(ds => {
+                    const d = ds.data() || {};
+                    const fd = d.formData || {};
+                    const comp = byTrn.get(digits(fd['vat-trn-no']));
+                    if (!comp) return;
+                    const patch = {};
+                    if (comp.name && clean(fd['company-name']) !== comp.name) patch['formData.company-name'] = comp.name;
+                    if (comp.trn && digits(fd['vat-trn-no']) !== digits(comp.trn)) patch['formData.vat-trn-no'] = comp.trn;
+                    if (comp.licenceNumber && clean(fd['license-reg-no']) !== clean(comp.licenceNumber)) patch['formData.license-reg-no'] = comp.licenceNumber;
+                    if (comp.corporateNo && clean(fd['corporate-reg-no']) !== clean(comp.corporateNo)) patch['formData.corporate-reg-no'] = comp.corporateNo;
+                    if (Object.keys(patch).length) {
+                        writes.push(updateDoc(ds.ref, patch));
+                        patched++;
+                    }
+                });
+                if (writes.length) await Promise.all(writes);
+            } catch (e) { console.warn('reconcile: drafts', e); }
+
+            // 2) Finalised / confirmed reports (app_data/finalized_corps)
+            try {
+                if (finalizedCorpsDocRef) {
+                    const finSnap = await getDoc(finalizedCorpsDocRef);
+                    if (finSnap.exists()) {
+                        const list = Array.isArray(finSnap.data().list) ? finSnap.data().list : [];
+                        let finChanged = false;
+                        list.forEach(rec => {
+                            const fd = (rec.data && rec.data.formData) || {};
+                            let comp = null;
+                            if (rec.companyId) {
+                                comp = companiesData.find(c =>
+                                    String(c.id) === String(rec.companyId) ||
+                                    String(c.branchId) === String(rec.companyId)) || null;
+                            }
+                            if (!comp) comp = byTrn.get(digits(fd['vat-trn-no'])) || null;
+                            if (!comp) return;
+                            if (!rec.data) rec.data = {};
+                            if (!rec.data.formData) rec.data.formData = {};
+                            if (comp.name && rec.companyName !== comp.name) { rec.companyName = comp.name; finChanged = true; }
+                            if (comp.name && rec.data.formData['company-name'] !== comp.name) { rec.data.formData['company-name'] = comp.name; finChanged = true; }
+                            if (comp.trn && digits(rec.data.formData['vat-trn-no']) !== digits(comp.trn)) { rec.data.formData['vat-trn-no'] = comp.trn; finChanged = true; }
+                            if (comp.licenceNumber && clean(rec.data.formData['license-reg-no']) !== clean(comp.licenceNumber)) { rec.data.formData['license-reg-no'] = comp.licenceNumber; finChanged = true; }
+                            if (comp.corporateNo && clean(rec.data.formData['corporate-reg-no']) !== clean(comp.corporateNo)) { rec.data.formData['corporate-reg-no'] = comp.corporateNo; finChanged = true; }
+                        });
+                        if (finChanged) {
+                            const plain = JSON.parse(JSON.stringify(list));
+                            await setDoc(finalizedCorpsDocRef, { list: plain });
+                            finalizedCorpsData = plain;
+                            patched++;
+                        }
+                    }
+                }
+            } catch (e) { console.warn('reconcile: finalised', e); }
+
+            if (patched) {
+                console.info('[corporate] reconciled master data on ' + patched + ' record(s)');
+                try { renderSavedDraftsCards(); } catch (e) {}
+                try { renderCompanyList(); } catch (e) {}
+                try { updateFinalizedBadgeCounts(); renderCompanyWiseCorps(); } catch (e) {}
+            }
+        }
+        window.reconcileCorporateCompanyNames = reconcileCorporateCompanyNames;
 
         function renderCompanyList() {
             if (!companyListContainer) return;

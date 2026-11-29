@@ -5946,6 +5946,133 @@
                 updateVatComparison(formPrefix);
             };
 
+            // ==========================================================
+            // Branch rename cascade — keeps VAT, Corporate, reports and invoices in sync
+            // ==========================================================
+            async function propagateBranchRename(branchId, oldBranch, newBranch) {
+                if (!window.currentUserId || !oldBranch || !newBranch) return;
+                const uid = window.currentUserId;
+                const oldName = String(oldBranch.name || '');
+                const newName = String(newBranch.name || '');
+                const nameChanged = !!newName && oldName !== newName;
+
+                const trn = String(newBranch.trnNumber || '');
+                const licence = String(newBranch.licenceNumber || '');
+                const corpNo = String(newBranch.corporateNo || '');
+                const trnChanged = String(oldBranch.trnNumber || '') !== trn;
+                const licChanged = String(oldBranch.licenceNumber || '') !== licence;
+                const corpChanged = String(oldBranch.corporateNo || '') !== corpNo;
+
+                if (!nameChanged && !trnChanged && !licChanged && !corpChanged) return;
+
+                const commitAll = async (ops) => {
+                    for (let i = 0; i < ops.length; i += 400) {
+                        const batch = writeBatch(db);
+                        ops.slice(i, i + 400).forEach(({ ref, data }) => batch.update(ref, data));
+                        await batch.commit();
+                    }
+                };
+
+                // 1) Branch-keyed collections (vouchers, worksheets, VAT records, customers)
+                if (nameChanged) {
+                    const cols = ['salesVouchers', 'purchaseVouchers', 'paymentVouchers', 'receiptVouchers',
+                        'importVouchers', 'exportVouchers', 'worksheets', 'vatSubmissionRecords', 'vatRefunds', 'customers', 'importHistory'];
+                    for (const col of cols) {
+                        try {
+                            const snap = await getDocs(query(collection(db, path(col)), where('branch', '==', oldName)));
+                            await commitAll(snap.docs.map(d => ({ ref: d.ref, data: { branch: newName } })));
+                        } catch (err) { console.warn('rename: branch field in ' + col, err); }
+
+                        // Mirrored voucher counterparty name (only on mirror documents)
+                        try {
+                            const snap2 = await getDocs(query(collection(db, path(col)), where('partyName', '==', oldName)));
+                            const ops = snap2.docs
+                                .filter(d => d.data() && d.data().mirroredFrom)
+                                .map(d => ({ ref: d.ref, data: { partyName: newName } }));
+                            await commitAll(ops);
+                        } catch (err) { /* not every collection has partyName */ }
+                    }
+                }
+
+                // 2) Corporate drafts (users/{uid}/financial_drafts)
+                try {
+                    const drafts = await getDocs(collection(db, `users/${uid}/financial_drafts`));
+                    const ops = [];
+                    drafts.docs.forEach(d => {
+                        const dd = d.data() || {};
+                        const fd = dd.formData || {};
+                        const storedName = String(fd['company-name'] || '');
+                        const storedTrn = String(fd['vat-trn-no'] || '');
+                        const belongs = (storedName === oldName) ||
+                            (oldBranch.trnNumber && storedTrn === String(oldBranch.trnNumber));
+                        if (!belongs) return;
+
+                        const patch = {};
+                        if (nameChanged && storedName !== newName) patch['formData.company-name'] = newName;
+                        if (trnChanged && storedTrn !== trn) patch['formData.vat-trn-no'] = trn;
+                        if (licChanged) patch['formData.license-reg-no'] = licence;
+                        if (corpChanged) patch['formData.corporate-reg-no'] = corpNo;
+                        if (Object.keys(patch).length) ops.push({ ref: d.ref, data: patch });
+                    });
+                    await commitAll(ops);
+                } catch (err) { console.warn('rename: corporate drafts', err); }
+
+                // 3) Corporate finalised / confirmed reports (app_data/finalized_corps)
+                try {
+                    const refFin = doc(db, `users/${uid}/app_data`, 'finalized_corps');
+                    const snapFin = await getDoc(refFin);
+                    if (snapFin.exists()) {
+                        const list = snapFin.data().list || [];
+                        let changed = false;
+                        list.forEach(rec => {
+                            const fd = (rec.data && rec.data.formData) || {};
+                            const recName = String(rec.companyName || fd['company-name'] || '');
+                            const recTrn = String(fd['vat-trn-no'] || '');
+                            const belongs = (branchId && String(rec.companyId || '') === String(branchId)) ||
+                                recName === oldName ||
+                                (oldBranch.trnNumber && recTrn === String(oldBranch.trnNumber));
+                            if (!belongs) return;
+
+                            if (!rec.data) rec.data = {};
+                            if (!rec.data.formData) rec.data.formData = {};
+                            if (nameChanged && rec.companyName !== newName) { rec.companyName = newName; changed = true; }
+                            if (nameChanged && rec.data.formData['company-name'] !== newName) { rec.data.formData['company-name'] = newName; changed = true; }
+                            if (trnChanged) { rec.data.formData['vat-trn-no'] = trn; changed = true; }
+                            if (licChanged) { rec.data.formData['license-reg-no'] = licence; changed = true; }
+                            if (corpChanged) { rec.data.formData['corporate-reg-no'] = corpNo; changed = true; }
+                        });
+                        if (changed) await setDoc(refFin, { list: JSON.parse(JSON.stringify(list)) });
+                    }
+                } catch (err) { console.warn('rename: corporate finalised', err); }
+
+                // 4) Corporate company profiles (app_data/companies)
+                try {
+                    const refComp = doc(db, `users/${uid}/app_data`, 'companies');
+                    const snapComp = await getDoc(refComp);
+                    if (snapComp.exists()) {
+                        const list = snapComp.data().list || [];
+                        let changed = false;
+                        list.forEach(c => {
+                            const belongs = (branchId && String(c.branchId || '') === String(branchId)) ||
+                                (c.name === oldName) || (c.name === newName);
+                            if (!belongs) return;
+                            if (nameChanged && c.name !== newName) { c.name = newName; changed = true; }
+                            if (trnChanged && c.trn !== trn) { c.trn = trn; changed = true; }
+                            if (licChanged && c.licenceNumber !== licence) { c.licenceNumber = licence; changed = true; }
+                            if (corpChanged && c.corporateNo !== corpNo) { c.corporateNo = corpNo; changed = true; }
+                        });
+                        if (changed) await setDoc(refComp, { list: JSON.parse(JSON.stringify(list)) });
+                    }
+                } catch (err) { console.warn('rename: company profiles', err); }
+
+                // 5) In-memory state
+                if (nameChanged) {
+                    if (window.selectedBranch === oldName) window.selectedBranch = newName;
+                    const local = (window.branchList || []).find(b => String(b.id) === String(branchId));
+                    if (local) local.name = newName;
+                }
+            }
+
             const saveOrUpdateFormData = (formId, collectionName) => {
                 const form = document.getElementById(formId);
                 if (!form) return;
@@ -6335,7 +6462,17 @@
                             
                         } else {
                             if (docId) {
+                                const oldBranch = collectionName === 'branches'
+                                    ? ((window.branchList || []).find(b => String(b.id) === String(docId)) || null)
+                                    : null;
                                 await updateDoc(doc(db, path(collectionName), docId), data);
+                                if (collectionName === 'branches' && oldBranch) {
+                                    try {
+                                        await propagateBranchRename(docId, oldBranch, data);
+                                    } catch (err) {
+                                        console.warn('Branch rename propagation failed:', err);
+                                    }
+                                }
                                 customAlert('Data updated successfully!', 'Success');
                             } else {
                                 data.createdAt = Timestamp.now(); 
@@ -10675,7 +10812,7 @@
         // ── Release version ──────────────────────────────────────────────────────
 // Bump APP_VERSION for every release (1.2 → 1.3 → …). It drives the shown
 // version, the corporate iframe URL (cache-busting) and future PWA updates.
-const APP_VERSION = '1.22';
+const APP_VERSION = '1.23';
 const CORP_BUILD_VERSION = APP_VERSION;
         let _corpPrevActiveLink = null;
         window.openCorporateSection = () => {
