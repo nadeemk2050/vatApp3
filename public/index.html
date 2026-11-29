@@ -301,7 +301,7 @@
         .ledger-theme-gold  { background: #fdf6e3; }
         .ledger-theme-slate { background: #f8fafc; }
 
-        .ledger-page .ledger-toolbar {
+        .ledger-toolbar {
             position: sticky;
             top: 0;
             z-index: 20;
@@ -316,13 +316,13 @@
             border-bottom: 1px solid rgba(15, 23, 42, 0.08);
             box-shadow: 0 1px 0 rgba(15, 23, 42, 0.03);
         }
-        .ledger-page .ledger-toolbar > div {
+        .ledger-toolbar > div {
             display: flex;
             align-items: center;
             gap: 0.5rem;
             margin: 0;
         }
-        .ledger-page .ledger-toolbar label {
+        .ledger-toolbar label {
             margin: 0;
             font-size: 0.66rem;
             font-weight: 700;
@@ -331,9 +331,9 @@
             color: #64748b;
             white-space: nowrap;
         }
-        .ledger-page .ledger-toolbar input[type="date"],
-        .ledger-page .ledger-toolbar input[type="text"],
-        .ledger-page .ledger-toolbar select {
+        .ledger-toolbar input[type="date"],
+        .ledger-toolbar input[type="text"],
+        .ledger-toolbar select {
             height: 2.15rem;
             margin: 0;
             padding: 0.2rem 0.6rem;
@@ -345,7 +345,7 @@
             border-radius: 0.6rem;
             box-shadow: none;
         }
-        .ledger-page .ledger-toolbar button {
+        .ledger-toolbar button {
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -359,72 +359,72 @@
             border: 1px solid transparent;
             transition: background-color 0.15s ease, color 0.15s ease;
         }
-        .ledger-page .ledger-toolbar button[onclick^="applyDateFilter"],
-        .ledger-page .ledger-toolbar button[onclick^="applyPartyListFilter"],
-        .ledger-page .ledger-toolbar button[onclick^="applyDetailedLedgerFilter"] {
+        .ledger-toolbar button[onclick^="applyDateFilter"],
+        .ledger-toolbar button[onclick^="applyPartyListFilter"],
+        .ledger-toolbar button[onclick^="applyDetailedLedgerFilter"] {
             background: #4f46e5; color: #fff;
         }
-        .ledger-page .ledger-toolbar button[onclick^="applyDateFilter"]:hover,
-        .ledger-page .ledger-toolbar button[onclick^="applyPartyListFilter"]:hover,
-        .ledger-page .ledger-toolbar button[onclick^="applyDetailedLedgerFilter"]:hover { background: #4338ca; }
+        .ledger-toolbar button[onclick^="applyDateFilter"]:hover,
+        .ledger-toolbar button[onclick^="applyPartyListFilter"]:hover,
+        .ledger-toolbar button[onclick^="applyDetailedLedgerFilter"]:hover { background: #4338ca; }
 
-        .ledger-page .ledger-toolbar button[onclick^="clearDateFilter"],
-        .ledger-page .ledger-toolbar button[onclick^="clearPartyListFilter"],
-        .ledger-page .ledger-toolbar button[onclick^="clearDetailedLedgerFilter"] {
+        .ledger-toolbar button[onclick^="clearDateFilter"],
+        .ledger-toolbar button[onclick^="clearPartyListFilter"],
+        .ledger-toolbar button[onclick^="clearDetailedLedgerFilter"] {
             background: #e2e8f0; color: #334155;
         }
-        .ledger-page .ledger-toolbar button[onclick^="clearDateFilter"]:hover,
-        .ledger-page .ledger-toolbar button[onclick^="clearPartyListFilter"]:hover,
-        .ledger-page .ledger-toolbar button[onclick^="clearDetailedLedgerFilter"]:hover { background: #cbd5e1; }
+        .ledger-toolbar button[onclick^="clearDateFilter"]:hover,
+        .ledger-toolbar button[onclick^="clearPartyListFilter"]:hover,
+        .ledger-toolbar button[onclick^="clearDetailedLedgerFilter"]:hover { background: #cbd5e1; }
 
-        .ledger-page .ledger-toolbar button[onclick^="toggleLedgerSearch"] {
+        .ledger-toolbar button[onclick^="toggleLedgerSearch"] {
             width: 2.15rem; padding: 0;
             background: #eef2ff; color: #4f46e5;
         }
-        .ledger-page .ledger-toolbar button[onclick^="toggleLedgerSearch"]:hover { background: #e0e7ff; }
-        .ledger-page .ledger-toolbar button[onclick^="toggleDetailedLedgerSearch"] {
+        .ledger-toolbar button[onclick^="toggleLedgerSearch"]:hover { background: #e0e7ff; }
+        .ledger-toolbar button[onclick^="toggleDetailedLedgerSearch"] {
             background: #eef2ff; color: #4f46e5;
         }
-        .ledger-page .ledger-toolbar button[onclick^="toggleDetailedLedgerSearch"]:hover { background: #e0e7ff; }
+        .ledger-toolbar button[onclick^="toggleDetailedLedgerSearch"]:hover { background: #e0e7ff; }
 
-        .ledger-page .ledger-toolbar button[onclick^="exportLedgerToPDF"],
-        .ledger-page .ledger-toolbar button[onclick^="exportDetailedLedgerToPDF"] {
+        .ledger-toolbar button[onclick^="exportLedgerToPDF"],
+        .ledger-toolbar button[onclick^="exportDetailedLedgerToPDF"] {
             background: #fee2e2; color: #b91c1c;
         }
-        .ledger-page .ledger-toolbar button[onclick^="exportLedgerToPDF"]:hover,
-        .ledger-page .ledger-toolbar button[onclick^="exportDetailedLedgerToPDF"]:hover { background: #fecaca; }
+        .ledger-toolbar button[onclick^="exportLedgerToPDF"]:hover,
+        .ledger-toolbar button[onclick^="exportDetailedLedgerToPDF"]:hover { background: #fecaca; }
 
-        .ledger-page .ledger-toolbar button[onclick^="exportLedgerToExcel"],
-        .ledger-page .ledger-toolbar button[onclick^="exportDetailedLedgerToExcel"] {
+        .ledger-toolbar button[onclick^="exportLedgerToExcel"],
+        .ledger-toolbar button[onclick^="exportDetailedLedgerToExcel"] {
             background: #dcfce7; color: #15803d;
         }
-        .ledger-page .ledger-toolbar button[onclick^="exportLedgerToExcel"]:hover,
-        .ledger-page .ledger-toolbar button[onclick^="exportDetailedLedgerToExcel"]:hover { background: #bbf7d0; }
+        .ledger-toolbar button[onclick^="exportLedgerToExcel"]:hover,
+        .ledger-toolbar button[onclick^="exportDetailedLedgerToExcel"]:hover { background: #bbf7d0; }
 
         /* icons for text buttons */
-        .ledger-page .ledger-toolbar button[onclick^="applyDateFilter"]::before,
-        .ledger-page .ledger-toolbar button[onclick^="applyPartyListFilter"]::before,
-        .ledger-page .ledger-toolbar button[onclick^="applyDetailedLedgerFilter"]::before {
+        .ledger-toolbar button[onclick^="applyDateFilter"]::before,
+        .ledger-toolbar button[onclick^="applyPartyListFilter"]::before,
+        .ledger-toolbar button[onclick^="applyDetailedLedgerFilter"]::before {
             content: "\f0b0"; font-family: "Font Awesome 6 Free"; font-weight: 900;
         }
-        .ledger-page .ledger-toolbar button[onclick^="clearDateFilter"]::before,
-        .ledger-page .ledger-toolbar button[onclick^="clearPartyListFilter"]::before,
-        .ledger-page .ledger-toolbar button[onclick^="clearDetailedLedgerFilter"]::before {
+        .ledger-toolbar button[onclick^="clearDateFilter"]::before,
+        .ledger-toolbar button[onclick^="clearPartyListFilter"]::before,
+        .ledger-toolbar button[onclick^="clearDetailedLedgerFilter"]::before {
             content: "\f12d"; font-family: "Font Awesome 6 Free"; font-weight: 900;
         }
 
         /* icon sizes inside action buttons */
-        .ledger-page .ledger-toolbar button[onclick^="toggleLedgerSearch"] i,
-        .ledger-page .ledger-toolbar button[onclick^="toggleDetailedLedgerSearch"] i,
-        .ledger-page .ledger-toolbar button[onclick^="exportLedgerToPDF"] i,
-        .ledger-page .ledger-toolbar button[onclick^="exportLedgerToExcel"] i,
-        .ledger-page .ledger-toolbar button[onclick^="exportDetailedLedgerToPDF"] i,
-        .ledger-page .ledger-toolbar button[onclick^="exportDetailedLedgerToExcel"] i {
+        .ledger-toolbar button[onclick^="toggleLedgerSearch"] i,
+        .ledger-toolbar button[onclick^="toggleDetailedLedgerSearch"] i,
+        .ledger-toolbar button[onclick^="exportLedgerToPDF"] i,
+        .ledger-toolbar button[onclick^="exportLedgerToExcel"] i,
+        .ledger-toolbar button[onclick^="exportDetailedLedgerToPDF"] i,
+        .ledger-toolbar button[onclick^="exportDetailedLedgerToExcel"] i {
             font-size: 1rem;
         }
 
         /* summary chips */
-        .ledger-page .ledger-toolbar .total-box {
+        .ledger-toolbar .total-box {
             background: #ffffff;
             border: 1px solid rgba(15, 23, 42, 0.10);
             padding: 0.35rem 0.7rem;
@@ -501,6 +501,37 @@
         #detailedPartyLedger-content > table {
             width: 100%;
         }
+
+        /* extra ledger themes */
+        .ledger-theme-rose   { background: #fff1f2; }
+        .ledger-theme-sky    { background: #eff6ff; }
+        .ledger-theme-violet { background: #f5f3ff; }
+
+        /* merged header toolbar */
+        #ledger-top-tools:not(.hidden) {
+            display: flex;
+            align-items: center;
+            min-width: 0;
+        }
+        #ledger-top-tools .ledger-toolbar {
+            position: static;
+            top: auto;
+            z-index: auto;
+            flex: 1 1 auto;
+            min-width: 0;
+            margin: 0;
+            padding: 0;
+            background: transparent;
+            border: 0;
+            box-shadow: none;
+            -webkit-backdrop-filter: none;
+            backdrop-filter: none;
+        }
+        #ledger-top-tools.theme-green  .total-box { border-color: #a7f3d0; color: #065f46; }
+        #ledger-top-tools.theme-gold   .total-box { border-color: #fde68a; color: #92400e; }
+        #ledger-top-tools.theme-rose   .total-box { border-color: #fecdd3; color: #9f1239; }
+        #ledger-top-tools.theme-sky    .total-box { border-color: #bfdbfe; color: #1e40af; }
+        #ledger-top-tools.theme-violet .total-box { border-color: #ddd6fe; color: #5b21b6; }
     </style>
 </head>
 <body class="bg-gray-100">
@@ -637,6 +668,12 @@
             <div class="flex items-center gap-2 px-4 py-2 bg-slate-900 text-white shrink-0">
                 <i class="fas fa-file-alt text-slate-300"></i>
                 <div id="doc-preview-name" class="flex-1 min-w-0 truncate text-sm font-semibold">Document</div>
+                                <div class="flex items-center gap-1 bg-white/10 rounded-md px-1 py-0.5" title="Zoom">
+                    <button type="button" onclick="docPreviewZoom(-1)" title="Zoom out" class="w-7 h-7 flex items-center justify-center rounded hover:bg-white/20"><i class="fas fa-minus text-xs"></i></button>
+                    <button type="button" id="doc-preview-zoom-label" onclick="promptDocPreviewZoom()" title="Click to set zoom" class="min-w-[3.2rem] text-center text-xs font-bold hover:text-indigo-200">100%</button>
+                    <button type="button" onclick="docPreviewZoom(1)" title="Zoom in" class="w-7 h-7 flex items-center justify-center rounded hover:bg-white/20"><i class="fas fa-plus text-xs"></i></button>
+                    <button type="button" onclick="resetDocPreviewZoom()" title="Reset to 100%" class="w-7 h-7 flex items-center justify-center rounded hover:bg-white/20"><i class="fas fa-rotate-left text-xs"></i></button>
+                </div>
                 <button type="button" onclick="downloadPreviewedDocument()" title="Download this file" class="text-xs font-bold bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-md"><i class="fas fa-download mr-1"></i>Download</button>
                 <a id="doc-preview-open" href="#" target="_blank" rel="noopener" title="Open in a new tab" class="text-xs font-bold bg-white/10 hover:bg-white/20 px-2.5 py-1.5 rounded-md"><i class="fas fa-up-right-from-square"></i></a>
                 <button type="button" onclick="closeDocumentPreview()" title="Close preview" class="text-xs font-bold bg-white/10 hover:bg-white/20 px-2.5 py-1.5 rounded-md"><i class="fas fa-times"></i></button>
@@ -753,14 +790,15 @@
 
             <!-- Main Content -->
             <div class="flex-1 flex flex-col overflow-hidden">
-                <header class="bg-white/95 backdrop-blur border-b border-gray-200 px-4 py-3 flex justify-between items-center shadow-sm">
+                <header class="bg-white/95 backdrop-blur border-b border-gray-200 px-4 py-2 flex flex-wrap items-center gap-x-4 gap-y-2 shadow-sm">
                     <div class="flex items-center min-w-0">
                         <button id="menu-btn" class="md:hidden text-gray-600 hover:text-indigo-600 text-2xl p-1 mr-3">
                             <i class="fas fa-bars"></i>
                         </button>
-                        <h1 id="page-title" class="text-xl md:text-2xl font-bold text-gray-800 truncate">Main Dashboard</h1>
+                        <h1 id="page-title" class="text-xl md:text-2xl font-bold text-gray-800 truncate whitespace-nowrap">Main Dashboard</h1>
                     </div>
-                    <div class="flex items-center gap-3">
+                    <div id="ledger-top-tools" class="hidden flex-1 min-w-0"></div>
+                    <div class="flex items-center gap-3 ml-auto">
                         <div class="relative">
                             <i class="fas fa-code-branch absolute left-3 top-1/2 -translate-y-1/2 text-indigo-500 text-xs pointer-events-none"></i>
                             <select id="branch-selector" onchange="selectBranch(this)" class="appearance-none bg-white border border-gray-200 rounded-full py-2 pl-8 pr-9 text-sm font-semibold text-gray-700 shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-400 hover:border-indigo-300 transition cursor-pointer min-w-[180px] max-w-[55vw]"></select>
@@ -830,9 +868,7 @@
                                     <label for="filter-type" class="text-sm font-medium text-gray-700">View</label>
                                     <select id="filter-type" onchange="toggleDashboardFilters('')" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2">
                                         <option value="monthly">Monthly</option>
-                                        <option value="quarterly">Quarterly</option>
-                                        <option value="annually">Annually</option>
-                                        <option value="total">Total Detail</option>
+                                        <option value="total">Full Data</option>
                                         <option value="daterange">Date Range</option>
                                     </select>
                                 </div>
@@ -855,10 +891,7 @@
                                     </div>
                                 </div>
                                 <button onclick="updateBranchDashboard()" class="self-end bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-indigo-700">Go</button>
-                                <button type="button" id="btn-branch-breakup-toggle" onclick="toggleBranchBreakupView()" class="self-end bg-gradient-to-r from-teal-600 to-indigo-600 hover:from-teal-700 hover:to-indigo-700 text-white font-bold py-2 px-4 rounded-lg shadow-sm flex items-center space-x-2 transition cursor-pointer">
-                                    <i class="fas fa-layer-group"></i>
-                                    <span>Multiple Quarters Breakup View</span>
-                                </button>
+
                             </div>
                             <div id="branch-dashboard-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
                                 <!-- Row 1 -->
@@ -1260,8 +1293,8 @@
                             
                             <div class="ledger-toolbar">
                                 <div class="text-indigo-800 flex space-x-2" id="salesLedger-totals"></div>
-                                <div><label for="sales-start-date" class="text-sm font-medium text-gray-700">Start Date:</label><input type="date" id="sales-start-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
-                                <div><label for="sales-end-date" class="text-sm font-medium text-gray-700">End Date:</label><input type="date" id="sales-end-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
+                                <div><input type="date" id="sales-start-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
+                                <div><input type="date" id="sales-end-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
                                 <div><button onclick="applyDateFilter('sales')" class="bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-indigo-700 text-sm">Filter</button></div>
                                 <div><button onclick="clearDateFilter('sales')" class="bg-gray-300 text-gray-700 font-bold py-2 px-4 rounded-lg hover:bg-gray-400 text-sm">Clear</button></div>
                                 <div class="ml-auto flex items-center space-x-3">
@@ -1295,8 +1328,8 @@
                             
                             <div class="ledger-toolbar">
                                 <div class="text-indigo-800 flex space-x-2" id="purchaseLedger-totals"></div>
-                                <div><label for="purchase-start-date" class="text-sm font-medium text-gray-700">Start Date:</label><input type="date" id="purchase-start-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
-                                <div><label for="purchase-end-date" class="text-sm font-medium text-gray-700">End Date:</label><input type="date" id="purchase-end-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
+                                <div><input type="date" id="purchase-start-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
+                                <div><input type="date" id="purchase-end-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
                                 <div><button onclick="applyDateFilter('purchase')" class="bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-indigo-700 text-sm">Filter</button></div>
                                 <div><button onclick="clearDateFilter('purchase')" class="bg-gray-300 text-gray-700 font-bold py-2 px-4 rounded-lg hover:bg-gray-400 text-sm">Clear</button></div>
                                 <div class="ml-auto flex items-center space-x-3">
@@ -1326,12 +1359,12 @@
                             <div id="purchaseLedger-pagination" class="pagination-controls"></div>
                         </div>
 
-                        <div id="paymentLedger-content" class="hidden ledger-page ledger-theme-slate">
+                        <div id="paymentLedger-content" class="hidden ledger-page ledger-theme-rose">
                             
                              <div class="ledger-toolbar">
                                 <div class="text-indigo-800 flex space-x-2" id="paymentLedger-totals"></div>
-                                <div><label for="payment-start-date" class="text-sm font-medium text-gray-700">Start Date:</label><input type="date" id="payment-start-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
-                                <div><label for="payment-end-date" class="text-sm font-medium text-gray-700">End Date:</label><input type="date" id="payment-end-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
+                                <div><input type="date" id="payment-start-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
+                                <div><input type="date" id="payment-end-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
                                 <div><button onclick="applyDateFilter('payment')" class="bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-indigo-700 text-sm">Filter</button></div>
                                 <div><button onclick="clearDateFilter('payment')" class="bg-gray-300 text-gray-700 font-bold py-2 px-4 rounded-lg hover:bg-gray-400 text-sm">Clear</button></div>
                                 <div class="ml-auto flex items-center space-x-3">
@@ -1361,12 +1394,12 @@
                             <div id="paymentLedger-pagination" class="pagination-controls"></div>
                         </div>
 
-                        <div id="receiptLedger-content" class="hidden ledger-page ledger-theme-slate">
+                        <div id="receiptLedger-content" class="hidden ledger-page ledger-theme-sky">
                             
                             <div class="ledger-toolbar">
                                 <div class="text-indigo-800 flex space-x-2" id="receiptLedger-totals"></div>
-                                <div><label for="receipt-start-date" class="text-sm font-medium text-gray-700">Start Date:</label><input type="date" id="receipt-start-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
-                                <div><label for="receipt-end-date" class="text-sm font-medium text-gray-700">End Date:</label><input type="date" id="receipt-end-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
+                                <div><input type="date" id="receipt-start-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
+                                <div><input type="date" id="receipt-end-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
                                 <div><button onclick="applyDateFilter('receipt')" class="bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-indigo-700 text-sm">Filter</button></div>
                                 <div><button onclick="clearDateFilter('receipt')" class="bg-gray-300 text-gray-700 font-bold py-2 px-4 rounded-lg hover:bg-gray-400 text-sm">Clear</button></div>
                                 <div class="ml-auto flex items-center space-x-3">
@@ -1400,8 +1433,8 @@
                             
                              <div class="ledger-toolbar">
                                 <div class="text-indigo-800 flex space-x-2" id="importLedger-totals"></div>
-                                <div><label for="import-start-date" class="text-sm font-medium text-gray-700">Start Date:</label><input type="date" id="import-start-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
-                                <div><label for="import-end-date" class="text-sm font-medium text-gray-700">End Date:</label><input type="date" id="import-end-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
+                                <div><input type="date" id="import-start-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
+                                <div><input type="date" id="import-end-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
                                 <div><button onclick="applyDateFilter('import')" class="bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-indigo-700 text-sm">Filter</button></div>
                                 <div><button onclick="clearDateFilter('import')" class="bg-gray-300 text-gray-700 font-bold py-2 px-4 rounded-lg hover:bg-gray-400 text-sm">Clear</button></div>
                                 <div class="ml-auto flex items-center space-x-3">
@@ -1435,8 +1468,8 @@
                             
                             <div class="ledger-toolbar">
                                 <div class="text-indigo-800 flex space-x-2" id="exportLedger-totals"></div>
-                                <div><label for="export-start-date" class="text-sm font-medium text-gray-700">Start Date:</label><input type="date" id="export-start-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
-                                <div><label for="export-end-date" class="text-sm font-medium text-gray-700">End Date:</label><input type="date" id="export-end-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
+                                <div><input type="date" id="export-start-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
+                                <div><input type="date" id="export-end-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
                                 <div><button onclick="applyDateFilter('export')" class="bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-indigo-700 text-sm">Filter</button></div>
                                 <div><button onclick="clearDateFilter('export')" class="bg-gray-300 text-gray-700 font-bold py-2 px-4 rounded-lg hover:bg-gray-400 text-sm">Clear</button></div>
                                 <div class="ml-auto flex items-center space-x-3">
@@ -1466,12 +1499,12 @@
                             <div id="exportLedger-pagination" class="pagination-controls"></div>
                         </div>
 
-                        <div id="vatRefundLedger-content" class="hidden ledger-page ledger-theme-slate">
+                        <div id="vatRefundLedger-content" class="hidden ledger-page ledger-theme-violet">
                             
                             <div class="ledger-toolbar">
                                 <div class="text-indigo-800 flex space-x-2" id="vatRefundLedger-totals"></div>
-                                <div><label for="vatRefund-start-date" class="text-sm font-medium text-gray-700">Start Date:</label><input type="date" id="vatRefund-start-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
-                                <div><label for="vatRefund-end-date" class="text-sm font-medium text-gray-700">End Date:</label><input type="date" id="vatRefund-end-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
+                                <div><input type="date" id="vatRefund-start-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
+                                <div><input type="date" id="vatRefund-end-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
                                 <div><button onclick="applyDateFilter('vatRefund')" class="bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-indigo-700 text-sm">Filter</button></div>
                                 <div><button onclick="clearDateFilter('vatRefund')" class="bg-gray-300 text-gray-700 font-bold py-2 px-4 rounded-lg hover:bg-gray-400 text-sm">Clear</button></div>
                                 <div class="ml-auto flex items-center space-x-3">
@@ -4499,6 +4532,48 @@
         const DOC_AUDIO_EXT = /\.(mp3|wav|ogg|m4a|aac)$/i;
         const docPreviewState = { url: '', name: '', kind: '' };
 
+        // --- Document preview zoom (click the % to type a value) ---
+        let docPreviewZoomLevel = 1;
+        const DOC_ZOOM_MIN = 0.5, DOC_ZOOM_MAX = 4, DOC_ZOOM_STEP = 0.1;
+        function applyDocPreviewZoom() {
+            const body = document.getElementById('doc-preview-body');
+            const label = document.getElementById('doc-preview-zoom-label');
+            if (label) label.textContent = Math.round(docPreviewZoomLevel * 100) + '%';
+            if (!body) return;
+            const target = body.querySelector('img, iframe, video, audio, canvas, .doc-zoom-target');
+            if (!target) return;
+            try { target.style.zoom = String(docPreviewZoomLevel); } catch (_) {}
+            if (target.tagName === 'IMG') {
+                target.style.maxWidth = docPreviewZoomLevel > 1 ? 'none' : '100%';
+                target.style.maxHeight = docPreviewZoomLevel > 1 ? 'none' : '100%';
+            }
+            body.style.alignItems = docPreviewZoomLevel > 1 ? 'flex-start' : 'center';
+            body.style.justifyContent = docPreviewZoomLevel > 1 ? 'flex-start' : 'center';
+        }
+        function setDocPreviewZoom(z) {
+            const n = Math.min(DOC_ZOOM_MAX, Math.max(DOC_ZOOM_MIN, Number(z) || 1));
+            docPreviewZoomLevel = n;
+            applyDocPreviewZoom();
+        }
+        window.docPreviewZoom = (dir) => setDocPreviewZoom(docPreviewZoomLevel + dir * DOC_ZOOM_STEP);
+        window.resetDocPreviewZoom = () => setDocPreviewZoom(1);
+        window.promptDocPreviewZoom = () => {
+            const input = prompt('Zoom percentage (50 - 400):', String(Math.round(docPreviewZoomLevel * 100)));
+            if (input === null) return;
+            const n = parseFloat(String(input).replace('%', '').trim());
+            if (!isFinite(n) || n <= 0) return;
+            setDocPreviewZoom(n / 100);
+        };
+        (function wireDocPreviewZoomWheel() {
+            const body = document.getElementById('doc-preview-body');
+            if (!body) return;
+            body.addEventListener('wheel', (event) => {
+                if (!event.ctrlKey) return;
+                event.preventDefault();
+                setDocPreviewZoom(docPreviewZoomLevel + (event.deltaY < 0 ? DOC_ZOOM_STEP : -DOC_ZOOM_STEP));
+            }, { passive: false });
+        })();
+
         const isGdriveFileUrl = (url) => /\/api\/v1\/gdrive\/file\//i.test(String(url || ''));
 
         const docPreviewUrl = (url) => {
@@ -4570,6 +4645,7 @@
                 note.innerHTML = '<i class="fas fa-file-circle-question text-3xl mb-3 block text-slate-400"></i>Preview is not available for this file type.<br>Use the <b>Download</b> button above to open it.';
                 body.appendChild(note);
             }
+            setDocPreviewZoom(1);
             overlay.classList.remove('hidden');
             overlay.classList.add('flex');
         };
@@ -7315,11 +7391,11 @@
 
                 if (totalsContainer) {
                     if (collectionName.includes('sales') || collectionName.includes('purchase')) {
-                        totalsContainer.innerHTML = `<div class="total-box">Vouchers: ${totalCount}${filterBadge}</div><div class="total-box">Total Amount: ${totalAmountSum.toFixed(2)}</div> <div class="total-box">Total VAT: ${totalVatSum.toFixed(2)}</div>`;
+                        totalsContainer.innerHTML = `<div class="total-box">VCH: ${totalCount}${filterBadge}</div><div class="total-box">AMOUNT: ${totalAmountSum.toFixed(2)}</div> <div class="total-box">VAT: ${totalVatSum.toFixed(2)}</div>`;
                     } else if (collectionName.includes('import')) {
-                        totalsContainer.innerHTML = `<div class="total-box">Records: ${totalCount}${filterBadge}</div><div class="total-box">Total Amount: ${totalAmountSum.toFixed(2)}</div><div class="total-box">Total VAT: ${totalVatSum.toFixed(2)}</div>`;
+                        totalsContainer.innerHTML = `<div class="total-box">REC: ${totalCount}${filterBadge}</div><div class="total-box">AMOUNT: ${totalAmountSum.toFixed(2)}</div><div class="total-box">VAT: ${totalVatSum.toFixed(2)}</div>`;
                     } else {
-                        totalsContainer.innerHTML = `<div class="total-box">Records: ${totalCount}${filterBadge}</div><div class="total-box">Total Amount: ${totalAmountSum.toFixed(2)}</div>`;
+                        totalsContainer.innerHTML = `<div class="total-box">REC: ${totalCount}${filterBadge}</div><div class="total-box">AMOUNT: ${totalAmountSum.toFixed(2)}</div>`;
                     }
                 }
             
@@ -11121,7 +11197,27 @@
             container.appendChild(newInput);
         };
         
+        // --- Move the active ledger toolbar into the top header (single merged bar) ---
+        let _activeLedgerToolbar = null;
+        function parkLedgerToolbar() {
+            if (_activeLedgerToolbar) {
+                const home = _activeLedgerToolbar._ledgerHomeParent;
+                const next = _activeLedgerToolbar._ledgerHomeNext;
+                if (home) {
+                    try { home.insertBefore(_activeLedgerToolbar, (next && next.parentNode === home) ? next : null); } catch (_) {}
+                }
+            }
+            _activeLedgerToolbar = null;
+            const bar = document.getElementById('ledger-top-tools');
+            if (bar) {
+                bar.innerHTML = '';
+                bar.classList.add('hidden');
+                bar.classList.remove('theme-green', 'theme-gold', 'theme-rose', 'theme-sky', 'theme-violet', 'theme-slate');
+            }
+        }
+
         window.showForm = (formName) => {
+            parkLedgerToolbar();
             const allIds = [
                 'mainDashboard', 'branchDashboard', 'branches', 'customers', 
                 'sales', 'purchase', 'payment', 'receipt', 'import', 'export', 'vatSubmission', 'vatRefund',
@@ -11137,7 +11233,23 @@
             
             const contentElement = document.getElementById(`${formName}-content`);
             if (contentElement) contentElement.classList.remove('hidden');
-            else return; 
+            else return;
+
+            if (contentElement.classList.contains('ledger-page')) {
+                const bar = document.getElementById('ledger-top-tools');
+                const tb = contentElement.querySelector('.ledger-toolbar');
+                if (bar && tb) {
+                    tb._ledgerHomeParent = tb.parentNode;
+                    tb._ledgerHomeNext = tb.nextSibling;
+                    _activeLedgerToolbar = tb;
+                    bar.innerHTML = '';
+                    bar.appendChild(tb);
+                    bar.classList.remove('hidden', 'theme-green', 'theme-gold', 'theme-rose', 'theme-sky', 'theme-violet', 'theme-slate');
+                    ['green', 'gold', 'rose', 'sky', 'violet', 'slate'].forEach(t => {
+                        if (contentElement.classList.contains('ledger-theme-' + t)) bar.classList.add('theme-' + t);
+                    });
+                }
+            } 
 
             if (voucherConfigs[formName]) {
                 const form = document.getElementById(`${formName}-form`);
@@ -11212,7 +11324,7 @@
         // ── Release version ──────────────────────────────────────────────────────
 // Bump APP_VERSION for every release (1.2 → 1.3 → …). It drives the shown
 // version, the corporate iframe URL (cache-busting) and future PWA updates.
-const APP_VERSION = '1.29';
+const APP_VERSION = '1.30';
 const CORP_BUILD_VERSION = APP_VERSION;
         let _corpPrevActiveLink = null;
         window.openCorporateSection = () => {
