@@ -532,6 +532,53 @@
         #ledger-top-tools.theme-rose   .total-box { border-color: #fecdd3; color: #9f1239; }
         #ledger-top-tools.theme-sky    .total-box { border-color: #bfdbfe; color: #1e40af; }
         #ledger-top-tools.theme-violet .total-box { border-color: #ddd6fe; color: #5b21b6; }
+
+        /* compact single-bar sizing */
+        .ledger-toolbar { gap: 0.4rem 0.55rem; }
+        .ledger-toolbar label { font-size: 0.6rem; }
+        .ledger-toolbar input[type="date"],
+        .ledger-toolbar input[type="text"],
+        .ledger-toolbar select { height: 2rem; font-size: 0.78rem; padding: 0.15rem 0.5rem; }
+        .ledger-toolbar button { height: 2rem; padding: 0 0.6rem; font-size: 0.76rem; gap: 0.3rem; }
+        .ledger-toolbar .total-box { padding: 0.28rem 0.55rem; font-size: 0.72rem; border-radius: 0.55rem; }
+
+        /* Filter / Clear become icon-only */
+        .ledger-toolbar button[onclick^="applyDateFilter"],
+        .ledger-toolbar button[onclick^="clearDateFilter"],
+        .ledger-toolbar button[onclick^="applyPartyListFilter"],
+        .ledger-toolbar button[onclick^="clearPartyListFilter"],
+        .ledger-toolbar button[onclick^="applyDetailedLedgerFilter"],
+        .ledger-toolbar button[onclick^="clearDetailedLedgerFilter"] {
+            min-width: 2rem;
+            padding: 0;
+        }
+
+        /* Sort By control is retired: sorting now lives on the Date / Amount headers */
+        .ledger-toolbar label[for$="-sort-by"] { display: none !important; }
+        .ledger-toolbar > div.ml-4 { display: none !important; }
+        #sales-sort-by, #purchase-sort-by, #payment-sort-by, #receipt-sort-by,
+        #import-sort-by, #export-sort-by, #vatRefund-sort-by { display: none !important; }
+
+        .ledger-sortable-th { cursor: pointer; user-select: none; white-space: nowrap; }
+
+        /* Freeze column headings: the table area is the vertical scroller */
+        #form-container.has-ledger { height: 100%; }
+        .ledger-page.ledger-fixed {
+            height: calc(100% + 3rem);
+            min-height: 0;
+        }
+        .ledger-page.ledger-fixed .ledger-table-wrap {
+            overflow: auto;
+        }
+        .ledger-page.ledger-fixed table thead th {
+            position: sticky;
+            top: 0;
+            z-index: 12;
+            background: #eef2f7;
+            box-shadow: inset 0 -1px 0 rgba(15, 23, 42, 0.10);
+        }
+        .ledger-sortable-th:hover { color: #4f46e5; }
+        .ledger-sort-icon { margin-left: 2px; }
     </style>
 </head>
 <body class="bg-gray-100">
@@ -1289,14 +1336,14 @@
                             </form>
                         </div>
                         
-                        <div id="salesLedger-content" class="hidden ledger-page ledger-theme-green">
+                        <div id="salesLedger-content" class="hidden ledger-page ledger-fixed ledger-theme-green">
                             
                             <div class="ledger-toolbar">
                                 <div class="text-indigo-800 flex space-x-2" id="salesLedger-totals"></div>
                                 <div><input type="date" id="sales-start-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
                                 <div><input type="date" id="sales-end-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
-                                <div><button onclick="applyDateFilter('sales')" class="bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-indigo-700 text-sm">Filter</button></div>
-                                <div><button onclick="clearDateFilter('sales')" class="bg-gray-300 text-gray-700 font-bold py-2 px-4 rounded-lg hover:bg-gray-400 text-sm">Clear</button></div>
+                                <div><button onclick="applyDateFilter('sales')" class="bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-indigo-700 text-sm"></button></div>
+                                <div><button onclick="clearDateFilter('sales')" class="bg-gray-300 text-gray-700 font-bold py-2 px-4 rounded-lg hover:bg-gray-400 text-sm"></button></div>
                                 <div class="ml-auto flex items-center space-x-3">
                                     <button type="button" id="sales-search-toggle-btn" onclick="toggleLedgerSearch('sales')" title="Search & Filter Transactions" class="text-indigo-600 hover:text-indigo-800 text-2xl p-1 rounded-lg hover:bg-indigo-50 transition cursor-pointer flex items-center"><i class="fas fa-search"></i></button>
                                     <button onclick="exportLedgerToPDF('sales')" title="Export to PDF" class="text-red-600 hover:text-red-800 text-2xl"><i class="fas fa-file-pdf"></i></button>
@@ -1324,14 +1371,14 @@
                             <div id="salesLedger-pagination" class="pagination-controls"></div>
                         </div>
                         
-                        <div id="purchaseLedger-content" class="hidden ledger-page ledger-theme-gold">
+                        <div id="purchaseLedger-content" class="hidden ledger-page ledger-fixed ledger-theme-gold">
                             
                             <div class="ledger-toolbar">
                                 <div class="text-indigo-800 flex space-x-2" id="purchaseLedger-totals"></div>
                                 <div><input type="date" id="purchase-start-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
                                 <div><input type="date" id="purchase-end-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
-                                <div><button onclick="applyDateFilter('purchase')" class="bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-indigo-700 text-sm">Filter</button></div>
-                                <div><button onclick="clearDateFilter('purchase')" class="bg-gray-300 text-gray-700 font-bold py-2 px-4 rounded-lg hover:bg-gray-400 text-sm">Clear</button></div>
+                                <div><button onclick="applyDateFilter('purchase')" class="bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-indigo-700 text-sm"></button></div>
+                                <div><button onclick="clearDateFilter('purchase')" class="bg-gray-300 text-gray-700 font-bold py-2 px-4 rounded-lg hover:bg-gray-400 text-sm"></button></div>
                                 <div class="ml-auto flex items-center space-x-3">
                                     <button type="button" id="purchase-search-toggle-btn" onclick="toggleLedgerSearch('purchase')" title="Search & Filter Transactions" class="text-indigo-600 hover:text-indigo-800 text-2xl p-1 rounded-lg hover:bg-indigo-50 transition cursor-pointer flex items-center"><i class="fas fa-search"></i></button>
                                     <button onclick="exportLedgerToPDF('purchase')" title="Export to PDF" class="text-red-600 hover:text-red-800 text-2xl"><i class="fas fa-file-pdf"></i></button>
@@ -1359,14 +1406,14 @@
                             <div id="purchaseLedger-pagination" class="pagination-controls"></div>
                         </div>
 
-                        <div id="paymentLedger-content" class="hidden ledger-page ledger-theme-rose">
+                        <div id="paymentLedger-content" class="hidden ledger-page ledger-fixed ledger-theme-rose">
                             
                              <div class="ledger-toolbar">
                                 <div class="text-indigo-800 flex space-x-2" id="paymentLedger-totals"></div>
                                 <div><input type="date" id="payment-start-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
                                 <div><input type="date" id="payment-end-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
-                                <div><button onclick="applyDateFilter('payment')" class="bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-indigo-700 text-sm">Filter</button></div>
-                                <div><button onclick="clearDateFilter('payment')" class="bg-gray-300 text-gray-700 font-bold py-2 px-4 rounded-lg hover:bg-gray-400 text-sm">Clear</button></div>
+                                <div><button onclick="applyDateFilter('payment')" class="bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-indigo-700 text-sm"></button></div>
+                                <div><button onclick="clearDateFilter('payment')" class="bg-gray-300 text-gray-700 font-bold py-2 px-4 rounded-lg hover:bg-gray-400 text-sm"></button></div>
                                 <div class="ml-auto flex items-center space-x-3">
                                     <button type="button" id="payment-search-toggle-btn" onclick="toggleLedgerSearch('payment')" title="Search & Filter Transactions" class="text-indigo-600 hover:text-indigo-800 text-2xl p-1 rounded-lg hover:bg-indigo-50 transition cursor-pointer flex items-center"><i class="fas fa-search"></i></button>
                                     <button onclick="exportLedgerToPDF('payment')" title="Export to PDF" class="text-red-600 hover:text-red-800 text-2xl"><i class="fas fa-file-pdf"></i></button>
@@ -1394,14 +1441,14 @@
                             <div id="paymentLedger-pagination" class="pagination-controls"></div>
                         </div>
 
-                        <div id="receiptLedger-content" class="hidden ledger-page ledger-theme-sky">
+                        <div id="receiptLedger-content" class="hidden ledger-page ledger-fixed ledger-theme-sky">
                             
                             <div class="ledger-toolbar">
                                 <div class="text-indigo-800 flex space-x-2" id="receiptLedger-totals"></div>
                                 <div><input type="date" id="receipt-start-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
                                 <div><input type="date" id="receipt-end-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
-                                <div><button onclick="applyDateFilter('receipt')" class="bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-indigo-700 text-sm">Filter</button></div>
-                                <div><button onclick="clearDateFilter('receipt')" class="bg-gray-300 text-gray-700 font-bold py-2 px-4 rounded-lg hover:bg-gray-400 text-sm">Clear</button></div>
+                                <div><button onclick="applyDateFilter('receipt')" class="bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-indigo-700 text-sm"></button></div>
+                                <div><button onclick="clearDateFilter('receipt')" class="bg-gray-300 text-gray-700 font-bold py-2 px-4 rounded-lg hover:bg-gray-400 text-sm"></button></div>
                                 <div class="ml-auto flex items-center space-x-3">
                                     <button type="button" id="receipt-search-toggle-btn" onclick="toggleLedgerSearch('receipt')" title="Search & Filter Transactions" class="text-indigo-600 hover:text-indigo-800 text-2xl p-1 rounded-lg hover:bg-indigo-50 transition cursor-pointer flex items-center"><i class="fas fa-search"></i></button>
                                     <button onclick="exportLedgerToPDF('receipt')" title="Export to PDF" class="text-red-600 hover:text-red-800 text-2xl"><i class="fas fa-file-pdf"></i></button>
@@ -1429,14 +1476,14 @@
                             <div id="receiptLedger-pagination" class="pagination-controls"></div>
                         </div>
 
-                        <div id="importLedger-content" class="hidden ledger-page ledger-theme-gold">
+                        <div id="importLedger-content" class="hidden ledger-page ledger-fixed ledger-theme-gold">
                             
                              <div class="ledger-toolbar">
                                 <div class="text-indigo-800 flex space-x-2" id="importLedger-totals"></div>
                                 <div><input type="date" id="import-start-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
                                 <div><input type="date" id="import-end-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
-                                <div><button onclick="applyDateFilter('import')" class="bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-indigo-700 text-sm">Filter</button></div>
-                                <div><button onclick="clearDateFilter('import')" class="bg-gray-300 text-gray-700 font-bold py-2 px-4 rounded-lg hover:bg-gray-400 text-sm">Clear</button></div>
+                                <div><button onclick="applyDateFilter('import')" class="bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-indigo-700 text-sm"></button></div>
+                                <div><button onclick="clearDateFilter('import')" class="bg-gray-300 text-gray-700 font-bold py-2 px-4 rounded-lg hover:bg-gray-400 text-sm"></button></div>
                                 <div class="ml-auto flex items-center space-x-3">
                                     <button type="button" id="import-search-toggle-btn" onclick="toggleLedgerSearch('import')" title="Search & Filter Transactions" class="text-indigo-600 hover:text-indigo-800 text-2xl p-1 rounded-lg hover:bg-indigo-50 transition cursor-pointer flex items-center"><i class="fas fa-search"></i></button>
                                     <button onclick="exportLedgerToPDF('import')" title="Export to PDF" class="text-red-600 hover:text-red-800 text-2xl"><i class="fas fa-file-pdf"></i></button>
@@ -1464,14 +1511,14 @@
                             <div id="importLedger-pagination" class="pagination-controls"></div>
                         </div>
 
-                        <div id="exportLedger-content" class="hidden ledger-page ledger-theme-green">
+                        <div id="exportLedger-content" class="hidden ledger-page ledger-fixed ledger-theme-green">
                             
                             <div class="ledger-toolbar">
                                 <div class="text-indigo-800 flex space-x-2" id="exportLedger-totals"></div>
                                 <div><input type="date" id="export-start-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
                                 <div><input type="date" id="export-end-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
-                                <div><button onclick="applyDateFilter('export')" class="bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-indigo-700 text-sm">Filter</button></div>
-                                <div><button onclick="clearDateFilter('export')" class="bg-gray-300 text-gray-700 font-bold py-2 px-4 rounded-lg hover:bg-gray-400 text-sm">Clear</button></div>
+                                <div><button onclick="applyDateFilter('export')" class="bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-indigo-700 text-sm"></button></div>
+                                <div><button onclick="clearDateFilter('export')" class="bg-gray-300 text-gray-700 font-bold py-2 px-4 rounded-lg hover:bg-gray-400 text-sm"></button></div>
                                 <div class="ml-auto flex items-center space-x-3">
                                     <button type="button" id="export-search-toggle-btn" onclick="toggleLedgerSearch('export')" title="Search & Filter Transactions" class="text-indigo-600 hover:text-indigo-800 text-2xl p-1 rounded-lg hover:bg-indigo-50 transition cursor-pointer flex items-center"><i class="fas fa-search"></i></button>
                                     <button onclick="exportLedgerToPDF('export')" title="Export to PDF" class="text-red-600 hover:text-red-800 text-2xl"><i class="fas fa-file-pdf"></i></button>
@@ -1499,14 +1546,14 @@
                             <div id="exportLedger-pagination" class="pagination-controls"></div>
                         </div>
 
-                        <div id="vatRefundLedger-content" class="hidden ledger-page ledger-theme-violet">
+                        <div id="vatRefundLedger-content" class="hidden ledger-page ledger-fixed ledger-theme-violet">
                             
                             <div class="ledger-toolbar">
                                 <div class="text-indigo-800 flex space-x-2" id="vatRefundLedger-totals"></div>
                                 <div><input type="date" id="vatRefund-start-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
                                 <div><input type="date" id="vatRefund-end-date" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 text-sm"></div>
-                                <div><button onclick="applyDateFilter('vatRefund')" class="bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-indigo-700 text-sm">Filter</button></div>
-                                <div><button onclick="clearDateFilter('vatRefund')" class="bg-gray-300 text-gray-700 font-bold py-2 px-4 rounded-lg hover:bg-gray-400 text-sm">Clear</button></div>
+                                <div><button onclick="applyDateFilter('vatRefund')" class="bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-indigo-700 text-sm"></button></div>
+                                <div><button onclick="clearDateFilter('vatRefund')" class="bg-gray-300 text-gray-700 font-bold py-2 px-4 rounded-lg hover:bg-gray-400 text-sm"></button></div>
                                 <div class="ml-auto flex items-center space-x-3">
                                     <button type="button" id="vatRefund-search-toggle-btn" onclick="toggleLedgerSearch('vatRefund')" title="Search & Filter Transactions" class="text-indigo-600 hover:text-indigo-800 text-2xl p-1 rounded-lg hover:bg-indigo-50 transition cursor-pointer flex items-center"><i class="fas fa-search"></i></button>
                                     <button onclick="exportLedgerToPDF('vatRefund')" title="Export to PDF" class="text-red-600 hover:text-red-800 text-2xl"><i class="fas fa-file-pdf"></i></button>
@@ -1545,12 +1592,8 @@
                                     <label class="block text-xs font-bold text-gray-700 uppercase">End Date</label>
                                     <input type="date" id="party-list-end-date" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 text-sm">
                                 </div>
-                                <button onclick="applyPartyListFilter()" class="bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-indigo-700 text-sm h-10">
-                                    Filter Period
-                                </button>
-                                <button onclick="clearPartyListFilter()" class="bg-gray-300 text-gray-700 font-bold py-2 px-4 rounded-lg hover:bg-gray-400 text-sm h-10">
-                                    Clear
-                                </button>
+                                <button onclick="applyPartyListFilter()" class="bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-indigo-700 text-sm h-10"></button>
+                                <button onclick="clearPartyListFilter()" class="bg-gray-300 text-gray-700 font-bold py-2 px-4 rounded-lg hover:bg-gray-400 text-sm h-10"></button>
                             </div>
 
                             <div id="party-ledger-summary" class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-6">
@@ -1606,8 +1649,8 @@
                                     <label class="block text-xs font-bold text-gray-700 uppercase">End Date</label>
                                     <input type="date" id="detailed-ledger-end-date" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2 text-sm">
                                 </div>
-                                <button onclick="applyDetailedLedgerFilter()" class="bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-indigo-700 text-sm h-10">Filter</button>
-                                <button onclick="clearDetailedLedgerFilter()" class="bg-gray-300 text-gray-700 font-bold py-2 px-4 rounded-lg hover:bg-gray-400 text-sm h-10">Clear</button>
+                                <button onclick="applyDetailedLedgerFilter()" class="bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-indigo-700 text-sm h-10"></button>
+                                <button onclick="clearDetailedLedgerFilter()" class="bg-gray-300 text-gray-700 font-bold py-2 px-4 rounded-lg hover:bg-gray-400 text-sm h-10"></button>
                                 <div class="ml-auto flex items-center space-x-2"> 
                                     <button type="button" id="detailed-ledger-search-toggle-btn" onclick="toggleDetailedLedgerSearch()" title="Search & Filter Transactions" class="bg-indigo-600 text-white font-bold py-2 px-3 rounded-lg hover:bg-indigo-700 text-sm h-10 flex items-center cursor-pointer">
                                         <i class="fas fa-search mr-1.5"></i> Search
@@ -3481,7 +3524,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
         import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, sendPasswordResetEmail, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-        import { initializeFirestore, persistentLocalCache, persistentMultipleTabManager, collection, addDoc, query, where, orderBy, limit, onSnapshot, getDocs, Timestamp, doc, deleteDoc, updateDoc, getDoc, writeBatch, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+        import { initializeFirestore, memoryLocalCache, collection, addDoc, query, where, orderBy, limit, onSnapshot, getDocs, Timestamp, doc, deleteDoc, updateDoc, getDoc, writeBatch, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
         import { getStorage, ref, uploadBytes, getDownloadURL, deleteObject } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
         // --- Global storage for ledger data ---
@@ -3605,9 +3648,7 @@
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
         const db = initializeFirestore(app, {
-            localCache: persistentLocalCache({
-                tabManager: persistentMultipleTabManager()
-            })
+            localCache: memoryLocalCache()
         });
         const storage = getStorage(app);
 
@@ -5165,13 +5206,16 @@
         return query(collection(db, path(col)), ...constraints);
     });
     
-    const snapshots = await Promise.all(queries.map(q => getDocs(q)));
+    const snapshots = await Promise.all(queries.map(async (q) => {
+        try { return await getDocs(q); } catch (err) { console.warn('Party balance query failed:', err); return null; }
+    }));
 
-    snapshots.forEach((snapshot, index) => {
+    snapshots.forEach((snapshot) => {
+        if (!snapshot) return;
         snapshot.docs.forEach(doc => {
             const data = doc.data();
             const amount = parseFloat(data.totalAmount || data.amount || 0);
-            const type = data.transactionType.replace('Vouchers', ''); 
+            const type = String(data.transactionType || '').replace('Vouchers', ''); 
             
             if (type === 'sales' || type === 'payment') {
                 netBalance += amount;
@@ -5188,7 +5232,7 @@
         document.getElementById('total-receivables-amount').textContent = '0.00 AED';
         document.getElementById('total-payables-amount').textContent = '0.00 AED';
         document.getElementById('total-net-party-amount').textContent = '0.00 AED';
-        return;
+        return [];
     }
 
     // 1. GET DATE INPUTS
@@ -7269,6 +7313,7 @@
                 const rawData = window.ledgerData[formPrefix] || [];
                 const sortByEl = document.getElementById(`${formPrefix}-sort-by`);
                 const sortBy = sortByEl ? sortByEl.value : 'dateDesc';
+                try { updateSortIndicators(formPrefix); } catch (_) {}
                 const totalsContainer = document.getElementById(`${formPrefix}Ledger-totals`);
                 const collectionName = `${formPrefix}Vouchers`.replace('vatRefundVouchers', 'vatRefunds');
                 const searchInput = document.getElementById(`${formPrefix}-search-input`);
@@ -7402,6 +7447,58 @@
                 renderLedgerTable(formPrefix, sortedData);
             };
 
+            // --- Click-to-sort on Date / Amount headers ---
+            function updateSortIndicators(formPrefix) {
+                const sel = document.getElementById(`${formPrefix}-sort-by`);
+                const sortBy = sel ? sel.value : 'dateDesc';
+                const activeKey = sortBy.includes('amount') ? 'amount' : 'date';
+                const asc = /Asc$/.test(sortBy);
+                const content = document.getElementById(`${formPrefix}Ledger-content`);
+                if (!content) return;
+                content.querySelectorAll('th[data-sort-key]').forEach(th => {
+                    const icon = th.querySelector('i.ledger-sort-icon');
+                    if (!icon) return;
+                    if (th.dataset.sortKey !== activeKey) {
+                        icon.className = 'fas fa-sort ledger-sort-icon text-[9px] opacity-40';
+                    } else {
+                        icon.className = 'fas ' + (asc ? 'fa-sort-up' : 'fa-sort-down') + ' ledger-sort-icon text-[9px] opacity-90';
+                    }
+                });
+            }
+
+            window.toggleLedgerSort = (formPrefix, key) => {
+                const sel = document.getElementById(`${formPrefix}-sort-by`);
+                if (!sel) return;
+                const cur = sel.value || 'dateDesc';
+                const curIsDate = cur.indexOf('date') === 0;
+                if (key === 'date') {
+                    sel.value = curIsDate ? (cur === 'dateDesc' ? 'dateAsc' : 'dateDesc') : 'dateDesc';
+                } else {
+                    sel.value = !curIsDate ? (cur === 'amountDesc' ? 'amountAsc' : 'amountDesc') : 'amountDesc';
+                }
+                window.sortLedger(formPrefix);
+            };
+
+            (function wireLedgerSortHeaders() {
+                ['sales', 'purchase', 'payment', 'receipt', 'import', 'export', 'vatRefund'].forEach(prefix => {
+                    const content = document.getElementById(`${prefix}Ledger-content`);
+                    if (!content) return;
+                    content.querySelectorAll('table thead th').forEach(th => {
+                        if (th.dataset.sortKey) return;
+                        const text = th.textContent.trim().toLowerCase();
+                        let key = null;
+                        if (text === 'date' || text === 'filing date') key = 'date';
+                        else if (text === 'amount' || text === 'amount received') key = 'amount';
+                        if (!key) return;
+                        th.dataset.sortKey = key;
+                        th.classList.add('ledger-sortable-th');
+                        th.insertAdjacentHTML('beforeend', ' <i class="fas fa-sort ledger-sort-icon text-[9px] opacity-40"></i>');
+                        th.addEventListener('click', () => window.toggleLedgerSort(prefix, key));
+                    });
+                    try { updateSortIndicators(prefix); } catch (_) {}
+                });
+            })();
+
             window.fetchPartyLedgerList = async () => {
                 if (!window.selectedBranch) {
                     document.getElementById('partyLedgerList-table').innerHTML = '<tr><td colspan="2" class="text-center text-red-500">Please select a main branch first.</td></tr>';
@@ -7414,7 +7511,7 @@
                 const tableBody = document.getElementById('partyLedgerList-table');
                 tableBody.innerHTML = '<tr><td colspan="2" class="text-center text-indigo-500">Calculating balances...</td></tr>';
                 
-                const individualBalances = await calculateAllPartyBalances();
+                const individualBalances = (await calculateAllPartyBalances()) || [];
                 window.lastCalculatedPartyBalances = individualBalances;
                 
                 const combinedParties = [
@@ -11235,6 +11332,9 @@
             if (contentElement) contentElement.classList.remove('hidden');
             else return;
 
+            const _formContainer = document.getElementById('form-container');
+            if (_formContainer) _formContainer.classList.toggle('has-ledger', contentElement.classList.contains('ledger-fixed'));
+
             if (contentElement.classList.contains('ledger-page')) {
                 const bar = document.getElementById('ledger-top-tools');
                 const tb = contentElement.querySelector('.ledger-toolbar');
@@ -11324,7 +11424,7 @@
         // ── Release version ──────────────────────────────────────────────────────
 // Bump APP_VERSION for every release (1.2 → 1.3 → …). It drives the shown
 // version, the corporate iframe URL (cache-busting) and future PWA updates.
-const APP_VERSION = '1.30';
+const APP_VERSION = '1.33';
 const CORP_BUILD_VERSION = APP_VERSION;
         let _corpPrevActiveLink = null;
         window.openCorporateSection = () => {
