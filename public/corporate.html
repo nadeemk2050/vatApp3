@@ -12593,7 +12593,13 @@ renderMainCommentsList(); // Clear comment list on new form
             
             const netIncome = calculateProfitLossTotal();
             const grossProfit = getVal('pl-sales') + getVal('pl-cost');
-            const totalOperating = getVal('pl-admin') + getVal('pl-remuneration') + getVal('pl-depreciation');
+            // pl-admin / pl-depreciation are stored negative; pl-remuneration is stored positive.
+            // Sum absolute values so the Operating Expenses subtotal is correct.
+            const totalOperating = -(
+                Math.abs(getVal('pl-admin')) +
+                Math.abs(getVal('pl-remuneration')) +
+                Math.abs(getVal('pl-depreciation'))
+            );
             const profitBeforeTax = calculateProfitBeforeTax();
             const taxCharge = calculateCorporateTax();
 
@@ -13208,7 +13214,7 @@ renderMainCommentsList(); // Clear comment list on new form
                 ['', '', ''],
                 ['OPERATING EXPENSES', '', ''],
                 ['Administration and selling expenses', '17', getVal('pl-admin')],
-                ['Managerial remuneration', '18', getVal('pl-remuneration')],
+                ['Managerial remuneration', '18', -Math.abs(getVal('pl-remuneration'))],
                 ['Depreciation for the Year', '6', getVal('pl-depreciation')],
                 ['', '', ''],
                 ['PROFIT BEFORE TAX', '', calculateProfitBeforeTax()],
