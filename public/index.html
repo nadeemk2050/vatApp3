@@ -579,6 +579,8 @@
         }
         .ledger-sortable-th:hover { color: #4f46e5; }
         .ledger-sort-icon { margin-left: 2px; }
+
+        #customers-top-tools:not(.hidden) { display: flex; align-items: center; gap: 0.5rem; }
     </style>
 </head>
 <body class="bg-gray-100">
@@ -845,6 +847,13 @@
                         <h1 id="page-title" class="text-xl md:text-2xl font-bold text-gray-800 truncate whitespace-nowrap">Main Dashboard</h1>
                     </div>
                     <div id="ledger-top-tools" class="hidden flex-1 min-w-0"></div>
+                    <div id="customers-top-tools" class="hidden items-center gap-2">
+                        <div id="customer-search-wrap" class="hidden">
+                            <input id="customer-power-search" type="text" placeholder="Power search: name, TRN, licence, address, contacts…" oninput="filterCustomerDirectory()" class="h-9 w-[340px] max-w-[45vw] rounded-lg border border-slate-300 px-3 text-sm focus:border-indigo-500 focus:ring-indigo-500">
+                        </div>
+                        <button type="button" onclick="toggleCustomerDirectorySearch()" title="Search customers" class="w-9 h-9 inline-flex items-center justify-center rounded-lg bg-slate-100 text-indigo-600 hover:bg-slate-200"><i class="fas fa-search"></i></button>
+                        <button type="button" onclick="openCustomerEditor()" class="h-9 inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-3 text-sm font-bold text-white hover:bg-indigo-700"><i class="fas fa-plus"></i> Add Customer</button>
+                    </div>
                     <div class="flex items-center gap-3 ml-auto">
                         <div class="relative">
                             <i class="fas fa-code-branch absolute left-3 top-1/2 -translate-y-1/2 text-indigo-500 text-xs pointer-events-none"></i>
@@ -1196,43 +1205,46 @@
                                 </div>
                             </div>
                         </div>
-                        <div id="customers-content" class="hidden bg-white p-8 rounded-lg shadow-md">
-                            <h2 class="text-2xl font-bold text-gray-800 mb-6">Manage Customers</h2>
-                            <button type="button" onclick="toggleCustomerForm()" class="w-full bg-gray-200 text-gray-800 font-bold py-3 px-4 rounded-lg hover:bg-gray-300 text-left flex justify-between items-center">
-                                <span id="customer-form-title">+ ADD NEW CUSTOMER</span>
-                                <i id="customer-form-arrow" class="fas fa-chevron-down transition-transform text-sm"></i>
-                            </button>
-                            <div id="customer-form-wrapper" class="hidden border p-6 rounded-lg mt-4">
-                                <form id="customer-form" class="space-y-6">
-                                    <input type="hidden" id="customer-id" name="customerId">
-                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                        <div><label class="block text-sm font-medium text-gray-700">Legal Name</label><input type="text" name="legalName" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2"></div>
-                                        <div><label class="block text-sm font-medium text-gray-700">TRN Number</label><input type="text" name="trnNumber" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2"></div>
-                                        <div><label class="block text-sm font-medium text-gray-700">TRN Starting Period</label><input type="date" name="trnStartingPeriod" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2"></div>
-                                        <div><label class="block text-sm font-medium text-gray-700">Licence Number</label><input type="text" name="licenceNumber" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2"></div>
-                                        <div><label class="block text-sm font-medium text-gray-700">Licence Expiry</label><input type="date" name="licenceExpiry" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2"></div>
-                                        <div class="md:col-span-2"><label class="block text-sm font-medium text-gray-700">Address</label><textarea name="address" rows="3" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2"></textarea></div>
-                                        <div class="md:col-span-2"><label class="block text-sm font-medium text-gray-700">Contact Numbers</label><div id="contact-numbers-container" class="space-y-2 mt-1"><input type="text" name="contactNumber" placeholder="Contact Number" class="block w-full rounded-md border-gray-300 shadow-sm p-2"></div><button type="button" onclick="addContactField()" class="mt-2 text-sm text-indigo-600 hover:text-indigo-800">Add Another Contact</button></div>
-                                    </div>
-                                    <div class="flex justify-end"><button id="customer-form-submit" type="submit" class="bg-indigo-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-indigo-700">Save Customer</button></div>
-                                </form>
+                        <div id="customers-content" class="hidden bg-white p-6 rounded-lg shadow-md">
+                            <p class="text-xs text-slate-500 mb-3">Use the top bar to search or add a customer. Renaming a customer updates their existing vouchers, ledgers and reports everywhere.</p>
+                            <div id="customer-list-container" class="overflow-x-auto">
+                                <table class="w-full text-sm">
+                                    <thead>
+                                        <tr><th>Name</th><th>TRN</th><th>TRN Start</th><th>Licence No.</th><th>Licence Expiry</th><th>Address</th><th>Contacts</th><th>Actions</th></tr>
+                                    </thead>
+                                    <tbody id="customer-list-table"></tbody>
+                                </table>
                             </div>
-                            <div class="mt-8">
-                                <button onclick="toggleCustomerList()" class="bg-gray-200 text-gray-800 font-bold py-2 px-4 rounded-lg hover:bg-gray-300 w-full text-left flex justify-between items-center">
-                                    <span>Show/Hide Customer List</span>
-                                    <i class="fas fa-chevron-down"></i>
-                                </button>
-                                <div id="customer-list-container" class="hidden mt-4 overflow-x-auto">
-                                    <table class="w-full text-sm">
-                                        <thead>
-                                            <tr><th>Name</th><th>TRN</th><th>TRN Start</th><th>Licence No.</th><th>Licence Expiry</th><th>Address</th><th>Contacts</th><th>Actions</th></tr>
-                                        </thead>
-                                        <tbody id="customer-list-table"></tbody>
-                                    </table>
+                        </div>
+
+                        <!-- Full-page Customer editor -->
+                        <div id="customer-editor-overlay" class="hidden fixed inset-0 z-[190] bg-slate-900/40 flex-col">
+                            <div class="w-full h-full bg-slate-50 flex flex-col">
+                                <div class="flex items-center gap-3 px-5 py-3 bg-white border-b border-slate-200 shrink-0">
+                                    <button type="button" onclick="closeCustomerEditor()" class="inline-flex items-center gap-2 text-sm font-semibold text-slate-600 hover:text-slate-900 px-2 py-1 rounded-lg hover:bg-slate-100"><i class="fas fa-arrow-left"></i> Back</button>
+                                    <h2 id="customer-editor-title" class="text-lg font-bold text-slate-800 flex-1 truncate">Add New Customer</h2>
+                                    <button type="button" onclick="closeCustomerEditor()" title="Close" class="w-9 h-9 flex items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"><i class="fas fa-times"></i></button>
+                                </div>
+                                <div class="flex-1 overflow-y-auto p-6">
+                                    <form id="customer-form" class="max-w-4xl mx-auto bg-white rounded-xl border border-slate-200 shadow-sm p-6 space-y-6">
+                                        <input type="hidden" id="customer-id" name="customerId">
+                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                            <div><label class="block text-sm font-medium text-gray-700">Legal Name</label><input type="text" name="legalName" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2"></div>
+                                            <div><label class="block text-sm font-medium text-gray-700">TRN Number</label><input type="text" name="trnNumber" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2"></div>
+                                            <div><label class="block text-sm font-medium text-gray-700">TRN Starting Period</label><input type="date" name="trnStartingPeriod" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2"></div>
+                                            <div><label class="block text-sm font-medium text-gray-700">Licence Number</label><input type="text" name="licenceNumber" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2"></div>
+                                            <div><label class="block text-sm font-medium text-gray-700">Licence Expiry</label><input type="date" name="licenceExpiry" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2"></div>
+                                            <div class="md:col-span-2"><label class="block text-sm font-medium text-gray-700">Address</label><textarea name="address" rows="3" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2"></textarea></div>
+                                            <div class="md:col-span-2"><label class="block text-sm font-medium text-gray-700">Contact Numbers</label><div id="contact-numbers-container" class="space-y-2 mt-1"><input type="text" name="contactNumber" placeholder="Contact Number" class="block w-full rounded-md border-gray-300 shadow-sm p-2"></div><button type="button" onclick="addContactField()" class="mt-2 text-sm text-indigo-600 hover:text-indigo-800">Add Another Contact</button></div>
+                                        </div>
+                                        <div class="flex justify-end gap-2">
+                                            <button type="button" onclick="closeCustomerEditor()" class="bg-gray-200 text-gray-700 font-bold py-2 px-5 rounded-lg hover:bg-gray-300">Cancel</button>
+                                            <button id="customer-form-submit" type="submit" class="bg-indigo-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-indigo-700">Save Customer</button>
+                                        </div>
+                                    </form>
                                 </div>
                             </div>
                         </div>
-                        
                         <div id="sales-content" class="hidden"></div>
                         <div id="purchase-content" class="hidden"></div>
                         <div id="payment-content" class="hidden"></div>
@@ -6220,6 +6232,7 @@
                             </td>
                         `;
                     });
+                    try { window.filterCustomerDirectory(); } catch (_) {}
                 });
             };
 
@@ -6420,6 +6433,56 @@
                 }
             }
 
+            // ------------------------------------------------------------------
+            // Customer rename cascade — keep vouchers, ledgers and reports in sync
+            // ------------------------------------------------------------------
+            async function propagateCustomerRename(customerId, oldCustomer, newCustomer) {
+                if (!window.currentUserId || !oldCustomer || !newCustomer) return;
+                const uid = window.currentUserId;
+                const oldName = String(oldCustomer.legalName || '');
+                const newName = String(newCustomer.legalName || '');
+                const oldTrn = String(oldCustomer.trnNumber || '');
+                const newTrn = String(newCustomer.trnNumber || '');
+                const nameChanged = !!newName && oldName !== newName;
+                const trnChanged = oldTrn !== newTrn;
+                if (!nameChanged && !trnChanged) return;
+
+                const commitAll = async (ops) => {
+                    for (let i = 0; i < ops.length; i += 400) {
+                        const batch = writeBatch(db);
+                        ops.slice(i, i + 400).forEach(({ ref, data }) => batch.update(ref, data));
+                        await batch.commit();
+                    }
+                };
+
+                const cols = ['salesVouchers', 'purchaseVouchers', 'paymentVouchers', 'receiptVouchers',
+                    'importVouchers', 'exportVouchers', 'worksheets'];
+
+                for (const col of cols) {
+                    if (nameChanged) {
+                        try {
+                            const snap = await getDocs(query(collection(db, path(col)), where('partyName', '==', oldName)));
+                            await commitAll(snap.docs.map(d => ({ ref: d.ref, data: { partyName: newName } })));
+                        } catch (err) { console.warn('customer rename: partyName in ' + col, err); }
+                        try {
+                            const snap2 = await getDocs(query(collection(db, path(col)), where('customerName', '==', oldName)));
+                            await commitAll(snap2.docs.map(d => ({ ref: d.ref, data: { customerName: newName } })));
+                        } catch (err) { /* optional field */ }
+                    }
+                    if (trnChanged) {
+                        try {
+                            const lookName = nameChanged ? newName : oldName;
+                            const snap3 = await getDocs(query(collection(db, path(col)), where('partyName', '==', lookName)));
+                            await commitAll(snap3.docs.map(d => ({ ref: d.ref, data: { trnNumber: newTrn } })));
+                        } catch (err) { console.warn('customer rename: trnNumber in ' + col, err); }
+                    }
+                }
+
+                try {
+                    const pl = document.getElementById('partyLedgerList-content');
+                    if (pl && !pl.classList.contains('hidden') && typeof window.fetchPartyLedgerList === 'function') window.fetchPartyLedgerList();
+                } catch (_) {}
+            }
             // ------------------------------------------------------------------
             // One-time repair: rewrite old branch names in Firestore to the live
             // branch names (for renames made before the automatic cascade existed).
@@ -6984,6 +7047,9 @@
                                         data.nameHistory = hist;
                                     }
                                 }
+                                const oldCustomer = collectionName === 'customers'
+                                    ? ((window.customerList || []).find(c => String(c.id) === String(docId)) || null)
+                                    : null;
                                 await updateDoc(doc(db, path(collectionName), docId), data);
 
                                 if (collectionName === 'branches' && oldBranch) {
@@ -6991,6 +7057,13 @@
                                         await propagateBranchRename(docId, oldBranch, data);
                                     } catch (err) {
                                         console.warn('Branch rename propagation failed:', err);
+                                    }
+                                }
+                                if (collectionName === 'customers' && oldCustomer) {
+                                    try {
+                                        await propagateCustomerRename(docId, oldCustomer, data);
+                                    } catch (err) {
+                                        console.warn('Customer rename propagation failed:', err);
                                     }
                                 }
                                 customAlert('Data updated successfully!', 'Success');
@@ -7040,11 +7113,14 @@
                            if (typeof window.hideBranchForm === 'function') window.hideBranchForm();
                            if (typeof window.updateVatFilingQuartersPreview === 'function') window.updateVatFilingQuartersPreview();
                         } else if (formId === 'customer-form') {
-                           document.getElementById('customer-form-title').textContent = "+ ADD NEW CUSTOMER";
-                           document.getElementById('customer-form-submit').textContent = "Save Customer";
-                           document.getElementById('contact-numbers-container').innerHTML = `<input type="text" name="contactNumber" placeholder="Contact Number" class="block w-full rounded-md border-gray-300 shadow-sm p-2">`;
-                           if (typeof window.hideCustomerForm === 'function') window.hideCustomerForm();
-                        } else {
+                         const _ct = document.getElementById('customer-form-title');
+                         if (_ct) _ct.textContent = '+ ADD NEW CUSTOMER';
+                         const _cs = document.getElementById('customer-form-submit');
+                         if (_cs) _cs.textContent = 'Save Customer';
+                         const _cc = document.getElementById('contact-numbers-container');
+                         if (_cc) _cc.innerHTML = '<input type="text" name="contactNumber" placeholder="Contact Number" class="block w-full rounded-md border-gray-300 shadow-sm p-2">';
+                         if (typeof window.closeCustomerEditor === 'function') window.closeCustomerEditor();
+} else {
                             // FIX: Reset page title after editing a voucher
                             const formPrefix = formId.replace('-form', '');
                             let title = formPrefix.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
@@ -11334,6 +11410,12 @@
 
             const _formContainer = document.getElementById('form-container');
             if (_formContainer) _formContainer.classList.toggle('has-ledger', contentElement.classList.contains('ledger-fixed'));
+            const _custTools = document.getElementById('customers-top-tools');
+            if (_custTools) _custTools.classList.toggle('hidden', formName !== 'customers');
+            if (formName !== 'customers') {
+                const _csw = document.getElementById('customer-search-wrap');
+                if (_csw) _csw.classList.add('hidden');
+            }
 
             if (contentElement.classList.contains('ledger-page')) {
                 const bar = document.getElementById('ledger-top-tools');
@@ -11370,6 +11452,7 @@
             }
 
             let title = formName.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
+            if (formName === 'customers') title = 'Manage Customers';
             if (formName === 'importData') {
                 title = 'Import Data';
                 window.updateImportBranchUI();
@@ -11424,7 +11507,7 @@
         // ── Release version ──────────────────────────────────────────────────────
 // Bump APP_VERSION for every release (1.2 → 1.3 → …). It drives the shown
 // version, the corporate iframe URL (cache-busting) and future PWA updates.
-const APP_VERSION = '1.33';
+const APP_VERSION = '1.34';
 const CORP_BUILD_VERSION = APP_VERSION;
         let _corpPrevActiveLink = null;
         window.openCorporateSection = () => {
@@ -12445,26 +12528,87 @@ const CORP_BUILD_VERSION = APP_VERSION;
             if (arrow) arrow.style.transform = '';
         };
 
+        // --- Customer directory: top-bar search + full-page editor ---
+        window.closeCustomerEditor = () => {
+            const overlay = document.getElementById('customer-editor-overlay');
+            if (overlay) { overlay.classList.add('hidden'); overlay.classList.remove('flex'); }
+        };
+
+        window.openCustomerEditor = (id) => {
+            const overlay = document.getElementById('customer-editor-overlay');
+            const form = document.getElementById('customer-form');
+            if (!overlay || !form) return;
+            form.reset();
+            const hiddenId = document.getElementById('customer-id');
+            if (hiddenId) hiddenId.value = '';
+            const customer = id ? (window.customerList || []).find(c => String(c.id) === String(id)) : null;
+            const setField = (name, val) => {
+                const el = form.querySelector(`[name="${name}"]`);
+                if (el) el.value = val || '';
+            };
+            if (customer) {
+                setField('legalName', customer.legalName);
+                setField('trnNumber', customer.trnNumber);
+                setField('trnStartingPeriod', customer.trnStartingPeriod);
+                setField('licenceNumber', customer.licenceNumber);
+                setField('licenceExpiry', customer.licenceExpiry);
+                setField('address', customer.address);
+                if (hiddenId) hiddenId.value = customer.id;
+            }
+            const container = document.getElementById('contact-numbers-container');
+            if (container) {
+                container.innerHTML = '';
+                const contacts = (customer && Array.isArray(customer.contactNumbers) && customer.contactNumbers.length)
+                    ? customer.contactNumbers : [''];
+                contacts.forEach(num => {
+                    const input = document.createElement('input');
+                    input.type = 'text';
+                    input.name = 'contactNumber';
+                    input.className = 'block w-full rounded-md border-gray-300 shadow-sm p-2';
+                    input.value = num || '';
+                    container.appendChild(input);
+                });
+            }
+            const title = document.getElementById('customer-editor-title');
+            if (title) title.textContent = customer ? 'Edit Customer' : 'Add New Customer';
+            const submit = document.getElementById('customer-form-submit');
+            if (submit) submit.textContent = customer ? 'Update Customer' : 'Save Customer';
+            overlay.classList.remove('hidden');
+            overlay.classList.add('flex');
+            if (!customer) {
+                const first = form.querySelector('[name="legalName"]');
+                if (first) setTimeout(() => first.focus(), 40);
+            }
+        };
+
         window.toggleCustomerForm = () => {
-            const wrapper = document.getElementById('customer-form-wrapper');
-            const arrow = document.getElementById('customer-form-arrow');
-            if (!wrapper) return;
-            wrapper.classList.toggle('hidden');
-            if (arrow) arrow.style.transform = wrapper.classList.contains('hidden') ? '' : 'rotate(180deg)';
+            const overlay = document.getElementById('customer-editor-overlay');
+            if (!overlay) return;
+            if (overlay.classList.contains('hidden')) window.openCustomerEditor();
+            else window.closeCustomerEditor();
+        };
+        window.showCustomerForm = () => window.openCustomerEditor();
+        window.hideCustomerForm = () => window.closeCustomerEditor();
+
+        window.toggleCustomerDirectorySearch = () => {
+            const wrap = document.getElementById('customer-search-wrap');
+            const input = document.getElementById('customer-power-search');
+            if (!wrap) return;
+            const opening = wrap.classList.contains('hidden');
+            wrap.classList.toggle('hidden');
+            if (opening && input) { input.focus(); }
+            if (!opening && input) { input.value = ''; window.filterCustomerDirectory(); }
         };
 
-        window.showCustomerForm = () => {
-            const wrapper = document.getElementById('customer-form-wrapper');
-            const arrow = document.getElementById('customer-form-arrow');
-            if (wrapper) wrapper.classList.remove('hidden');
-            if (arrow) arrow.style.transform = 'rotate(180deg)';
-        };
-
-        window.hideCustomerForm = () => {
-            const wrapper = document.getElementById('customer-form-wrapper');
-            const arrow = document.getElementById('customer-form-arrow');
-            if (wrapper) wrapper.classList.add('hidden');
-            if (arrow) arrow.style.transform = '';
+        window.filterCustomerDirectory = () => {
+            const input = document.getElementById('customer-power-search');
+            const term = input ? input.value.trim().toLowerCase() : '';
+            const tbody = document.getElementById('customer-list-table');
+            if (!tbody) return;
+            tbody.querySelectorAll('tr').forEach(row => {
+                if (row.querySelector('td[colspan]')) return;
+                row.style.display = (!term || row.textContent.toLowerCase().includes(term)) ? '' : 'none';
+            });
         };
 
         window.updateVatFilingQuartersPreview = () => {
@@ -13408,38 +13552,8 @@ const CORP_BUILD_VERSION = APP_VERSION;
             window.scrollTo(0, 0);
         };
 
-        window.editCustomer = (id) => {
-            const customer = window.customerList.find(c => c.id === id);
-            if (!customer) return;
-            document.querySelector('#customer-form [name="legalName"]').value = customer.legalName || '';
-            document.querySelector('#customer-form [name="trnNumber"]').value = customer.trnNumber || '';
-            document.querySelector('#customer-form [name="trnStartingPeriod"]').value = customer.trnStartingPeriod || '';
-            document.querySelector('#customer-form [name="licenceNumber"]').value = customer.licenceNumber || '';
-            document.querySelector('#customer-form [name="licenceExpiry"]').value = customer.licenceExpiry || '';
-            document.querySelector('#customer-form [name="address"]').value = customer.address || '';
-            
-            const contactsContainer = document.getElementById('contact-numbers-container');
-            contactsContainer.innerHTML = '';
-            const contactNumbers = customer.contactNumbers || [''];
-            
-            if (contactNumbers.length === 0) contactNumbers.push(''); 
+        window.editCustomer = (id) => window.openCustomerEditor(id);
 
-            contactNumbers.forEach(num => {
-                const input = document.createElement('input');
-                input.type = 'text';
-                input.name = 'contactNumber';
-                input.className = 'block w-full rounded-md border-gray-300 shadow-sm p-2';
-                input.value = num;
-                contactsContainer.appendChild(input);
-            });
-
-            document.getElementById('customer-id').value = id;
-            document.getElementById('customer-form-title').textContent = "Update Customer";
-            document.getElementById('customer-form-submit').textContent = "Update Customer";
-            window.showCustomerForm();
-            window.scrollTo(0, 0);
-        };
-        
         // --- EXPORT FUNCTIONS ---
         const getLedgerHeaders = (ledgerPrefix) => {
             const headers = {
