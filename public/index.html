@@ -626,6 +626,15 @@
         .ledger-smart-check { margin-left: auto; opacity: 0; color: #4f46e5; font-size: 0.7rem !important; }
         .ledger-smart-menu button.active .ledger-smart-check { opacity: 1; }
 
+        /* Ledger summary modal (city / customer wise) */
+        #ledger-summary-modal th,
+        #ledger-summary-modal td { padding: 7px 10px; border: 1px solid #e2e8f0; }
+        #ledger-summary-modal thead th { background: #f1f5f9; font-weight: 700; text-align: left; white-space: nowrap; }
+        #ledger-summary-modal tbody tr:nth-child(even) { background: #f8fafc; }
+        #ledger-summary-modal th.num,
+        #ledger-summary-modal td.num { text-align: right; font-variant-numeric: tabular-nums; }
+        #ledger-summary-modal tfoot td { background: #eef2ff; font-weight: 700; }
+
         /* Customer / branch country power-search dropdown */
         #customer-country-results,
         #branch-country-results {
@@ -705,7 +714,27 @@
             </div>
         </div>
     </div>
-    
+
+    <!-- Ledger Summary modal (city / customer wise) -->
+    <div id="ledger-summary-modal" class="custom-modal" onclick="if (event.target === this) closeLedgerSummary()">
+        <div class="bg-white rounded-xl shadow-2xl w-[96vw] max-w-6xl max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="flex items-center justify-between gap-3 px-5 py-3 border-b border-slate-200 bg-slate-50">
+                <div class="min-w-0">
+                    <h3 id="ledger-summary-title" class="text-lg font-bold text-slate-800 truncate">Ledger Summary</h3>
+                    <p id="ledger-summary-subtitle" class="text-[11px] text-slate-500 truncate"></p>
+                </div>
+                <button type="button" onclick="closeLedgerSummary()" class="text-slate-400 hover:text-slate-700 text-2xl leading-none px-1 shrink-0" title="Close">&times;</button>
+            </div>
+            <div class="flex-1 overflow-auto p-4">
+                <table class="w-full text-sm border-collapse">
+                    <thead id="ledger-summary-thead"></thead>
+                    <tbody id="ledger-summary-tbody"></tbody>
+                    <tfoot id="ledger-summary-tfoot"></tfoot>
+                </table>
+            </div>
+        </div>
+    </div>
+
     <!-- Gross Profit Calculation Modal -->
     <div id="gross-profit-modal" class="custom-modal">
         <div class="custom-modal-content space-y-4">
@@ -1581,6 +1610,14 @@
                                 <div><button onclick="applyDateFilter('sales')" class="bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-indigo-700 text-sm"></button></div>
                                 <div><button onclick="clearDateFilter('sales')" class="bg-gray-300 text-gray-700 font-bold py-2 px-4 rounded-lg hover:bg-gray-400 text-sm"></button></div>
                                 <div class="ml-auto flex items-center space-x-3">
+                                    <div class="ledger-smart-sort">
+                                        <button type="button" onclick="toggleLedgerSummaryMenu('sales', event)" title="Summary by city / customer"><i class="fas fa-table"></i></button>
+                                        <div id="sales-summary-menu" class="ledger-smart-menu hidden">
+                                            <div class="ledger-smart-menu-title">Summary</div>
+                                            <button type="button" onclick="openLedgerSummary('sales', 'city')" title="Summarise this register by city"><i class="fas fa-city"></i><span>Summary by City wise</span></button>
+                                            <button type="button" onclick="openLedgerSummary('sales', 'customer')" title="Summarise this register by customer"><i class="fas fa-users"></i><span>Summary by Customer wise</span></button>
+                                        </div>
+                                    </div>
                                     <button type="button" id="sales-search-toggle-btn" onclick="toggleLedgerSearch('sales')" title="Search & Filter Transactions" class="text-indigo-600 hover:text-indigo-800 text-2xl p-1 rounded-lg hover:bg-indigo-50 transition cursor-pointer flex items-center"><i class="fas fa-search"></i></button>
                                     <button onclick="exportLedgerToPDF('sales')" title="Export to PDF" class="text-red-600 hover:text-red-800 text-2xl"><i class="fas fa-file-pdf"></i></button>
                                     <button onclick="exportLedgerToExcel('sales')" title="Export to Excel" class="text-green-600 hover:text-green-800 text-2xl"><i class="fas fa-file-excel"></i></button>
@@ -1616,6 +1653,14 @@
                                 <div><button onclick="applyDateFilter('purchase')" class="bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-indigo-700 text-sm"></button></div>
                                 <div><button onclick="clearDateFilter('purchase')" class="bg-gray-300 text-gray-700 font-bold py-2 px-4 rounded-lg hover:bg-gray-400 text-sm"></button></div>
                                 <div class="ml-auto flex items-center space-x-3">
+                                    <div class="ledger-smart-sort">
+                                        <button type="button" onclick="toggleLedgerSummaryMenu('purchase', event)" title="Summary by city / customer"><i class="fas fa-table"></i></button>
+                                        <div id="purchase-summary-menu" class="ledger-smart-menu hidden">
+                                            <div class="ledger-smart-menu-title">Summary</div>
+                                            <button type="button" onclick="openLedgerSummary('purchase', 'city')" title="Summarise this register by city"><i class="fas fa-city"></i><span>Summary by City wise</span></button>
+                                            <button type="button" onclick="openLedgerSummary('purchase', 'customer')" title="Summarise this register by customer"><i class="fas fa-users"></i><span>Summary by Customer wise</span></button>
+                                        </div>
+                                    </div>
                                     <button type="button" id="purchase-search-toggle-btn" onclick="toggleLedgerSearch('purchase')" title="Search & Filter Transactions" class="text-indigo-600 hover:text-indigo-800 text-2xl p-1 rounded-lg hover:bg-indigo-50 transition cursor-pointer flex items-center"><i class="fas fa-search"></i></button>
                                     <button onclick="exportLedgerToPDF('purchase')" title="Export to PDF" class="text-red-600 hover:text-red-800 text-2xl"><i class="fas fa-file-pdf"></i></button>
                                     <button onclick="exportLedgerToExcel('purchase')" title="Export to Excel" class="text-green-600 hover:text-green-800 text-2xl"><i class="fas fa-file-excel"></i></button>
@@ -6744,9 +6789,9 @@
                             <td>${branch.corporateNo || ''}</td>
                             <td>${corpPeriod}</td>
                             <td>${vatQ1}</td>
-                            <td>
-                                <button onclick="editBranch('${branch.id}')" class="text-indigo-600 hover:text-indigo-900 text-sm">Edit</button>
-                                <button onclick="removeBranch('${branch.id}')" class="text-red-600 hover:text-red-900 text-sm ml-2">Remove</button>
+                            <td class="whitespace-nowrap">
+                                <button onclick="editBranch('${branch.id}')" title="Edit branch" aria-label="Edit branch" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-600 hover:text-white transition"><i class="fas fa-pen-to-square"></i></button>
+                                <button onclick="removeBranch('${branch.id}')" title="Remove branch" aria-label="Remove branch" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white transition ml-2"><i class="fas fa-trash-can"></i></button>
                             </td>
                         `;
                     });
@@ -6804,9 +6849,9 @@
                             <td>${customer.city || ''}</td>
                             <td>${customer.address || ''}</td>
                             <td>${(customer.contactNumbers || []).join(', ')}</td>
-                            <td>
-                                <button onclick="editCustomer('${customer.id}')" class="text-indigo-600 hover:text-indigo-900 text-sm">Edit</button>
-                                <button onclick="removeCustomer('${customer.id}')" class="text-red-600 hover:text-red-900 text-sm ml-2">Remove</button>
+                            <td class="whitespace-nowrap">
+                                <button onclick="editCustomer('${customer.id}')" title="Edit customer" aria-label="Edit customer" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 hover:bg-indigo-600 hover:text-white transition"><i class="fas fa-pen-to-square"></i></button>
+                                <button onclick="removeCustomer('${customer.id}')" title="Remove customer" aria-label="Remove customer" class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white transition ml-2"><i class="fas fa-trash-can"></i></button>
                             </td>
                         `;
                     });
@@ -7972,8 +8017,8 @@
                     }
                     
                     const actions = `
-                        <button onclick="editVoucher('${docId}', '${collectionName}')" class="text-indigo-600 hover:text-indigo-900 text-sm">Edit</button>
-                        <button onclick="removeVoucher('${docId}', '${collectionName}', '${data.mirroredFrom || ''}')" class="text-red-600 hover:text-red-900 text-sm ml-2">Remove</button>
+                        <button onclick="editVoucher('${docId}', '${collectionName}')" title="Edit voucher" aria-label="Edit voucher" class="inline-flex items-center justify-center w-7 h-7 rounded-md bg-indigo-50 text-indigo-600 hover:bg-indigo-600 hover:text-white transition"><i class="fas fa-pen-to-square text-xs"></i></button>
+                        <button onclick="removeVoucher('${docId}', '${collectionName}', '${data.mirroredFrom || ''}')" title="Remove voucher" aria-label="Remove voucher" class="inline-flex items-center justify-center w-7 h-7 rounded-md bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white transition ml-1.5"><i class="fas fa-trash-can text-xs"></i></button>
                     `;
             
                     const row = tableBody.insertRow();
@@ -12296,7 +12341,7 @@
         // ── Release version ──────────────────────────────────────────────────────
 // Bump APP_VERSION for every release (1.2 → 1.3 → …). It drives the shown
 // version, the corporate iframe URL (cache-busting) and future PWA updates.
-const APP_VERSION = '1.44';
+const APP_VERSION = '1.45';
 const CORP_BUILD_VERSION = APP_VERSION;
         let _corpPrevActiveLink = null;
         window.openCorporateSection = () => {
@@ -13585,6 +13630,158 @@ const CORP_BUILD_VERSION = APP_VERSION;
         };
         const ledgerRowCity = (row) => partyLocationFor(row).city;
         const ledgerRowCountry = (row) => partyLocationFor(row).country;
+
+        // --- Sales / Purchase register summary (city-wise, customer-wise) START ---
+        const LEDGER_SUMMARY_META = {
+            sales: { label: 'Sales' },
+            purchase: { label: 'Purchase' }
+        };
+
+        window.toggleLedgerSummaryMenu = (formPrefix, evt) => {
+            if (evt) evt.stopPropagation();
+            const menu = document.getElementById(`${formPrefix}-summary-menu`);
+            if (!menu) return;
+            const willOpen = menu.classList.contains('hidden');
+            document.querySelectorAll('.ledger-smart-menu').forEach((m) => m.classList.add('hidden'));
+            if (willOpen) menu.classList.remove('hidden');
+        };
+
+        const ledgerSummaryNumber = (value) => {
+            const n = parseFloat(value);
+            return Number.isFinite(n) ? n : 0;
+        };
+
+        const buildLedgerSummary = (formPrefix, mode) => {
+            const source = (window.ledgerFilteredData && window.ledgerFilteredData[formPrefix])
+                ? window.ledgerFilteredData[formPrefix]
+                : (window.ledgerData[formPrefix] || []);
+            const groups = new Map();
+            source.forEach((doc) => {
+                const partyName = String(doc.partyName || doc.customerName || '').trim() || '(No customer)';
+                const loc = partyLocationFor(doc);
+                const amount = ledgerSummaryNumber(doc.totalAmount != null ? doc.totalAmount : doc.amount);
+                const vat = ledgerSummaryNumber(
+                    doc.vatOnInvoice != null && doc.vatOnInvoice !== ''
+                        ? doc.vatOnInvoice
+                        : (doc.vat5percent != null && doc.vat5percent !== '' ? doc.vat5percent : doc.vat)
+                );
+                const vat5 = ledgerSummaryNumber(doc.vat5percent);
+                let row;
+                if (mode === 'city') {
+                    const country = String(loc.country || '').trim() || '(No country)';
+                    const city = String(loc.city || '').trim() || '(No city)';
+                    const key = (country + '\u0000' + city).toLowerCase();
+                    row = groups.get(key);
+                    if (!row) {
+                        row = { country, city, customers: new Set(), customerCount: 0, vouchers: 0, amount: 0, vat: 0, vat5: 0 };
+                        groups.set(key, row);
+                    }
+                    row.customers.add(refNorm(partyName) || partyName.toLowerCase());
+                } else {
+                    const key = refNorm(partyName) || partyName.toLowerCase();
+                    row = groups.get(key);
+                    if (!row) {
+                        row = { customer: partyName, trn: '', country: String(loc.country || ''), city: String(loc.city || ''), vouchers: 0, amount: 0, vat: 0, vat5: 0 };
+                        groups.set(key, row);
+                    }
+                    if (!row.trn && doc.trnNumber) row.trn = String(doc.trnNumber).trim();
+                    if (!row.country && loc.country) row.country = String(loc.country);
+                    if (!row.city && loc.city) row.city = String(loc.city);
+                }
+                row.vouchers += 1;
+                row.amount += amount;
+                row.vat += vat;
+                row.vat5 += vat5;
+            });
+            const rows = Array.from(groups.values());
+            if (mode === 'city') {
+                rows.forEach((row) => { row.customerCount = row.customers.size; delete row.customers; });
+                rows.sort((a, b) => a.country.localeCompare(b.country) || a.city.localeCompare(b.city));
+            } else {
+                rows.sort((a, b) => a.customer.localeCompare(b.customer));
+            }
+            const totals = rows.reduce((acc, row) => {
+                acc.vouchers += row.vouchers;
+                acc.amount += row.amount;
+                acc.vat += row.vat;
+                acc.vat5 += row.vat5;
+                return acc;
+            }, { vouchers: 0, amount: 0, vat: 0, vat5: 0 });
+            return { rows, totals, sourceCount: source.length };
+        };
+
+        window.openLedgerSummary = (formPrefix, mode) => {
+            const meta = LEDGER_SUMMARY_META[formPrefix];
+            if (!meta) return;
+            document.querySelectorAll('.ledger-smart-menu').forEach((m) => m.classList.add('hidden'));
+            const summary = buildLedgerSummary(formPrefix, mode === 'city' ? 'city' : 'customer');
+            const esc = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+            const money = (value) => (Number(value) || 0).toLocaleString('en-AE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            const titleEl = document.getElementById('ledger-summary-title');
+            const subtitleEl = document.getElementById('ledger-summary-subtitle');
+            if (titleEl) titleEl.textContent = meta.label + ' Register - ' + (mode === 'city' ? 'City-wise Summary' : 'Customer-wise Summary');
+            if (subtitleEl) {
+                const branchText = window.selectedBranch ? 'Branch: ' + window.selectedBranch + ' | ' : '';
+                subtitleEl.textContent = branchText + summary.sourceCount + ' voucher(s) in the current view | ' + summary.rows.length + ' ' + (mode === 'city' ? 'city group(s)' : 'customer(s)');
+            }
+            const columns = mode === 'city'
+                ? [
+                    { key: 'country', label: 'Country' },
+                    { key: 'city', label: 'City' },
+                    { key: 'customerCount', label: 'Customers', num: true },
+                    { key: 'vouchers', label: 'Vouchers', num: true },
+                    { key: 'amount', label: 'Amount', num: true, money: true },
+                    { key: 'vat', label: 'VAT', num: true, money: true },
+                    { key: 'vat5', label: '5% VAT', num: true, money: true }
+                ]
+                : [
+                    { key: 'customer', label: 'Customer' },
+                    { key: 'trn', label: 'TRN' },
+                    { key: 'country', label: 'Country' },
+                    { key: 'city', label: 'City' },
+                    { key: 'vouchers', label: 'Vouchers', num: true },
+                    { key: 'amount', label: 'Amount', num: true, money: true },
+                    { key: 'vat', label: 'VAT', num: true, money: true },
+                    { key: 'vat5', label: '5% VAT', num: true, money: true }
+                ];
+            const thead = document.getElementById('ledger-summary-thead');
+            const tbody = document.getElementById('ledger-summary-tbody');
+            const tfoot = document.getElementById('ledger-summary-tfoot');
+            if (thead) thead.innerHTML = '<tr>' + columns.map((col) => `<th class="${col.num ? 'num' : ''}">${col.label}</th>`).join('') + '</tr>';
+            if (tbody) {
+                tbody.innerHTML = summary.rows.length
+                    ? summary.rows.map((row) => '<tr>' + columns.map((col) => {
+                        const value = col.money ? money(row[col.key]) : esc(row[col.key]);
+                        return `<td class="${col.num ? 'num' : ''}">${value}</td>`;
+                    }).join('') + '</tr>').join('')
+                    : `<tr><td colspan="${columns.length}" class="text-center text-slate-500 py-6">No vouchers found in the current view.</td></tr>`;
+            }
+            if (tfoot) {
+                if (mode === 'city') {
+                    const customerTotal = summary.rows.reduce((n, row) => n + (row.customerCount || 0), 0);
+                    tfoot.innerHTML = '<tr><td colspan="2">Total</td>'
+                        + `<td class="num">${customerTotal}</td>`
+                        + `<td class="num">${summary.totals.vouchers}</td>`
+                        + `<td class="num">${money(summary.totals.amount)}</td>`
+                        + `<td class="num">${money(summary.totals.vat)}</td>`
+                        + `<td class="num">${money(summary.totals.vat5)}</td></tr>`;
+                } else {
+                    tfoot.innerHTML = '<tr><td colspan="4">Total</td>'
+                        + `<td class="num">${summary.totals.vouchers}</td>`
+                        + `<td class="num">${money(summary.totals.amount)}</td>`
+                        + `<td class="num">${money(summary.totals.vat)}</td>`
+                        + `<td class="num">${money(summary.totals.vat5)}</td></tr>`;
+                }
+            }
+            const modal = document.getElementById('ledger-summary-modal');
+            if (modal) modal.style.display = 'flex';
+        };
+
+        window.closeLedgerSummary = () => {
+            const modal = document.getElementById('ledger-summary-modal');
+            if (modal) modal.style.display = 'none';
+        };
+        // --- Sales / Purchase register summary END ---
 
         const renderCountryResults = (prefix, list, selected) => {
             const box = document.getElementById(`${prefix}-country-results`);
@@ -14917,8 +15114,8 @@ const CORP_BUILD_VERSION = APP_VERSION;
                     + '<td class="px-4 py-2 font-mono text-gray-700">' + teamEsc(m.mobile) + "</td>"
                     + '<td class="px-4 py-2 text-gray-500 text-xs">' + teamEsc(added) + "</td>"
                     + '<td class="px-4 py-2 text-right whitespace-nowrap">'
-                    + '<button onclick="editTeamMember(\'' + m.id + '\')" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 px-2">Edit</button>'
-                    + '<button onclick="removeTeamMember(\'' + m.id + '\')" class="text-xs font-bold text-red-600 hover:text-red-800 px-2">Remove</button>'
+                    + '<button onclick="editTeamMember(\'' + m.id + '\')" title="Edit member" aria-label="Edit member" class="inline-flex items-center justify-center w-7 h-7 rounded-md bg-indigo-50 text-indigo-600 hover:bg-indigo-600 hover:text-white transition"><i class="fas fa-pen-to-square text-xs"></i></button>'
+                    + '<button onclick="removeTeamMember(\'' + m.id + '\')" title="Remove member" aria-label="Remove member" class="inline-flex items-center justify-center w-7 h-7 rounded-md bg-rose-50 text-rose-600 hover:bg-rose-600 hover:text-white transition ml-1.5"><i class="fas fa-trash-can text-xs"></i></button>'
                     + "</td></tr>";
             }).join("");
         };
