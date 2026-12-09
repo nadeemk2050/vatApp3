@@ -4018,7 +4018,100 @@
             return result;
         };
 
+        // --- Delete guard: a customer/branch with vouchers under its ledger
+        // cannot be removed. Instead we show the list of those vouchers. ---
+        const PARTY_VOUCHER_COLLECTIONS = ['salesVouchers', 'purchaseVouchers', 'paymentVouchers', 'receiptVouchers', 'importVouchers', 'exportVouchers'];
+        const partyVoucherLabel = (col) => ({
+            salesVouchers: 'Sales Voucher',
+            purchaseVouchers: 'Purchase Voucher',
+            paymentVouchers: 'Payment Voucher',
+            receiptVouchers: 'Receipt Voucher',
+            importVouchers: 'Import Voucher',
+            exportVouchers: 'Export Voucher'
+        }[col] || col);
+
+        const partyVoucherEntry = (col, docSnap) => {
+            const d = docSnap.data() || {};
+            const rawAmount = d.totalAmount != null ? d.totalAmount : d.amount;
+            const amount = Number(rawAmount);
+            return {
+                id: docSnap.id,
+                type: partyVoucherLabel(col),
+                ref: String(d.ourRef || d.customerRef || '').trim(),
+                date: String(d.date || '').trim(),
+                branch: String(d.branch || '').trim(),
+                amount: Number.isFinite(amount) ? amount : null
+            };
+        };
+
+        const collectPartyVouchers = async (name, fields) => {
+            const found = new Map();
+            const lookups = [];
+            fields.forEach((field) => {
+                PARTY_VOUCHER_COLLECTIONS.forEach((col) => {
+                    lookups.push(
+                        getDocs(query(collection(db, path(col)), where(field, '==', name)))
+                            .then((snap) => snap.forEach((docSnap) => {
+                                found.set(col + '/' + docSnap.id, partyVoucherEntry(col, docSnap));
+                            }))
+                            .catch((err) => { console.warn('Voucher lookup failed for ' + col + '.' + field + ':', err); })
+                    );
+                });
+            });
+            await Promise.all(lookups);
+            return Array.from(found.values()).sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.ref).localeCompare(String(b.ref)));
+        };
+
+        window.showVoucherBlockList = (entityLabel, entityName, vouchers) => {
+            const modal = document.getElementById('custom-modal');
+            const message = document.getElementById('modal-message');
+            const input = document.getElementById('modal-input');
+            const cancel = document.getElementById('modal-cancel');
+            const ok = document.getElementById('modal-ok');
+            if (!modal || !message || !ok) return;
+            document.getElementById('modal-title').textContent = 'Cannot Remove ' + entityLabel;
+            const lines = vouchers.map((v, i) => {
+                const parts = [v.type, v.ref || '(no ref)', v.date || '(no date)'];
+                if (entityLabel === 'Customer' && v.branch) parts.push(v.branch);
+                if (v.amount != null) parts.push('AED ' + v.amount.toLocaleString('en-AE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }));
+                return (i + 1) + '. ' + parts.join(' | ');
+            });
+            message.textContent = 'This ' + entityLabel.toLowerCase() + ' "' + entityName + '" cannot be removed because ' + vouchers.length + ' voucher(s) exist under this ledger:\n\n' + lines.join('\n') + '\n\nRemove or reassign these vouchers first, then delete the ' + entityLabel.toLowerCase() + '.';
+            message.style.whiteSpace = 'pre-wrap';
+            message.style.maxHeight = '50vh';
+            message.style.overflowY = 'auto';
+            message.style.fontSize = '13px';
+            message.style.lineHeight = '1.5';
+            if (input) input.classList.add('hidden');
+            if (cancel) cancel.classList.add('hidden');
+            ok.textContent = 'OK';
+            const cleanup = () => {
+                modal.style.display = 'none';
+                message.style.whiteSpace = '';
+                message.style.maxHeight = '';
+                message.style.overflowY = '';
+                message.style.fontSize = '';
+                message.style.lineHeight = '';
+                ok.onclick = null;
+            };
+            ok.onclick = cleanup;
+            modal.style.display = 'flex';
+        };
+
         window.removeBranch = async (id) => {
+            const branch = (window.branchList || []).find(b => String(b.id) === String(id));
+            const branchName = String(branch && branch.name || '').trim();
+            if (branchName) {
+                try {
+                    const vouchers = await collectPartyVouchers(branchName, ['branch']);
+                    if (vouchers.length) {
+                        window.showVoucherBlockList('Branch', branchName, vouchers);
+                        return;
+                    }
+                } catch (err) {
+                    console.error('Voucher check failed before removing branch:', err);
+                }
+            }
             promptForPassword(async () => {
                 try {
                     await deleteDoc(doc(db, `users/${window.currentUserId}/branches`, id));
@@ -4031,7 +4124,20 @@
             });
         };
 
-        window.removeCustomer = (id) => {
+        window.removeCustomer = async (id) => {
+            const customer = (window.customerList || []).find(c => String(c.id) === String(id));
+            const customerName = String(customer && customer.legalName || '').trim();
+            if (customerName) {
+                try {
+                    const vouchers = await collectPartyVouchers(customerName, ['partyName', 'customerName']);
+                    if (vouchers.length) {
+                        window.showVoucherBlockList('Customer', customerName, vouchers);
+                        return;
+                    }
+                } catch (err) {
+                    console.error('Voucher check failed before removing customer:', err);
+                }
+            }
             promptForPassword(async () => {
                 try {
                     await deleteDoc(doc(db, `users/${window.currentUserId}/customers`, id));
@@ -12072,7 +12178,7 @@
         // ── Release version ──────────────────────────────────────────────────────
 // Bump APP_VERSION for every release (1.2 → 1.3 → …). It drives the shown
 // version, the corporate iframe URL (cache-busting) and future PWA updates.
-const APP_VERSION = '1.41';
+const APP_VERSION = '1.42';
 const CORP_BUILD_VERSION = APP_VERSION;
         let _corpPrevActiveLink = null;
         window.openCorporateSection = () => {
