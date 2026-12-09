@@ -473,6 +473,8 @@
             border-top: 1px solid rgba(15, 23, 42, 0.08);
             background: rgba(255, 255, 255, 0.82);
             gap: 0.4rem;
+            justify-content: space-between;
+            flex-wrap: wrap;
         }
         .ledger-page .pagination-btn {
             display: inline-flex;
@@ -481,6 +483,11 @@
             padding: 0.4rem 0.8rem;
             font-size: 0.78rem;
         }
+        .ledger-page .pagination-btn.pagination-primary {
+            background: #4f46e5;
+            color: #ffffff;
+        }
+        .ledger-page .pagination-btn.pagination-primary:hover { background: #4338ca; }
         .ledger-page .page-info {
             font-size: 0.78rem;
             font-weight: 700;
@@ -558,6 +565,66 @@
         .ledger-toolbar > div.ml-4 { display: none !important; }
         #sales-sort-by, #purchase-sort-by, #payment-sort-by, #receipt-sort-by,
         #import-sort-by, #export-sort-by, #vatRefund-sort-by { display: none !important; }
+
+        /* Smart sort / filter menu in every ledger toolbar */
+        .ledger-smart-sort { position: relative; display: flex; align-items: center; }
+        .ledger-toolbar .ledger-smart-sort > button {
+            width: 2rem;
+            min-width: 2rem;
+            height: 2rem;
+            padding: 0;
+            background: #eef2ff;
+            color: #4f46e5;
+        }
+        .ledger-toolbar .ledger-smart-sort > button:hover { background: #e0e7ff; color: #3730a3; }
+        .ledger-toolbar .ledger-smart-sort > button i { font-size: 1rem; }
+        .ledger-toolbar .ledger-smart-sort > button.ledger-smart-active {
+            background: #4f46e5;
+            color: #ffffff;
+        }
+        .ledger-smart-menu {
+            position: absolute;
+            top: calc(100% + 0.35rem);
+            right: 0;
+            z-index: 60;
+            width: 242px;
+            padding: 0.35rem;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 0.75rem;
+            box-shadow: 0 14px 34px rgba(15, 23, 42, 0.20);
+        }
+        .ledger-smart-menu-title {
+            padding: 0.3rem 0.55rem 0.4rem;
+            font-size: 0.62rem;
+            font-weight: 800;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: #64748b;
+        }
+        .ledger-smart-menu button {
+            display: flex;
+            align-items: center;
+            justify-content: flex-start;
+            gap: 0.5rem;
+            width: 100%;
+            height: auto;
+            padding: 0.45rem 0.55rem;
+            font-size: 0.76rem;
+            font-weight: 600;
+            color: #334155;
+            background: transparent;
+            border: 0;
+            border-radius: 0.5rem;
+            text-align: left;
+            cursor: pointer;
+        }
+        .ledger-smart-menu button:hover { background: #f1f5f9; }
+        .ledger-smart-menu button.active { background: #eef2ff; color: #3730a3; }
+        .ledger-smart-menu button:disabled { opacity: 0.45; cursor: not-allowed; background: transparent; }
+        .ledger-smart-menu button i.fas { width: 0.95rem; text-align: center; }
+        .ledger-smart-check { margin-left: auto; opacity: 0; color: #4f46e5; font-size: 0.7rem !important; }
+        .ledger-smart-menu button.active .ledger-smart-check { opacity: 1; }
 
         .ledger-sortable-th { cursor: pointer; user-select: none; white-space: nowrap; }
 
@@ -3310,7 +3377,22 @@
                     <button type="button" onclick="toggleDocsRangePanel()" class="text-[11px] text-white/85 hover:text-white truncate flex items-center gap-1" title="Change the period or date range"><span id="branch-docs-branch">—</span> &middot; <span id="branch-docs-period">—</span> <i class="fas fa-chevron-down text-[9px] opacity-80"></i></button>
                 </div>
             </div>
-            <button type="button" onclick="loadBranchDocs(true, true)" class="text-xs font-medium bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-md transition shrink-0"><i class="fas fa-sync-alt mr-1"></i>Refresh</button>
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" id="branch-docs-search-toggle" onclick="toggleBranchDocsSearch()" title="Power search vouchers" class="text-xs font-medium bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-md transition"><i class="fas fa-search"></i></button>
+                <button type="button" onclick="loadBranchDocs(true, true)" class="text-xs font-medium bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-md transition"><i class="fas fa-sync-alt mr-1"></i>Refresh</button>
+            </div>
+        </div>
+
+        <!-- Power search for the voucher lists -->
+        <div id="branch-docs-search-strip" class="hidden shrink-0 border-b border-slate-200 bg-white px-4 py-2 shadow-sm">
+            <div class="mx-auto flex max-w-7xl items-center gap-3">
+                <div class="relative flex-1">
+                    <i class="fas fa-search pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-xs text-slate-400"></i>
+                    <input id="branch-docs-search-input" type="text" autocomplete="off" oninput="handleBranchDocsSearch(this.value)" placeholder="Power search: company, invoice/reference, amount, date, TRN, document status…" class="w-full rounded-lg border border-slate-300 py-2 pl-9 pr-10 text-sm focus:border-indigo-500 focus:ring-indigo-500">
+                    <button type="button" onclick="clearBranchDocsSearch()" title="Clear search" class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600"><i class="fas fa-times-circle"></i></button>
+                </div>
+                <span id="branch-docs-search-status" class="whitespace-nowrap text-xs font-semibold text-slate-500"></span>
+            </div>
         </div>
 
         <!-- In-page period / date range switcher -->
@@ -7263,6 +7345,99 @@
                 };
             };
             
+            // --- Smart sort / filter: missing documents and top 5 by value ---
+            const LEDGER_SMART_PREFIXES = ['sales', 'purchase', 'payment', 'receipt', 'import', 'export', 'vatRefund'];
+            const LEDGER_SMART_DOC_FIELDS = {
+                sales: ['invoiceFileUrl'],
+                purchase: ['invoiceFileUrl'],
+                payment: ['voucherFileUrl', 'statementFileUrl'],
+                receipt: ['voucherFileUrl', 'statementFileUrl'],
+                import: ['edFileUrl', 'invoiceFileUrl'],
+                export: ['edFileUrl', 'invoiceFileUrl'],
+                vatRefund: []
+            };
+            const ledgerVoucherValue = (data) => parseFloat(data.totalAmount || data.amount || data.refundAmount || 0) || 0;
+            const ledgerDocIsMissing = (data, field) => {
+                if (String(data[field] || '').trim()) return false;
+                // A document kept in the external folder is not missing.
+                const handlingField = field.replace(/Url$/, 'Handling');
+                return String(data[handlingField] || '').trim().toLowerCase() !== 'in_folder';
+            };
+            const ledgerHasMissingDoc = (formPrefix, data) => {
+                const fields = LEDGER_SMART_DOC_FIELDS[formPrefix] || [];
+                return fields.some((field) => ledgerDocIsMissing(data, field));
+            };
+            const updateLedgerSmartSortUi = (formPrefix) => {
+                const state = window.ledgerState[formPrefix] || {};
+                const mode = state.smartSort || 'all';
+                const menu = document.getElementById(`${formPrefix}-smart-sort-menu`);
+                const button = document.getElementById(`${formPrefix}-smart-sort-btn`);
+                if (menu) {
+                    menu.querySelectorAll('[data-smart-mode]').forEach((btn) => {
+                        btn.classList.toggle('active', btn.dataset.smartMode === mode);
+                    });
+                }
+                if (button) {
+                    button.classList.toggle('ledger-smart-active', mode !== 'all');
+                    button.title = mode === 'missing'
+                        ? 'Showing vouchers with missing documents only'
+                        : mode === 'top5'
+                            ? 'Showing the top 5 vouchers by value'
+                            : 'Sort / filter vouchers';
+                }
+            };
+            const injectLedgerSmartSortMenu = (formPrefix) => {
+                const content = document.getElementById(`${formPrefix}Ledger-content`);
+                if (!content) return;
+                const group = content.querySelector('.ledger-toolbar .ml-auto');
+                if (!group || group.querySelector('.ledger-smart-sort')) return;
+                const noDocs = !(LEDGER_SMART_DOC_FIELDS[formPrefix] || []).length;
+                const wrap = document.createElement('div');
+                wrap.className = 'ledger-smart-sort';
+                wrap.innerHTML = `
+                    <button type="button" id="${formPrefix}-smart-sort-btn" onclick="toggleLedgerSmartMenu('${formPrefix}', event)" title="Sort / filter vouchers"><i class="fas fa-arrow-down-wide-short"></i></button>
+                    <div id="${formPrefix}-smart-sort-menu" class="ledger-smart-menu hidden">
+                        <div class="ledger-smart-menu-title">Sort / filter</div>
+                        <button type="button" data-smart-mode="missing" ${noDocs ? 'disabled' : ''} onclick="setLedgerSmartSort('${formPrefix}', 'missing')" title="${noDocs ? 'No documents are tracked for this ledger' : 'Show only vouchers with a missing document'}"><i class="fas fa-file-circle-exclamation"></i><span>Missing documents only</span><i class="fas fa-check ledger-smart-check"></i></button>
+                        <button type="button" data-smart-mode="top5" onclick="setLedgerSmartSort('${formPrefix}', 'top5')" title="Show the 5 highest-value vouchers"><i class="fas fa-trophy"></i><span>Top 5 vouchers (by value)</span><i class="fas fa-check ledger-smart-check"></i></button>
+                        <button type="button" data-smart-mode="all" onclick="setLedgerSmartSort('${formPrefix}', 'all')" title="Show all vouchers"><i class="fas fa-list"></i><span>Show all vouchers</span><i class="fas fa-check ledger-smart-check"></i></button>
+                    </div>
+                `;
+                group.insertBefore(wrap, group.firstChild);
+                updateLedgerSmartSortUi(formPrefix);
+            };
+            window.toggleLedgerSmartMenu = (formPrefix, evt) => {
+                if (evt) evt.stopPropagation();
+                const menu = document.getElementById(`${formPrefix}-smart-sort-menu`);
+                if (!menu) return;
+                const willOpen = menu.classList.contains('hidden');
+                document.querySelectorAll('.ledger-smart-menu').forEach((m) => m.classList.add('hidden'));
+                if (willOpen) menu.classList.remove('hidden');
+            };
+            window.setLedgerSmartSort = (formPrefix, mode) => {
+                if (!window.ledgerState[formPrefix]) {
+                    window.ledgerState[formPrefix] = { visiblePages: 1, itemsPerPage: 10 };
+                }
+                const state = window.ledgerState[formPrefix];
+                state.smartSort = mode === 'missing' || mode === 'top5' ? mode : 'all';
+                state.visiblePages = 1;
+                if (state.smartSort === 'top5') {
+                    const sortSelect = document.getElementById(`${formPrefix}-sort-by`);
+                    if (sortSelect) sortSelect.value = 'amountDesc';
+                }
+                document.querySelectorAll('.ledger-smart-menu').forEach((m) => m.classList.add('hidden'));
+                updateLedgerSmartSortUi(formPrefix);
+                if (typeof window.sortLedger === 'function') window.sortLedger(formPrefix);
+            };
+            if (!window.__ledgerSmartMenuClickWired) {
+                window.__ledgerSmartMenuClickWired = true;
+                document.addEventListener('click', (e) => {
+                    if (e.target && e.target.closest && e.target.closest('.ledger-smart-sort')) return;
+                    document.querySelectorAll('.ledger-smart-menu').forEach((m) => m.classList.add('hidden'));
+                });
+            }
+            LEDGER_SMART_PREFIXES.forEach(injectLedgerSmartSortMenu);
+
             const renderLedgerTable = (formPrefix, docs) => {
                 const state = window.ledgerState[formPrefix];
                 if (!state) return;
@@ -7278,9 +7453,10 @@
             
                 tableBody.innerHTML = '';
             
-                const startIndex = (state.currentPage - 1) * state.itemsPerPage;
-                const endIndex = startIndex + state.itemsPerPage;
-                const paginatedDocs = docs.slice(startIndex, endIndex);
+                const pageSize = state.itemsPerPage || 10;
+                const totalPages = Math.max(1, Math.ceil(docs.length / pageSize));
+                state.visiblePages = Math.min(Math.max(1, state.visiblePages || 1), totalPages);
+                const paginatedDocs = docs.slice(0, state.visiblePages * pageSize);
             
                 if (docs.length === 0) {
                     const searchInput = document.getElementById(`${formPrefix}-search-input`);
@@ -7288,6 +7464,10 @@
                     if (q) {
                         const safeQ = q.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
                         tableBody.innerHTML = `<tr><td colspan="100%" class="text-center py-6 text-gray-500"><i class="fas fa-search mr-2 text-indigo-400"></i>No records matching "<strong>${safeQ}</strong>" found.</td></tr>`;
+                    } else if (state.smartSort === 'missing') {
+                        tableBody.innerHTML = '<tr><td colspan="100%" class="text-center py-6 text-gray-500"><i class="fas fa-check-circle mr-2 text-emerald-500"></i>No vouchers with missing documents in this view.</td></tr>';
+                    } else if (state.smartSort === 'top5') {
+                        tableBody.innerHTML = '<tr><td colspan="100%" class="text-center py-6 text-gray-500">No vouchers available for this view.</td></tr>';
                     } else {
                         tableBody.innerHTML = '<tr><td colspan="100%">No records found for this branch or period.</td></tr>';
                     }
@@ -7345,39 +7525,61 @@
                 renderPaginationControls(formPrefix, docs.length);
             };
 
+            const scrollLedgerToPage = (formPrefix, pageIndex) => {
+                const content = document.getElementById(`${formPrefix}Ledger-content`);
+                const wrap = content ? content.querySelector('.ledger-table-wrap') : null;
+                const tableBody = document.getElementById(`${formPrefix}Ledger-table`);
+                if (!wrap || !tableBody) return;
+                if (pageIndex === 'last') {
+                    wrap.scrollTop = wrap.scrollHeight;
+                    return;
+                }
+                const state = window.ledgerState[formPrefix];
+                const rows = tableBody.querySelectorAll('tr');
+                if (!state || !rows.length) return;
+                const rowIndex = Math.min(rows.length - 1, Math.max(0, (pageIndex - 1) * (state.itemsPerPage || 10)));
+                const row = rows[rowIndex];
+                const header = wrap.querySelector('table thead');
+                const wrapRect = wrap.getBoundingClientRect();
+                const rowRect = row.getBoundingClientRect();
+                const headerHeight = header ? header.offsetHeight : 0;
+                wrap.scrollTop += (rowRect.top - wrapRect.top) - headerHeight;
+            };
+
             const renderPaginationControls = (formPrefix, totalItems) => {
                 const state = window.ledgerState[formPrefix];
                 const container = document.getElementById(`${formPrefix}Ledger-pagination`);
                 if (!container || !state) return;
             
-                const totalPages = Math.ceil(totalItems / state.itemsPerPage);
-            
-                if (totalPages <= 1) {
+                const pageSize = state.itemsPerPage || 10;
+                const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+                const visiblePages = Math.min(Math.max(1, state.visiblePages || 1), totalPages);
+                state.visiblePages = visiblePages;
+
+                // A single page needs no controls; once every page is open there
+                // is nothing left to expand, so hide them as well.
+                if (totalPages <= 1 || visiblePages >= totalPages) {
                     container.innerHTML = '';
                     return;
                 }
-            
-                const canGoPrev = state.currentPage > 1;
-                const canGoNext = state.currentPage < totalPages;
-            
+
+                const shownRecords = Math.min(totalItems, visiblePages * pageSize);
                 container.innerHTML = `
-                    <span class="page-info">Page ${state.currentPage} of ${totalPages}</span>
-                    <button id="${formPrefix}-prev-btn" class="pagination-btn" ${!canGoPrev ? 'disabled' : ''}><i class="fas fa-chevron-left"></i><span>Previous</span></button>
-                    <button id="${formPrefix}-next-btn" class="pagination-btn" ${!canGoNext ? 'disabled' : ''}><span>Next</span><i class="fas fa-chevron-right"></i></button>
+                    <span class="page-info">Page ${visiblePages} of ${totalPages} &middot; ${shownRecords} of ${totalItems} records</span>
+                    <button type="button" id="${formPrefix}-show-more-btn" class="pagination-btn pagination-primary"><i class="fas fa-chevron-down"></i><span>Show more</span></button>
+                    <button type="button" id="${formPrefix}-last-page-btn" class="pagination-btn"><span>Last Page</span><i class="fas fa-angles-down"></i></button>
                 `;
-            
-                document.getElementById(`${formPrefix}-prev-btn`).addEventListener('click', () => {
-                    if (canGoPrev) {
-                        state.currentPage--;
-                        sortLedger(formPrefix);
-                    }
+
+                document.getElementById(`${formPrefix}-show-more-btn`).addEventListener('click', () => {
+                    state.visiblePages = Math.min(totalPages, visiblePages + 1);
+                    sortLedger(formPrefix);
+                    requestAnimationFrame(() => scrollLedgerToPage(formPrefix, state.visiblePages));
                 });
-            
-                document.getElementById(`${formPrefix}-next-btn`).addEventListener('click', () => {
-                    if (canGoNext) {
-                        state.currentPage++;
-                        sortLedger(formPrefix);
-                    }
+
+                document.getElementById(`${formPrefix}-last-page-btn`).addEventListener('click', () => {
+                    state.visiblePages = totalPages;
+                    sortLedger(formPrefix);
+                    requestAnimationFrame(() => scrollLedgerToPage(formPrefix, 'last'));
                 });
             };
 
@@ -7404,9 +7606,9 @@
                 }
                 
                 if (!window.ledgerState[formPrefix]) {
-                    window.ledgerState[formPrefix] = { currentPage: 1, itemsPerPage: 10 };
+                    window.ledgerState[formPrefix] = { visiblePages: 1, itemsPerPage: 10 };
                 } else {
-                    window.ledgerState[formPrefix].currentPage = 1;
+                    window.ledgerState[formPrefix].visiblePages = 1;
                 }
                 
                 if (currentLedgerListener) currentLedgerListener();
@@ -7436,12 +7638,10 @@
 
                 const sortBySelect = document.getElementById(`${formPrefix}-sort-by`);
                 if (sortBySelect) {
-                    // Set default sort for vatRefund since we changed the date column
-                     if(formPrefix === 'vatRefund') {
-                        sortBySelect.value = 'dateDesc';
-                    } else {
-                        sortBySelect.value = 'dateDesc';
-                    }
+                    // Top 5 is a value ranking, so keep it highest-first even after
+                    // the date filter refreshes the listener.
+                    const smartMode = window.ledgerState[formPrefix] ? window.ledgerState[formPrefix].smartSort : 'all';
+                    sortBySelect.value = smartMode === 'top5' ? 'amountDesc' : 'dateDesc';
                 }
 
                 currentLedgerListener = onSnapshot(q, (snapshot) => {
@@ -7479,14 +7679,14 @@
                 const status = document.getElementById(`${formPrefix}-search-status`);
                 if (status) status.textContent = '';
                 if (window.ledgerState[formPrefix]) {
-                    window.ledgerState[formPrefix].currentPage = 1;
+                    window.ledgerState[formPrefix].visiblePages = 1;
                 }
                 window.sortLedger(formPrefix);
             };
 
             window.handleLedgerSearch = (formPrefix) => {
                 if (window.ledgerState[formPrefix]) {
-                    window.ledgerState[formPrefix].currentPage = 1;
+                    window.ledgerState[formPrefix].visiblePages = 1;
                 }
                 window.sortLedger(formPrefix);
             };
@@ -7550,10 +7750,23 @@
                     });
                 }
 
+                const ledgerState = window.ledgerState[formPrefix] || {};
+                const smartMode = ledgerState.smartSort || 'all';
+                if (smartMode === 'missing') {
+                    filteredData = filteredData.filter((doc) => ledgerHasMissingDoc(formPrefix, doc));
+                } else if (smartMode === 'top5') {
+                    filteredData = [...filteredData]
+                        .sort((a, b) => ledgerVoucherValue(b) - ledgerVoucherValue(a))
+                        .slice(0, 5);
+                }
+
                 if (statusEl) {
                     if (searchQuery) {
                         statusEl.textContent = `Showing ${filteredData.length} of ${rawData.length} records`;
                         statusEl.className = "text-xs font-semibold px-2.5 py-1 bg-indigo-100 text-indigo-800 rounded-md whitespace-nowrap";
+                    } else if (smartMode !== 'all') {
+                        statusEl.textContent = smartMode === 'missing' ? 'Showing missing documents only' : 'Showing top 5 by value';
+                        statusEl.className = "text-xs font-semibold px-2.5 py-1 bg-amber-100 text-amber-800 rounded-md whitespace-nowrap";
                     } else {
                         statusEl.textContent = '';
                         statusEl.className = "text-xs font-semibold text-indigo-700 whitespace-nowrap";
@@ -7613,8 +7826,11 @@
                 }
 
                 const totalCount = sortedData.length;
-                const isFiltered = !!searchQuery;
-                const filterBadge = isFiltered ? ` <span class="text-xs bg-amber-200 text-amber-900 font-bold px-1.5 py-0.5 rounded ml-1" title="Totals reflect filtered search">Filtered</span>` : '';
+                const smartBadgeText = smartMode === 'missing' ? 'Missing docs' : smartMode === 'top5' ? 'Top 5' : '';
+                const isFiltered = !!searchQuery || !!smartBadgeText;
+                const filterBadge = isFiltered
+                    ? ` <span class="text-xs bg-amber-200 text-amber-900 font-bold px-1.5 py-0.5 rounded ml-1" title="Totals reflect the current view">${searchQuery ? 'Filtered' : smartBadgeText}</span>`
+                    : '';
 
                 if (totalsContainer) {
                     if (collectionName.includes('sales') || collectionName.includes('purchase')) {
@@ -11620,7 +11836,7 @@
         // ── Release version ──────────────────────────────────────────────────────
 // Bump APP_VERSION for every release (1.2 → 1.3 → …). It drives the shown
 // version, the corporate iframe URL (cache-busting) and future PWA updates.
-const APP_VERSION = '1.36';
+const APP_VERSION = '1.38';
 const CORP_BUILD_VERSION = APP_VERSION;
         let _corpPrevActiveLink = null;
         window.openCorporateSection = () => {
@@ -13133,6 +13349,81 @@ const CORP_BUILD_VERSION = APP_VERSION;
         let branchDocsTab = "available";
         const branchDocsMoney = (n) => Number(n || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
+        // ── Power search for the Available / Remaining voucher lists ──────────
+        let branchDocsSearchQuery = "";
+        const BRANCH_DOCS_SEARCH_IDLE_CLASS = "text-xs font-medium bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-md transition";
+        const BRANCH_DOCS_SEARCH_ACTIVE_CLASS = "text-xs font-medium bg-white text-indigo-700 hover:bg-indigo-50 px-3 py-1.5 rounded-md transition shadow-sm";
+
+        const branchDocsSearchTerms = () => branchDocsSearchQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
+        const branchDocsVoucherHaystack = (v, g) => {
+            const parts = [];
+            Object.keys(v).forEach((key) => {
+                const value = v[key];
+                if (value == null) return;
+                const type = typeof value;
+                if (type === "string" || type === "number" || type === "boolean") parts.push(String(value));
+            });
+            const date = v.date || v.refundDate || v.filingDate;
+            if (date) parts.push(docsFmtDay(date));
+            const amount = parseFloat(String(v[g.amountField] || "0").replace(/,/g, "")) || 0;
+            parts.push(amount.toFixed(2), amount.toLocaleString(), branchDocsMoney(amount));
+            (g.docs || []).forEach((d) => {
+                const has = branchDocHas(v, d);
+                parts.push(d.name, has ? "available saved" : "missing remaining");
+            });
+            return parts.join(" ").toLowerCase();
+        };
+        const updateBranchDocsSearchStatus = () => {
+            const el = document.getElementById("branch-docs-search-status");
+            if (!el) return;
+            const query = branchDocsSearchQuery.trim();
+            if (!query) { el.textContent = ""; return; }
+            const res = branchDocsResults.find((r) => r.group.key === branchDocsDetailKey);
+            if (!res) { el.textContent = "Open a document card to filter its vouchers."; return; }
+            const g = res.group;
+            const terms = branchDocsSearchTerms();
+            const matches = res.vouchers.filter((v) => terms.every((t) => branchDocsVoucherHaystack(v, g).includes(t))).length;
+            el.textContent = matches + " of " + res.total + " voucher(s) match";
+        };
+        const resetBranchDocsSearch = () => {
+            branchDocsSearchQuery = "";
+            const input = document.getElementById("branch-docs-search-input");
+            if (input) input.value = "";
+            const strip = document.getElementById("branch-docs-search-strip");
+            if (strip) strip.classList.add("hidden");
+            const btn = document.getElementById("branch-docs-search-toggle");
+            if (btn) btn.className = BRANCH_DOCS_SEARCH_IDLE_CLASS;
+            updateBranchDocsSearchStatus();
+        };
+        window.toggleBranchDocsSearch = () => {
+            const strip = document.getElementById("branch-docs-search-strip");
+            const input = document.getElementById("branch-docs-search-input");
+            const btn = document.getElementById("branch-docs-search-toggle");
+            if (!strip) return;
+            const willOpen = strip.classList.contains("hidden");
+            if (!willOpen) {
+                resetBranchDocsSearch();
+                if (branchDocsDetailKey) renderBranchDocsDetail();
+                return;
+            }
+            strip.classList.remove("hidden");
+            if (btn) btn.className = BRANCH_DOCS_SEARCH_ACTIVE_CLASS;
+            updateBranchDocsSearchStatus();
+            if (input) { input.focus(); input.select(); }
+        };
+        window.handleBranchDocsSearch = (value) => {
+            branchDocsSearchQuery = value || "";
+            updateBranchDocsSearchStatus();
+            if (branchDocsDetailKey) renderBranchDocsDetail();
+        };
+        window.clearBranchDocsSearch = () => {
+            branchDocsSearchQuery = "";
+            const input = document.getElementById("branch-docs-search-input");
+            if (input) { input.value = ""; input.focus(); }
+            updateBranchDocsSearchStatus();
+            if (branchDocsDetailKey) renderBranchDocsDetail();
+        };
+
         window.openBranchDocsDetail = (key) => {
             const res = branchDocsResults.find((r) => r.group.key === key);
             if (!res) return;
@@ -13155,6 +13446,7 @@ const CORP_BUILD_VERSION = APP_VERSION;
             if (detail) detail.classList.add("hidden");
             if (cards) cards.classList.remove("hidden");
             if (summary) summary.classList.remove("hidden");
+            updateBranchDocsSearchStatus();
         };
 
         window.setBranchDocsTab = (tab) => {
@@ -13321,8 +13613,12 @@ const CORP_BUILD_VERSION = APP_VERSION;
             if (!res) return;
             const g = res.group;
 
-            const available = res.vouchers.filter((v) => g.docs.some((d) => branchDocHas(v, d)));
-            const remaining = res.vouchers.filter((v) => g.docs.some((d) => !branchDocHas(v, d)));
+            const allAvailable = res.vouchers.filter((v) => g.docs.some((d) => branchDocHas(v, d)));
+            const allRemaining = res.vouchers.filter((v) => g.docs.some((d) => !branchDocHas(v, d)));
+            const terms = branchDocsSearchTerms();
+            const matchesSearch = (v) => !terms.length || terms.every((t) => branchDocsVoucherHaystack(v, g).includes(t));
+            const available = terms.length ? allAvailable.filter(matchesSearch) : allAvailable;
+            const remaining = terms.length ? allRemaining.filter(matchesSearch) : allRemaining;
 
             const title = document.getElementById("branch-docs-detail-title");
             if (title) title.textContent = g.label;
@@ -13359,11 +13655,16 @@ const CORP_BUILD_VERSION = APP_VERSION;
             if (!list.length) {
                 tbody.innerHTML = "";
                 if (empty) {
-                    empty.textContent = branchDocsTab === "available"
-                        ? "No document has been saved for this list yet."
-                        : "Nothing is missing here — every voucher has its documents.";
+                    if (branchDocsSearchQuery.trim()) {
+                        empty.textContent = "No vouchers match the search in this list.";
+                    } else if (branchDocsTab === "available") {
+                        empty.textContent = "No document has been saved for this list yet.";
+                    } else {
+                        empty.textContent = "Nothing is missing here — every voucher has its documents.";
+                    }
                     empty.classList.remove("hidden");
                 }
+                updateBranchDocsSearchStatus();
                 return;
             }
             if (empty) empty.classList.add("hidden");
@@ -13387,11 +13688,13 @@ const CORP_BUILD_VERSION = APP_VERSION;
                     + '<td class="px-4 py-2">' + pills + "</td>"
                     + "</tr>";
             }).join("");
+            updateBranchDocsSearchStatus();
         };
 
         window.openBranchDocsView = () => {
             const overlay = document.getElementById("branch-docs-overlay");
             if (!overlay) return;
+            resetBranchDocsSearch();
             overlay.classList.remove("hidden");
             overlay.classList.add("flex");
             closeBranchDocsDetail();
@@ -13405,6 +13708,7 @@ const CORP_BUILD_VERSION = APP_VERSION;
             overlay.classList.remove("flex");
             window.docsReturnState = null;
             setDocsBackButtons(false);
+            resetBranchDocsSearch();
             closeBranchDocsDetail();
         };
 
