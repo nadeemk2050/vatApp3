@@ -1282,8 +1282,8 @@
                                         <div><label class="block text-sm font-medium text-gray-700">Branch Name</label><input type="text" name="name" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2"></div>
                                         <div>
                                             <label class="block text-sm font-medium text-gray-700">TRN Number</label>
-                                            <input type="text" name="trnNumber" inputmode="numeric" placeholder="100XXXXXXXXXXXX" oninput="enforceTrnDigits(this)" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2">
-                                            <p class="text-[11px] text-gray-500 mt-1">UAE VAT TRN: exactly 15 digits, starting with 100. TIN = first 10 digits.</p>
+                                            <input type="text" name="trnNumber" inputmode="numeric" placeholder="15-digit TRN" oninput="enforceTrnDigits(this)" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2">
+                                            <p class="text-[11px] text-gray-500 mt-1">UAE VAT TRN: exactly 15 digits (any digits). TIN = first 10 digits.</p>
                                         </div>
                                         <div><label class="block text-sm font-medium text-gray-700">TRN Starting Date</label><input type="date" name="trnStartingDate" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2"></div>
                                         <div><label class="block text-sm font-medium text-gray-700">Licence Number</label><input type="text" name="licenceNumber" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2"></div>
@@ -1364,8 +1364,8 @@
                                             <div><label class="block text-sm font-medium text-gray-700">Legal Name</label><input type="text" name="legalName" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2"></div>
                                             <div>
                                                 <label class="block text-sm font-medium text-gray-700">TRN Number</label>
-                                                <input type="text" name="trnNumber" inputmode="numeric" placeholder="100XXXXXXXXXXXX" oninput="enforceTrnDigits(this)" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2">
-                                                <p class="text-[11px] text-gray-500 mt-1">UAE VAT TRN: exactly 15 digits, starting with 100. TIN = first 10 digits.</p>
+                                                <input type="text" name="trnNumber" inputmode="numeric" placeholder="15-digit TRN" oninput="enforceTrnDigits(this)" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2">
+                                                <p class="text-[11px] text-gray-500 mt-1">UAE VAT TRN: exactly 15 digits (any digits). TIN = first 10 digits.</p>
                                             </div>
                                             <div><label class="block text-sm font-medium text-gray-700">TRN Starting Period</label><input type="date" name="trnStartingPeriod" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2"></div>
                                             <div><label class="block text-sm font-medium text-gray-700">Licence Number</label><input type="text" name="licenceNumber" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2"></div>
@@ -3767,10 +3767,10 @@
         window.allDetailedTransactions = [];
         window.ledgerState = {};
 
-        // UAE VAT TRN: exactly 15 digits, numeric only, starting with 100.
+        // UAE VAT TRN: exactly 15 digits, numeric only. Any leading digits allowed.
         // The TIN used for e-invoicing is the first 10 digits of the TRN.
-        const UAE_VAT_TRN_PATTERN = /^100\d{12}$/;
-        const UAE_VAT_TRN_MESSAGE = 'UAE VAT TRN must be exactly 15 digits and start with 100 (e.g. 100XXXXXXXXXXXX).';
+        const UAE_VAT_TRN_PATTERN = /^\d{15}$/;
+        const UAE_VAT_TRN_MESSAGE = 'UAE VAT TRN must be exactly 15 digits.';
         const isValidUaeVatTrn = (value) => UAE_VAT_TRN_PATTERN.test(String(value || '').trim());
         window.enforceTrnDigits = (input) => {
             if (!input) return;
@@ -6958,7 +6958,7 @@
                         data.city = country === CUSTOMER_UAE ? city : '';
                     }
 
-                    // UAE VAT TRN: exactly 15 numeric digits, starting with 100.
+                    // UAE VAT TRN: exactly 15 numeric digits, any leading digits.
                     // Empty is allowed for parties that are not VAT registered.
                     if (data.trnNumber !== undefined) {
                         let trn = String(data.trnNumber || '').trim();
@@ -11973,7 +11973,7 @@
         // ── Release version ──────────────────────────────────────────────────────
 // Bump APP_VERSION for every release (1.2 → 1.3 → …). It drives the shown
 // version, the corporate iframe URL (cache-busting) and future PWA updates.
-const APP_VERSION = '1.39';
+const APP_VERSION = '1.40';
 const CORP_BUILD_VERSION = APP_VERSION;
         let _corpPrevActiveLink = null;
         window.openCorporateSection = () => {
