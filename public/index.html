@@ -4035,6 +4035,7 @@
             const rawAmount = d.totalAmount != null ? d.totalAmount : d.amount;
             const amount = Number(rawAmount);
             return {
+                collection: col,
                 id: docSnap.id,
                 type: partyVoucherLabel(col),
                 ref: String(d.ourRef || d.customerRef || '').trim(),
@@ -4044,22 +4045,109 @@
             };
         };
 
-        const collectPartyVouchers = async (name, fields) => {
+        const sortPartyVouchers = (list) => list.sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.ref).localeCompare(String(b.ref)));
+
+        const mergePartyVoucher = (found, col, docSnap) => {
+            found.set(col + '/' + docSnap.id, partyVoucherEntry(col, docSnap));
+        };
+
+        // Fast path: exact equality lookups on the stored party name and TRN.
+        const collectPartyVouchers = async (name, fields, trn = '') => {
             const found = new Map();
             const lookups = [];
-            fields.forEach((field) => {
+            let failures = 0;
+            if (name) {
+                fields.forEach((field) => {
+                    PARTY_VOUCHER_COLLECTIONS.forEach((col) => {
+                        lookups.push(
+                            getDocs(query(collection(db, path(col)), where(field, '==', name)))
+                                .then((snap) => snap.forEach((docSnap) => mergePartyVoucher(found, col, docSnap)))
+                                .catch((err) => { failures += 1; console.warn('Voucher lookup failed for ' + col + '.' + field + ':', err); })
+                        );
+                    });
+                });
+            }
+            if (trn) {
                 PARTY_VOUCHER_COLLECTIONS.forEach((col) => {
                     lookups.push(
-                        getDocs(query(collection(db, path(col)), where(field, '==', name)))
-                            .then((snap) => snap.forEach((docSnap) => {
-                                found.set(col + '/' + docSnap.id, partyVoucherEntry(col, docSnap));
-                            }))
-                            .catch((err) => { console.warn('Voucher lookup failed for ' + col + '.' + field + ':', err); })
+                        getDocs(query(collection(db, path(col)), where('trnNumber', '==', trn)))
+                            .then((snap) => snap.forEach((docSnap) => mergePartyVoucher(found, col, docSnap)))
+                            .catch((err) => { failures += 1; console.warn('Voucher lookup failed for ' + col + '.trnNumber:', err); })
                     );
                 });
-            });
+            }
             await Promise.all(lookups);
-            return Array.from(found.values()).sort((a, b) => String(a.date).localeCompare(String(b.date)) || String(a.ref).localeCompare(String(b.ref)));
+            return { vouchers: sortPartyVouchers(Array.from(found.values())), failures };
+        };
+
+        // Slow path: scan the vouchers and compare names ignoring case, extra
+        // spaces and punctuation. This catches legacy vouchers whose stored
+        // party/branch name differs slightly from the current record.
+        const scanPartyVouchers = async (name, fields, trn = '') => {
+            const tight = String(name || '').trim().replace(/\s+/g, ' ').toLowerCase();
+            const loose = String(name || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+            const cleanTrn = String(trn || '').replace(/\D/g, '');
+            const found = new Map();
+            let failures = 0;
+            let scanned = 0;
+            for (const col of PARTY_VOUCHER_COLLECTIONS) {
+                try {
+                    const snap = await getDocs(collection(db, path(col)));
+                    snap.forEach((docSnap) => {
+                        scanned += 1;
+                        const d = docSnap.data() || {};
+                        const docTrn = String(d.trnNumber || '').replace(/\D/g, '');
+                        const trnHit = !!(cleanTrn && docTrn && docTrn === cleanTrn);
+                        const nameHit = fields.some((field) => {
+                            const raw = d[field];
+                            if (!raw) return false;
+                            const valueTight = String(raw).trim().replace(/\s+/g, ' ').toLowerCase();
+                            const valueLoose = String(raw).toUpperCase().replace(/[^A-Z0-9]/g, '');
+                            return (tight && valueTight === tight) || (loose && valueLoose === loose);
+                        });
+                        if (trnHit || nameHit) mergePartyVoucher(found, col, docSnap);
+                    });
+                } catch (err) {
+                    failures += 1;
+                    console.warn('Voucher scan failed for ' + col + ':', err);
+                }
+            }
+            return { vouchers: sortPartyVouchers(Array.from(found.values())), failures, scanned };
+        };
+
+        const findPartyVouchers = async (name, fields, trn = '') => {
+            const exact = await collectPartyVouchers(name, fields, trn);
+            if (exact.vouchers.length) return exact;
+            const scan = await scanPartyVouchers(name, fields, trn);
+            return { vouchers: scan.vouchers, failures: exact.failures + scan.failures, scanned: scan.scanned };
+        };
+
+        window.showPartyCheckBusy = (entityLabel, name) => {
+            const modal = document.getElementById('custom-modal');
+            const message = document.getElementById('modal-message');
+            const input = document.getElementById('modal-input');
+            const cancel = document.getElementById('modal-cancel');
+            const ok = document.getElementById('modal-ok');
+            if (!modal || !message || !ok) return;
+            document.getElementById('modal-title').textContent = 'Checking Vouchers';
+            message.textContent = 'Checking all saved vouchers under the ledger of ' + entityLabel.toLowerCase() + ' "' + (name || '') + '". This may take a moment...';
+            message.style.whiteSpace = '';
+            message.style.maxHeight = '';
+            message.style.overflowY = '';
+            message.style.fontSize = '';
+            message.style.lineHeight = '';
+            if (input) input.classList.add('hidden');
+            if (cancel) cancel.classList.add('hidden');
+            ok.classList.add('hidden');
+            ok.onclick = null;
+            modal.style.display = 'flex';
+        };
+
+        window.hidePartyCheckBusy = () => {
+            const modal = document.getElementById('custom-modal');
+            const ok = document.getElementById('modal-ok');
+            if (modal && modal.style.display === 'flex') modal.style.display = 'none';
+            if (ok) ok.classList.remove('hidden');
         };
 
         window.showVoucherBlockList = (entityLabel, entityName, vouchers) => {
@@ -4084,6 +4172,7 @@
             message.style.lineHeight = '1.5';
             if (input) input.classList.add('hidden');
             if (cancel) cancel.classList.add('hidden');
+            ok.classList.remove('hidden');
             ok.textContent = 'OK';
             const cleanup = () => {
                 modal.style.display = 'none';
@@ -4103,16 +4192,26 @@
             const branchName = String(branch && branch.name || '').trim();
             let zeroVoucherNote = '';
             if (branchName) {
+                window.showPartyCheckBusy('Branch', branchName);
+                let result;
                 try {
-                    const vouchers = await collectPartyVouchers(branchName, ['branch']);
-                    if (vouchers.length) {
-                        window.showVoucherBlockList('Branch', branchName, vouchers);
-                        return;
-                    }
-                    zeroVoucherNote = 'Voucher check: 0 vouchers found under this branch\'s ledger (sales, purchase, payment, receipt, import, export). ';
+                    result = await findPartyVouchers(branchName, ['branch']);
                 } catch (err) {
+                    window.hidePartyCheckBusy();
                     console.error('Voucher check failed before removing branch:', err);
+                    customAlert('Could not check vouchers for this branch. Please try again.', 'Voucher Check Failed');
+                    return;
                 }
+                window.hidePartyCheckBusy();
+                if (result.vouchers.length) {
+                    window.showVoucherBlockList('Branch', branchName, result.vouchers);
+                    return;
+                }
+                if (result.failures) {
+                    customAlert('Could not verify all voucher collections (' + result.failures + ' read error(s)). Deletion was stopped to protect your ledger data. Please check your connection and try again.', 'Voucher Check Incomplete');
+                    return;
+                }
+                zeroVoucherNote = 'Voucher check: scanned ' + (result.scanned || 0) + ' saved voucher(s) across sales, purchase, payment, receipt, import and export - none belong to this branch. ';
             }
             const removeLabel = branchName ? 'branch "' + branchName + '"' : 'this branch';
             const confirmMessage = zeroVoucherNote + 'Enter the admin password to remove ' + removeLabel + ':';
@@ -4131,18 +4230,29 @@
         window.removeCustomer = async (id) => {
             const customer = (window.customerList || []).find(c => String(c.id) === String(id));
             const customerName = String(customer && customer.legalName || '').trim();
+            const customerTrn = String(customer && customer.trnNumber || '').replace(/\D/g, '');
             let zeroVoucherNote = '';
-            if (customerName) {
+            if (customerName || customerTrn) {
+                window.showPartyCheckBusy('Customer', customerName || customerTrn);
+                let result;
                 try {
-                    const vouchers = await collectPartyVouchers(customerName, ['partyName', 'customerName']);
-                    if (vouchers.length) {
-                        window.showVoucherBlockList('Customer', customerName, vouchers);
-                        return;
-                    }
-                    zeroVoucherNote = 'Voucher check: 0 vouchers found under this customer\'s ledger (sales, purchase, payment, receipt, import, export). ';
+                    result = await findPartyVouchers(customerName, ['partyName', 'customerName'], customerTrn);
                 } catch (err) {
+                    window.hidePartyCheckBusy();
                     console.error('Voucher check failed before removing customer:', err);
+                    customAlert('Could not check vouchers for this customer. Please try again.', 'Voucher Check Failed');
+                    return;
                 }
+                window.hidePartyCheckBusy();
+                if (result.vouchers.length) {
+                    window.showVoucherBlockList('Customer', customerName || customerTrn, result.vouchers);
+                    return;
+                }
+                if (result.failures) {
+                    customAlert('Could not verify all voucher collections (' + result.failures + ' read error(s)). Deletion was stopped to protect your ledger data. Please check your connection and try again.', 'Voucher Check Incomplete');
+                    return;
+                }
+                zeroVoucherNote = 'Voucher check: scanned ' + (result.scanned || 0) + ' saved voucher(s) across sales, purchase, payment, receipt, import and export - none belong to this customer. ';
             }
             const removeLabel = customerName ? 'customer "' + customerName + '"' : 'this customer';
             const confirmMessage = zeroVoucherNote + 'Enter the admin password to remove ' + removeLabel + ':';
@@ -12186,7 +12296,7 @@
         // ── Release version ──────────────────────────────────────────────────────
 // Bump APP_VERSION for every release (1.2 → 1.3 → …). It drives the shown
 // version, the corporate iframe URL (cache-busting) and future PWA updates.
-const APP_VERSION = '1.43';
+const APP_VERSION = '1.44';
 const CORP_BUILD_VERSION = APP_VERSION;
         let _corpPrevActiveLink = null;
         window.openCorporateSection = () => {
