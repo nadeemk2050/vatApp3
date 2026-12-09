@@ -1308,6 +1308,43 @@
                                         <div><label class="block text-sm font-medium text-gray-700">VAT Return Filing Period Start (First Quarter)</label><input type="date" name="vatFilingPeriodStart" onchange="updateVatFilingQuartersPreview()" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2"></div>
                                         <div><label class="block text-sm font-medium text-gray-700">VAT Return Filing Period End (First Quarter)</label><input type="date" name="vatFilingPeriodEnd" onchange="updateVatFilingQuartersPreview()" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2"></div>
                                     </div>
+                                    <div class="border-t border-slate-200 pt-4">
+                                        <h3 class="text-sm font-bold text-gray-800 mb-1">Company Documents <span class="text-xs font-normal text-gray-500">(optional · images or PDF · max 100 KB each)</span></h3>
+                                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                            <div class="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                                                <label class="block text-xs font-semibold text-gray-700 mb-1" for="branch-doc-tradeLicenceDoc-input">1. Trade Licence</label>
+                                                <input type="file" id="branch-doc-tradeLicenceDoc-input" data-company-doc="1" accept="image/*,application/pdf" onchange="handleCompanyDocSelect('branch','tradeLicenceDoc',this)" class="block w-full text-xs text-gray-600 file:mr-2 file:rounded-md file:border-0 file:bg-indigo-50 file:px-2 file:py-1 file:text-xs file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100">
+                                                <div class="mt-1 flex items-center justify-between gap-2">
+                                                    <p id="branch-doc-tradeLicenceDoc-status" class="mt-1 text-[11px] text-gray-500 truncate">No file attached.</p>
+                                                    <button type="button" id="branch-doc-tradeLicenceDoc-remove" onclick="removeCompanyDoc('branch','tradeLicenceDoc')" class="hidden text-[11px] font-semibold text-rose-600 hover:text-rose-800">Remove</button>
+                                                </div>
+                                            </div>
+                                            <div class="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                                                <label class="block text-xs font-semibold text-gray-700 mb-1" for="branch-doc-vatCertificateDoc-input">2. VAT Certificate</label>
+                                                <input type="file" id="branch-doc-vatCertificateDoc-input" data-company-doc="1" accept="image/*,application/pdf" onchange="handleCompanyDocSelect('branch','vatCertificateDoc',this)" class="block w-full text-xs text-gray-600 file:mr-2 file:rounded-md file:border-0 file:bg-indigo-50 file:px-2 file:py-1 file:text-xs file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100">
+                                                <div class="mt-1 flex items-center justify-between gap-2">
+                                                    <p id="branch-doc-vatCertificateDoc-status" class="mt-1 text-[11px] text-gray-500 truncate">No file attached.</p>
+                                                    <button type="button" id="branch-doc-vatCertificateDoc-remove" onclick="removeCompanyDoc('branch','vatCertificateDoc')" class="hidden text-[11px] font-semibold text-rose-600 hover:text-rose-800">Remove</button>
+                                                </div>
+                                            </div>
+                                            <div class="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                                                <label class="block text-xs font-semibold text-gray-700 mb-1" for="branch-doc-corporateCertificateDoc-input">3. Corporate Certificate</label>
+                                                <input type="file" id="branch-doc-corporateCertificateDoc-input" data-company-doc="1" accept="image/*,application/pdf" onchange="handleCompanyDocSelect('branch','corporateCertificateDoc',this)" class="block w-full text-xs text-gray-600 file:mr-2 file:rounded-md file:border-0 file:bg-indigo-50 file:px-2 file:py-1 file:text-xs file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100">
+                                                <div class="mt-1 flex items-center justify-between gap-2">
+                                                    <p id="branch-doc-corporateCertificateDoc-status" class="mt-1 text-[11px] text-gray-500 truncate">No file attached.</p>
+                                                    <button type="button" id="branch-doc-corporateCertificateDoc-remove" onclick="removeCompanyDoc('branch','corporateCertificateDoc')" class="hidden text-[11px] font-semibold text-rose-600 hover:text-rose-800">Remove</button>
+                                                </div>
+                                            </div>
+                                            <div class="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                                                <label class="block text-xs font-semibold text-gray-700 mb-1" for="branch-doc-tinCertificateDoc-input">4. TIN / E-Invoice Certificate</label>
+                                                <input type="file" id="branch-doc-tinCertificateDoc-input" data-company-doc="1" accept="image/*,application/pdf" onchange="handleCompanyDocSelect('branch','tinCertificateDoc',this)" class="block w-full text-xs text-gray-600 file:mr-2 file:rounded-md file:border-0 file:bg-indigo-50 file:px-2 file:py-1 file:text-xs file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100">
+                                                <div class="mt-1 flex items-center justify-between gap-2">
+                                                    <p id="branch-doc-tinCertificateDoc-status" class="mt-1 text-[11px] text-gray-500 truncate">No file attached.</p>
+                                                    <button type="button" id="branch-doc-tinCertificateDoc-remove" onclick="removeCompanyDoc('branch','tinCertificateDoc')" class="hidden text-[11px] font-semibold text-rose-600 hover:text-rose-800">Remove</button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
                                     <p class="text-xs text-gray-500">Only the first VAT quarter is entered here. The remaining quarters are calculated automatically.</p>
                                     <div id="vat-quarters-preview" class="hidden bg-indigo-50 border border-indigo-200 rounded-lg p-3 text-xs text-indigo-900"></div>
                                     <div class="flex justify-end"><button id="branch-form-submit" type="submit" class="bg-indigo-600 text-white font-bold py-2 px-6 rounded-lg hover:bg-indigo-700">Save Branch</button></div>
@@ -1386,6 +1423,43 @@
                                             </div>
                                             <div class="md:col-span-2"><label class="block text-sm font-medium text-gray-700">Address</label><textarea name="address" rows="3" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2"></textarea></div>
                                             <div class="md:col-span-2"><label class="block text-sm font-medium text-gray-700">Contact Numbers</label><div id="contact-numbers-container" class="space-y-2 mt-1"><input type="text" name="contactNumber" placeholder="Contact Number" class="block w-full rounded-md border-gray-300 shadow-sm p-2"></div><button type="button" onclick="addContactField()" class="mt-2 text-sm text-indigo-600 hover:text-indigo-800">Add Another Contact</button></div>
+                                        </div>
+                                        <div class="border-t border-slate-200 pt-4">
+                                            <h3 class="text-sm font-bold text-gray-800 mb-1">Company Documents <span class="text-xs font-normal text-gray-500">(optional · images or PDF · max 100 KB each)</span></h3>
+                                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                                <div class="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                                                    <label class="block text-xs font-semibold text-gray-700 mb-1" for="customer-doc-tradeLicenceDoc-input">1. Trade Licence</label>
+                                                    <input type="file" id="customer-doc-tradeLicenceDoc-input" data-company-doc="1" accept="image/*,application/pdf" onchange="handleCompanyDocSelect('customer','tradeLicenceDoc',this)" class="block w-full text-xs text-gray-600 file:mr-2 file:rounded-md file:border-0 file:bg-indigo-50 file:px-2 file:py-1 file:text-xs file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100">
+                                                    <div class="mt-1 flex items-center justify-between gap-2">
+                                                        <p id="customer-doc-tradeLicenceDoc-status" class="mt-1 text-[11px] text-gray-500 truncate">No file attached.</p>
+                                                        <button type="button" id="customer-doc-tradeLicenceDoc-remove" onclick="removeCompanyDoc('customer','tradeLicenceDoc')" class="hidden text-[11px] font-semibold text-rose-600 hover:text-rose-800">Remove</button>
+                                                    </div>
+                                                </div>
+                                                <div class="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                                                    <label class="block text-xs font-semibold text-gray-700 mb-1" for="customer-doc-vatCertificateDoc-input">2. VAT Certificate</label>
+                                                    <input type="file" id="customer-doc-vatCertificateDoc-input" data-company-doc="1" accept="image/*,application/pdf" onchange="handleCompanyDocSelect('customer','vatCertificateDoc',this)" class="block w-full text-xs text-gray-600 file:mr-2 file:rounded-md file:border-0 file:bg-indigo-50 file:px-2 file:py-1 file:text-xs file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100">
+                                                    <div class="mt-1 flex items-center justify-between gap-2">
+                                                        <p id="customer-doc-vatCertificateDoc-status" class="mt-1 text-[11px] text-gray-500 truncate">No file attached.</p>
+                                                        <button type="button" id="customer-doc-vatCertificateDoc-remove" onclick="removeCompanyDoc('customer','vatCertificateDoc')" class="hidden text-[11px] font-semibold text-rose-600 hover:text-rose-800">Remove</button>
+                                                    </div>
+                                                </div>
+                                                <div class="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                                                    <label class="block text-xs font-semibold text-gray-700 mb-1" for="customer-doc-corporateCertificateDoc-input">3. Corporate Certificate</label>
+                                                    <input type="file" id="customer-doc-corporateCertificateDoc-input" data-company-doc="1" accept="image/*,application/pdf" onchange="handleCompanyDocSelect('customer','corporateCertificateDoc',this)" class="block w-full text-xs text-gray-600 file:mr-2 file:rounded-md file:border-0 file:bg-indigo-50 file:px-2 file:py-1 file:text-xs file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100">
+                                                    <div class="mt-1 flex items-center justify-between gap-2">
+                                                        <p id="customer-doc-corporateCertificateDoc-status" class="mt-1 text-[11px] text-gray-500 truncate">No file attached.</p>
+                                                        <button type="button" id="customer-doc-corporateCertificateDoc-remove" onclick="removeCompanyDoc('customer','corporateCertificateDoc')" class="hidden text-[11px] font-semibold text-rose-600 hover:text-rose-800">Remove</button>
+                                                    </div>
+                                                </div>
+                                                <div class="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                                                    <label class="block text-xs font-semibold text-gray-700 mb-1" for="customer-doc-tinCertificateDoc-input">4. TIN / E-Invoice Certificate</label>
+                                                    <input type="file" id="customer-doc-tinCertificateDoc-input" data-company-doc="1" accept="image/*,application/pdf" onchange="handleCompanyDocSelect('customer','tinCertificateDoc',this)" class="block w-full text-xs text-gray-600 file:mr-2 file:rounded-md file:border-0 file:bg-indigo-50 file:px-2 file:py-1 file:text-xs file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100">
+                                                    <div class="mt-1 flex items-center justify-between gap-2">
+                                                        <p id="customer-doc-tinCertificateDoc-status" class="mt-1 text-[11px] text-gray-500 truncate">No file attached.</p>
+                                                        <button type="button" id="customer-doc-tinCertificateDoc-remove" onclick="removeCompanyDoc('customer','tinCertificateDoc')" class="hidden text-[11px] font-semibold text-rose-600 hover:text-rose-800">Remove</button>
+                                                    </div>
+                                                </div>
+                                            </div>
                                         </div>
                                         <div class="flex justify-end gap-2">
                                             <button type="button" onclick="closeCustomerEditor()" class="bg-gray-200 text-gray-700 font-bold py-2 px-5 rounded-lg hover:bg-gray-300">Cancel</button>
@@ -7003,7 +7077,7 @@
 
                     try {
                         for (const input of fileInputs) {
-                            if (input.hasAttribute('data-invoice-file')) continue;
+                            if (input.hasAttribute('data-invoice-file') || input.hasAttribute('data-company-doc')) continue;
                             fileInputNames.push(input.name);
 
                             const handlingFieldId = input.id.replace('-file', '-file-handling');
@@ -7120,6 +7194,29 @@
                             if (window.__exportRemovedInvoiceFiles && window.__exportRemovedInvoiceFiles.length) {
                                 replacedAssets.push(...window.__exportRemovedInvoiceFiles);
                                 window.__exportRemovedInvoiceFiles = [];
+                            }
+                        }
+                        if (formId === 'branch-form' || formId === 'customer-form') {
+                            const docEntity = formId === 'branch-form' ? 'branch' : 'customer';
+                            const docState = window.companyDocState[docEntity];
+                            if (docState) {
+                                for (const docField of COMPANY_DOC_FIELDS) {
+                                    const pendingDoc = docState.pending[docField.key];
+                                    if (pendingDoc === undefined) continue;
+                                    if (pendingDoc === null) {
+                                        data[docField.key + 'Url'] = null;
+                                        data[docField.key + 'Name'] = null;
+                                        data[docField.key + 'Size'] = null;
+                                        continue;
+                                    }
+                                    const safeDocName = String(pendingDoc.name || 'document').replace(/[^\w.\- ]+/g, '_');
+                                    const docStorageRef = ref(storage, `${path(collectionName)}/company-docs/${Date.now()}-${safeDocName}`);
+                                    uploadPromises.push(uploadBytes(docStorageRef, pendingDoc.blob, { contentType: pendingDoc.type || 'application/octet-stream' }).then((snapshot) => getDownloadURL(snapshot.ref)).then((url) => {
+                                        data[docField.key + 'Url'] = url;
+                                        data[docField.key + 'Name'] = pendingDoc.name;
+                                        data[docField.key + 'Size'] = pendingDoc.size;
+                                    }));
+                                }
                             }
                         }
                         await Promise.all(uploadPromises);
@@ -7434,6 +7531,7 @@
                            document.getElementById('branch-form-submit').textContent = "Save Branch";
                            if (typeof window.hideBranchForm === 'function') window.hideBranchForm();
                            if (typeof setBranchCountryField === 'function') setBranchCountryField('', '');
+                           if (typeof window.resetCompanyDocState === 'function') window.resetCompanyDocState('branch', null);
                            if (typeof window.updateVatFilingQuartersPreview === 'function') window.updateVatFilingQuartersPreview();
                         } else if (formId === 'customer-form') {
                          const _ct = document.getElementById('customer-form-title');
@@ -7442,6 +7540,7 @@
                          if (_cs) _cs.textContent = 'Save Customer';
                          const _cc = document.getElementById('contact-numbers-container');
                          if (_cc) _cc.innerHTML = '<input type="text" name="contactNumber" placeholder="Contact Number" class="block w-full rounded-md border-gray-300 shadow-sm p-2">';
+                         if (typeof window.resetCompanyDocState === 'function') window.resetCompanyDocState('customer', null);
                          if (typeof window.closeCustomerEditor === 'function') window.closeCustomerEditor();
 } else {
                             // FIX: Reset page title after editing a voucher
@@ -11973,7 +12072,7 @@
         // ── Release version ──────────────────────────────────────────────────────
 // Bump APP_VERSION for every release (1.2 → 1.3 → …). It drives the shown
 // version, the corporate iframe URL (cache-busting) and future PWA updates.
-const APP_VERSION = '1.40';
+const APP_VERSION = '1.41';
 const CORP_BUILD_VERSION = APP_VERSION;
         let _corpPrevActiveLink = null;
         window.openCorporateSection = () => {
@@ -12125,6 +12224,7 @@ const CORP_BUILD_VERSION = APP_VERSION;
                     const form = document.getElementById('branch-form');
                     if (form) form.reset();
                     if (typeof setBranchCountryField === 'function') setBranchCountryField('', '');
+                    if (typeof window.resetCompanyDocState === 'function') window.resetCompanyDocState('branch', null);
                     const idEl = document.getElementById('branch-id');
                     if (idEl) idEl.value = '';
                     const titleEl = document.getElementById('branch-form-title');
@@ -13402,6 +13502,156 @@ const CORP_BUILD_VERSION = APP_VERSION;
             });
         });
 
+        // --- Company document uploads (customers & branches) START ---
+        // Optional attachments: images are compressed to <= 100 KB each; PDFs
+        // are accepted only if already <= 100 KB (browsers cannot compress
+        // PDFs client-side). Files are stored in Firebase Storage and their
+        // URLs/names are saved on the customer/branch document.
+        const COMPANY_DOC_MAX_BYTES = 100 * 1024;
+        const COMPANY_DOC_FIELDS = [
+            { key: 'tradeLicenceDoc', label: 'Trade Licence' },
+            { key: 'vatCertificateDoc', label: 'VAT Certificate' },
+            { key: 'corporateCertificateDoc', label: 'Corporate Certificate' },
+            { key: 'tinCertificateDoc', label: 'TIN / E-Invoice Certificate' }
+        ];
+        window.companyDocState = {
+            customer: { saved: null, pending: {} },
+            branch: { saved: null, pending: {} }
+        };
+
+        const companyDocKb = (bytes) => Math.max(1, Math.round((Number(bytes) || 0) / 1024)) + ' KB';
+        const companyDocEscape = (value) => String(value == null ? '' : value).replace(/[&<>"']/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
+        const loadCompanyDocImage = (file) => new Promise((resolve, reject) => {
+            const url = URL.createObjectURL(file);
+            const img = new Image();
+            img.onload = () => { URL.revokeObjectURL(url); resolve(img); };
+            img.onerror = () => { URL.revokeObjectURL(url); reject(new Error('Could not read the image "' + file.name + '". Try a JPG or PNG file.')); };
+            img.src = url;
+        });
+
+        const canvasToBlob = (canvas, type, quality) => new Promise((resolve) => canvas.toBlob(resolve, type, quality));
+
+        const compressCompanyDocImage = async (file) => {
+            if (file.size <= COMPANY_DOC_MAX_BYTES) {
+                return { blob: file, name: file.name, type: file.type || 'image/jpeg', size: file.size };
+            }
+            const img = await loadCompanyDocImage(file);
+            const srcW = img.naturalWidth || img.width;
+            const srcH = img.naturalHeight || img.height;
+            let maxDim = 1600;
+            let quality = 0.85;
+            for (let attempt = 0; attempt < 24; attempt += 1) {
+                const scale = Math.min(1, maxDim / Math.max(srcW, srcH));
+                const canvas = document.createElement('canvas');
+                canvas.width = Math.max(1, Math.round(srcW * scale));
+                canvas.height = Math.max(1, Math.round(srcH * scale));
+                const ctx = canvas.getContext('2d');
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, canvas.width, canvas.height);
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                const blob = await canvasToBlob(canvas, 'image/jpeg', quality);
+                if (blob && blob.size <= COMPANY_DOC_MAX_BYTES) {
+                    return { blob, name: file.name.replace(/\.[^.]+$/, '') + '.jpg', type: 'image/jpeg', size: blob.size };
+                }
+                if (quality > 0.5) quality = Math.round((quality - 0.1) * 100) / 100;
+                else { maxDim = Math.round(maxDim * 0.8); quality = 0.8; }
+                if (maxDim < 240) break;
+            }
+            throw new Error('Could not compress "' + file.name + '" below 100 KB. Please try another image.');
+        };
+
+        const prepareCompanyDocFile = async (file) => {
+            const type = String(file.type || '').toLowerCase();
+            if (type === 'application/pdf' || /\.pdf$/i.test(file.name)) {
+                if (file.size > COMPANY_DOC_MAX_BYTES) {
+                    throw new Error('"' + file.name + '" is ' + companyDocKb(file.size) + '. PDFs cannot be compressed in the browser - please upload a PDF under 100 KB or use an image instead.');
+                }
+                return { blob: file, name: file.name, type: 'application/pdf', size: file.size };
+            }
+            if (type.startsWith('image/') || /\.(jpe?g|png|webp|gif|bmp|tiff?)$/i.test(file.name)) {
+                return compressCompanyDocImage(file);
+            }
+            throw new Error('Only images and PDF files are allowed ("' + file.name + '").');
+        };
+
+        window.renderCompanyDocRow = (entity, key) => {
+            const state = window.companyDocState[entity];
+            const status = document.getElementById(entity + '-doc-' + key + '-status');
+            const removeBtn = document.getElementById(entity + '-doc-' + key + '-remove');
+            if (!state || !status) return;
+            const pending = state.pending[key];
+            const saved = state.saved || {};
+            const savedUrl = saved[key + 'Url'] || '';
+            const savedName = saved[key + 'Name'] || '';
+            status.className = 'mt-1 text-[11px] truncate ';
+            if (pending === null) {
+                status.className += 'text-rose-600';
+                status.textContent = 'File will be removed when you save.';
+                if (removeBtn) { removeBtn.classList.remove('hidden'); removeBtn.textContent = 'Undo'; }
+                return;
+            }
+            if (pending && pending.blob) {
+                status.className += 'text-emerald-700';
+                status.textContent = 'Ready: ' + pending.name + ' (' + companyDocKb(pending.size) + ') - uploads on save.';
+                if (removeBtn) { removeBtn.classList.remove('hidden'); removeBtn.textContent = 'Remove'; }
+                return;
+            }
+            if (savedUrl) {
+                status.className += 'text-gray-500';
+                status.innerHTML = 'Saved: <a href="' + companyDocEscape(savedUrl) + '" target="_blank" rel="noopener" class="text-indigo-600 underline">' + companyDocEscape(savedName || 'open file') + '</a>';
+                if (removeBtn) { removeBtn.classList.remove('hidden'); removeBtn.textContent = 'Remove'; }
+                return;
+            }
+            status.className += 'text-gray-500';
+            status.textContent = 'No file attached.';
+            if (removeBtn) removeBtn.classList.add('hidden');
+        };
+
+        window.handleCompanyDocSelect = async (entity, key, input) => {
+            const file = input && input.files && input.files[0];
+            if (!file) return;
+            try {
+                const prepared = await prepareCompanyDocFile(file);
+                window.companyDocState[entity].pending[key] = prepared;
+                input.value = '';
+                window.renderCompanyDocRow(entity, key);
+            } catch (err) {
+                input.value = '';
+                customAlert(err.message, 'Document Error');
+            }
+        };
+
+        window.removeCompanyDoc = (entity, key) => {
+            const state = window.companyDocState[entity];
+            if (!state) return;
+            const pending = state.pending[key];
+            const saved = state.saved || {};
+            const input = document.getElementById(entity + '-doc-' + key + '-input');
+            if (pending && pending.blob) {
+                state.pending[key] = undefined;
+            } else if (pending === null) {
+                state.pending[key] = undefined;
+            } else if (saved[key + 'Url']) {
+                state.pending[key] = null;
+            }
+            if (input) input.value = '';
+            window.renderCompanyDocRow(entity, key);
+        };
+
+        window.resetCompanyDocState = (entity, record) => {
+            const state = window.companyDocState[entity];
+            if (!state) return;
+            state.saved = record || null;
+            state.pending = {};
+            COMPANY_DOC_FIELDS.forEach(({ key }) => {
+                const input = document.getElementById(entity + '-doc-' + key + '-input');
+                if (input) input.value = '';
+                window.renderCompanyDocRow(entity, key);
+            });
+        };
+        // --- Company document uploads END ---
+
         window.closeCustomerEditor = () => {
             const overlay = document.getElementById('customer-editor-overlay');
             if (overlay) { overlay.classList.add('hidden'); overlay.classList.remove('flex'); }
@@ -13430,6 +13680,7 @@ const CORP_BUILD_VERSION = APP_VERSION;
                 setCustomerCountryField(customer.country || '', customer.city || '');
                 if (hiddenId) hiddenId.value = customer.id;
             }
+            if (typeof window.resetCompanyDocState === 'function') window.resetCompanyDocState('customer', customer);
             const container = document.getElementById('contact-numbers-container');
             if (container) {
                 container.innerHTML = '';
@@ -14584,6 +14835,7 @@ const CORP_BUILD_VERSION = APP_VERSION;
             document.getElementById('branch-form-title').textContent = "Update Branch";
             document.getElementById('branch-form-submit').textContent = "Update Branch";
             setBranchCountryField(branch.country || '', branch.city || '');
+            if (typeof window.resetCompanyDocState === 'function') window.resetCompanyDocState('branch', branch);
             window.showBranchForm();
             window.updateVatFilingQuartersPreview();
             const wrapper = document.getElementById('branch-form-wrapper');
