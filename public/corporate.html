@@ -4592,8 +4592,8 @@ const mainCommentList = document.getElementById('main-comment-list');
                         nameAr: profile.nameAr || '',
                         signatory: profile.signatory || '',
                         email: profile.email || '',
-                        city: profile.city || '',
-                        country: profile.country || '',
+                        city: b.city || profile.city || '',
+                        country: b.country || profile.country || '',
                         address: profile.address || '',
                         letterheadBase64: profile.letterheadBase64 || null,
                         stampBase64: profile.stampBase64 || null

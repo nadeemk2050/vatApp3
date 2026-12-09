@@ -626,6 +626,47 @@
         .ledger-smart-check { margin-left: auto; opacity: 0; color: #4f46e5; font-size: 0.7rem !important; }
         .ledger-smart-menu button.active .ledger-smart-check { opacity: 1; }
 
+        /* Customer / branch country power-search dropdown */
+        #customer-country-results,
+        #branch-country-results {
+            position: absolute;
+            left: 0;
+            right: 0;
+            z-index: 220;
+            margin-top: 0.25rem;
+            max-height: 16rem;
+            overflow-y: auto;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            border-radius: 0.6rem;
+            box-shadow: 0 14px 34px rgba(15, 23, 42, 0.20);
+        }
+        #customer-country-results .country-option,
+        #branch-country-results .country-option {
+            display: block;
+            width: 100%;
+            padding: 0.45rem 0.7rem;
+            text-align: left;
+            font-size: 0.82rem;
+            color: #334155;
+            background: transparent;
+            border: 0;
+            cursor: pointer;
+        }
+        #customer-country-results .country-option:hover,
+        #customer-country-results .country-option.active,
+        #branch-country-results .country-option:hover,
+        #branch-country-results .country-option.active {
+            background: #eef2ff;
+            color: #3730a3;
+        }
+        #customer-country-results .country-empty,
+        #branch-country-results .country-empty {
+            padding: 0.6rem 0.7rem;
+            font-size: 0.8rem;
+            color: #64748b;
+        }
+
         .ledger-sortable-th { cursor: pointer; user-select: none; white-space: nowrap; }
 
         /* Freeze column headings: the table area is the vertical scroller */
@@ -916,7 +957,7 @@
                     <div id="ledger-top-tools" class="hidden flex-1 min-w-0"></div>
                     <div id="customers-top-tools" class="hidden items-center gap-2">
                         <div id="customer-search-wrap" class="hidden">
-                            <input id="customer-power-search" type="text" placeholder="Power search: name, TRN, licence, address, contacts…" oninput="filterCustomerDirectory()" class="h-9 w-[340px] max-w-[45vw] rounded-lg border border-slate-300 px-3 text-sm focus:border-indigo-500 focus:ring-indigo-500">
+                            <input id="customer-power-search" type="text" placeholder="Power search: name, TRN, licence, country, city, address, contacts…" oninput="filterCustomerDirectory()" class="h-9 w-[340px] max-w-[45vw] rounded-lg border border-slate-300 px-3 text-sm focus:border-indigo-500 focus:ring-indigo-500">
                         </div>
                         <button type="button" onclick="toggleCustomerDirectorySearch()" title="Search customers" class="w-9 h-9 inline-flex items-center justify-center rounded-lg bg-slate-100 text-indigo-600 hover:bg-slate-200"><i class="fas fa-search"></i></button>
                         <button type="button" onclick="openCustomerEditor()" class="h-9 inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-3 text-sm font-bold text-white hover:bg-indigo-700"><i class="fas fa-plus"></i> Add Customer</button>
@@ -1239,10 +1280,28 @@
                                     <input type="hidden" id="branch-id" name="branchId">
                                     <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                                         <div><label class="block text-sm font-medium text-gray-700">Branch Name</label><input type="text" name="name" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2"></div>
-                                        <div><label class="block text-sm font-medium text-gray-700">TRN Number</label><input type="text" name="trnNumber" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2"></div>
+                                        <div>
+                                            <label class="block text-sm font-medium text-gray-700">TRN Number</label>
+                                            <input type="text" name="trnNumber" inputmode="numeric" placeholder="100XXXXXXXXXXXX" oninput="enforceTrnDigits(this)" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2">
+                                            <p class="text-[11px] text-gray-500 mt-1">UAE VAT TRN: exactly 15 digits, starting with 100. TIN = first 10 digits.</p>
+                                        </div>
                                         <div><label class="block text-sm font-medium text-gray-700">TRN Starting Date</label><input type="date" name="trnStartingDate" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2"></div>
                                         <div><label class="block text-sm font-medium text-gray-700">Licence Number</label><input type="text" name="licenceNumber" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2"></div>
                                         <div><label class="block text-sm font-medium text-gray-700">Licence Expiry</label><input type="date" name="licenceExpiry" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2"></div>
+                                        <div class="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6">
+                                            <div id="branch-country-picker" class="relative">
+                                                <label class="block text-sm font-medium text-gray-700">Country <span class="text-rose-500">*</span></label>
+                                                <input type="text" id="branch-country-search" autocomplete="off" placeholder="Search and select country…" onfocus="openBranchCountryList()" oninput="filterBranchCountryOptions(this.value)" onkeydown="branchCountryKeydown(event)" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2">
+                                                <input type="hidden" name="country" id="branch-country-value">
+                                                <div id="branch-country-results" class="hidden"></div>
+                                            </div>
+                                            <div id="branch-city-wrap" class="hidden">
+                                                <label class="block text-sm font-medium text-gray-700">City <span class="text-rose-500">*</span></label>
+                                                <select name="city" id="branch-city" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2">
+                                                    <option value="">Select City</option>
+                                                </select>
+                                            </div>
+                                        </div>
                                         <div><label class="block text-sm font-medium text-gray-700">Corporate No.</label><input type="text" name="corporateNo" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2" placeholder="Corporate registration no."></div>
                                         <div><label class="block text-sm font-medium text-gray-700">Corporate First Period Start Date</label><input type="date" name="corporatePeriodStart" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2"></div>
                                         <div><label class="block text-sm font-medium text-gray-700">Corporate First Period End Date</label><input type="date" name="corporatePeriodEnd" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2"></div>
@@ -1271,7 +1330,7 @@
                                 <div id="branch-list-container" class="hidden mt-4 overflow-x-auto">
                                     <table class="w-full text-sm">
                                         <thead>
-                                            <tr><th>Name</th><th>TRN No.</th><th>TRN Start</th><th>Licence No.</th><th>Licence Expiry</th><th>Corporate No.</th><th>Corporate Period</th><th>VAT Q1 Filing</th><th>Actions</th></tr>
+                                            <tr><th>Name</th><th>TRN No.</th><th>TRN Start</th><th>Licence No.</th><th>Licence Expiry</th><th>Country</th><th>City</th><th>Corporate No.</th><th>Corporate Period</th><th>VAT Q1 Filing</th><th>Actions</th></tr>
                                         </thead>
                                         <tbody id="branch-list-table"></tbody>
                                     </table>
@@ -1283,7 +1342,7 @@
                             <div id="customer-list-container" class="overflow-x-auto">
                                 <table class="w-full text-sm">
                                     <thead>
-                                        <tr><th>Name</th><th>TRN</th><th>TRN Start</th><th>Licence No.</th><th>Licence Expiry</th><th>Address</th><th>Contacts</th><th>Actions</th></tr>
+                                        <tr><th>Name</th><th>TRN</th><th>TRN Start</th><th>Licence No.</th><th>Licence Expiry</th><th>Country</th><th>City</th><th>Address</th><th>Contacts</th><th>Actions</th></tr>
                                     </thead>
                                     <tbody id="customer-list-table"></tbody>
                                 </table>
@@ -1303,10 +1362,28 @@
                                         <input type="hidden" id="customer-id" name="customerId">
                                         <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                                             <div><label class="block text-sm font-medium text-gray-700">Legal Name</label><input type="text" name="legalName" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2"></div>
-                                            <div><label class="block text-sm font-medium text-gray-700">TRN Number</label><input type="text" name="trnNumber" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2"></div>
+                                            <div>
+                                                <label class="block text-sm font-medium text-gray-700">TRN Number</label>
+                                                <input type="text" name="trnNumber" inputmode="numeric" placeholder="100XXXXXXXXXXXX" oninput="enforceTrnDigits(this)" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2">
+                                                <p class="text-[11px] text-gray-500 mt-1">UAE VAT TRN: exactly 15 digits, starting with 100. TIN = first 10 digits.</p>
+                                            </div>
                                             <div><label class="block text-sm font-medium text-gray-700">TRN Starting Period</label><input type="date" name="trnStartingPeriod" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2"></div>
                                             <div><label class="block text-sm font-medium text-gray-700">Licence Number</label><input type="text" name="licenceNumber" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2"></div>
                                             <div><label class="block text-sm font-medium text-gray-700">Licence Expiry</label><input type="date" name="licenceExpiry" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2"></div>
+                                            <div class="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6">
+                                                <div id="customer-country-picker" class="relative">
+                                                    <label class="block text-sm font-medium text-gray-700">Country <span class="text-rose-500">*</span></label>
+                                                    <input type="text" id="customer-country-search" autocomplete="off" placeholder="Search and select country…" onfocus="openCustomerCountryList()" oninput="filterCustomerCountryOptions(this.value)" onkeydown="customerCountryKeydown(event)" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2">
+                                                    <input type="hidden" name="country" id="customer-country-value">
+                                                    <div id="customer-country-results" class="hidden"></div>
+                                                </div>
+                                                <div id="customer-city-wrap" class="hidden">
+                                                    <label class="block text-sm font-medium text-gray-700">City <span class="text-rose-500">*</span></label>
+                                                    <select name="city" id="customer-city" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2">
+                                                        <option value="">Select City</option>
+                                                    </select>
+                                                </div>
+                                            </div>
                                             <div class="md:col-span-2"><label class="block text-sm font-medium text-gray-700">Address</label><textarea name="address" rows="3" class="mt-1 block w-full rounded-md border-gray-300 shadow-sm p-2"></textarea></div>
                                             <div class="md:col-span-2"><label class="block text-sm font-medium text-gray-700">Contact Numbers</label><div id="contact-numbers-container" class="space-y-2 mt-1"><input type="text" name="contactNumber" placeholder="Contact Number" class="block w-full rounded-md border-gray-300 shadow-sm p-2"></div><button type="button" onclick="addContactField()" class="mt-2 text-sm text-indigo-600 hover:text-indigo-800">Add Another Contact</button></div>
                                         </div>
@@ -1447,12 +1524,12 @@
                             <div id="sales-search-container" class="hidden mb-4 p-3 bg-indigo-50/70 border border-indigo-200 rounded-lg flex items-center gap-3 transition-all">
                                 <div class="relative flex-1">
                                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-indigo-500"><i class="fas fa-search"></i></div>
-                                    <input type="text" id="sales-search-input" onkeyup="handleLedgerSearch('sales')" placeholder="Search anything on this page (Customer, TRN, Cust Ref, Our Ref, Item, Amount, VAT, Date...)" class="pl-10 pr-10 block w-full rounded-md border-gray-300 shadow-sm p-2 text-sm bg-white focus:ring-indigo-500 focus:border-indigo-500" autocomplete="off">
+                                    <input type="text" id="sales-search-input" onkeyup="handleLedgerSearch('sales')" placeholder="Search anything on this page (Customer, City, TRN, Cust Ref, Our Ref, Item, Amount, VAT, Date...)" class="pl-10 pr-10 block w-full rounded-md border-gray-300 shadow-sm p-2 text-sm bg-white focus:ring-indigo-500 focus:border-indigo-500" autocomplete="off">
                                     <button type="button" onclick="clearLedgerSearch('sales')" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600 cursor-pointer" title="Clear Search"><i class="fas fa-times-circle"></i></button>
                                 </div>
                                 <span id="sales-search-status" class="text-xs font-semibold text-indigo-700 whitespace-nowrap"></span>
                             </div>
-                            <div class="ledger-table-wrap"><table class="w-full text-sm"><thead><tr><th>Date</th><th>Customer</th><th>TRN</th><th>Cust Ref</th><th>Our Ref</th><th>Item</th><th>Amount</th><th>VAT</th><th>5% VAT</th><th>View</th><th>Actions</th></tr></thead><tbody id="salesLedger-table"></tbody></table></div>
+                            <div class="ledger-table-wrap"><table class="w-full text-sm"><thead><tr><th>Date</th><th>Customer</th><th>Country</th><th>City</th><th>TRN</th><th>Cust Ref</th><th>Our Ref</th><th>Item</th><th>Amount</th><th>VAT</th><th>5% VAT</th><th>View</th><th>Actions</th></tr></thead><tbody id="salesLedger-table"></tbody></table></div>
                             <div id="salesLedger-pagination" class="pagination-controls"></div>
                         </div>
                         
@@ -1482,12 +1559,12 @@
                             <div id="purchase-search-container" class="hidden mb-4 p-3 bg-indigo-50/70 border border-indigo-200 rounded-lg flex items-center gap-3 transition-all">
                                 <div class="relative flex-1">
                                     <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none text-indigo-500"><i class="fas fa-search"></i></div>
-                                    <input type="text" id="purchase-search-input" onkeyup="handleLedgerSearch('purchase')" placeholder="Search anything on this page (Customer, TRN, Cust Ref, Our Ref, Item, Amount, VAT, Date...)" class="pl-10 pr-10 block w-full rounded-md border-gray-300 shadow-sm p-2 text-sm bg-white focus:ring-indigo-500 focus:border-indigo-500" autocomplete="off">
+                                    <input type="text" id="purchase-search-input" onkeyup="handleLedgerSearch('purchase')" placeholder="Search anything on this page (Customer, City, TRN, Cust Ref, Our Ref, Item, Amount, VAT, Date...)" class="pl-10 pr-10 block w-full rounded-md border-gray-300 shadow-sm p-2 text-sm bg-white focus:ring-indigo-500 focus:border-indigo-500" autocomplete="off">
                                     <button type="button" onclick="clearLedgerSearch('purchase')" class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600 cursor-pointer" title="Clear Search"><i class="fas fa-times-circle"></i></button>
                                 </div>
                                 <span id="purchase-search-status" class="text-xs font-semibold text-indigo-700 whitespace-nowrap"></span>
                             </div>
-                            <div class="ledger-table-wrap"><table class="w-full text-sm"><thead><tr><th>Date</th><th>Customer</th><th>TRN</th><th>Cust Ref</th><th>Our Ref</th><th>Item</th><th>Amount</th><th>VAT</th><th>5% VAT</th><th>View</th><th>Actions</th></tr></thead><tbody id="purchaseLedger-table"></tbody></table></div>
+                            <div class="ledger-table-wrap"><table class="w-full text-sm"><thead><tr><th>Date</th><th>Customer</th><th>Country</th><th>City</th><th>TRN</th><th>Cust Ref</th><th>Our Ref</th><th>Item</th><th>Amount</th><th>VAT</th><th>5% VAT</th><th>View</th><th>Actions</th></tr></thead><tbody id="purchaseLedger-table"></tbody></table></div>
                             <div id="purchaseLedger-pagination" class="pagination-controls"></div>
                         </div>
 
@@ -3689,6 +3766,17 @@
         window.currentDetailedLedgerData = []; // Stores the currently filtered detailed ledger
         window.allDetailedTransactions = [];
         window.ledgerState = {};
+
+        // UAE VAT TRN: exactly 15 digits, numeric only, starting with 100.
+        // The TIN used for e-invoicing is the first 10 digits of the TRN.
+        const UAE_VAT_TRN_PATTERN = /^100\d{12}$/;
+        const UAE_VAT_TRN_MESSAGE = 'UAE VAT TRN must be exactly 15 digits and start with 100 (e.g. 100XXXXXXXXXXXX).';
+        const isValidUaeVatTrn = (value) => UAE_VAT_TRN_PATTERN.test(String(value || '').trim());
+        window.enforceTrnDigits = (input) => {
+            if (!input) return;
+            const digits = String(input.value || '').replace(/\D/g, '').slice(0, 15);
+            if (input.value !== digits) input.value = digits;
+        };
         
         // --- Custom Alert/Prompt System START ---
         window.customAlert = (message, title = 'Alert') => {
@@ -6338,7 +6426,7 @@
                     window.branchList = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
                     tableBody.innerHTML = '';
                     if (snapshot.empty) {
-                        tableBody.innerHTML = '<tr><td colspan="9">No branches found.</td></tr>';
+                        tableBody.innerHTML = '<tr><td colspan="11">No branches found.</td></tr>';
                         return;
                     }
                     window.branchList.forEach(branch => {
@@ -6353,6 +6441,8 @@
                             <td>${branch.trnStartingDate || ''}</td>
                             <td>${branch.licenceNumber || ''}</td>
                             <td>${branch.licenceExpiry || ''}</td>
+                            <td>${branch.country || ''}</td>
+                            <td>${branch.city || ''}</td>
                             <td>${branch.corporateNo || ''}</td>
                             <td>${corpPeriod}</td>
                             <td>${vatQ1}</td>
@@ -6401,7 +6491,7 @@
                     window.customerList = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
                     tableBody.innerHTML = '';
                     if (snapshot.empty) {
-                        tableBody.innerHTML = '<tr><td colspan="8">No customers found.</td></tr>';
+                        tableBody.innerHTML = '<tr><td colspan="10">No customers found.</td></tr>';
                         return;
                     }
                     window.customerList.forEach(customer => {
@@ -6412,6 +6502,8 @@
                             <td>${customer.trnStartingPeriod || ''}</td>
                             <td>${customer.licenceNumber || ''}</td>
                             <td>${customer.licenceExpiry || ''}</td>
+                            <td>${customer.country || ''}</td>
+                            <td>${customer.city || ''}</td>
                             <td>${customer.address || ''}</td>
                             <td>${(customer.contactNumbers || []).join(', ')}</td>
                             <td>
@@ -6834,14 +6926,56 @@
                     e.preventDefault();
                     
                     const submitButton = form.querySelector('button[type="submit"]');
+                    const originalSubmitText = submitButton.textContent;
                     submitButton.disabled = true;
                     submitButton.textContent = 'Saving...';
-                    const originalSubmitText = submitButton.textContent;
 
                     const formData = new FormData(form);
                     const data = Object.fromEntries(formData.entries());
 
                     const docId = data.docId || data.branchId || data.customerId;
+
+                    // Country is mandatory for every customer; UAE customers must
+                    // also choose a city. The country is stored in a hidden field
+                    // because the visible box is a searchable picker.
+                    if (formId === 'branch-form' || formId === 'customer-form') {
+                        const entity = formId === 'branch-form' ? 'branch' : 'customer';
+                        const country = String(data.country || '').trim();
+                        const city = String(data.city || '').trim();
+                        if (!country) {
+                            customAlert(`Please select a country for this ${entity}.`, 'Validation Error');
+                            submitButton.disabled = false;
+                            submitButton.textContent = originalSubmitText;
+                            return;
+                        }
+                        if (country === CUSTOMER_UAE && !city) {
+                            customAlert(`Please select a city for a UAE ${entity}.`, 'Validation Error');
+                            submitButton.disabled = false;
+                            submitButton.textContent = originalSubmitText;
+                            return;
+                        }
+                        data.country = country;
+                        data.city = country === CUSTOMER_UAE ? city : '';
+                    }
+
+                    // UAE VAT TRN: exactly 15 numeric digits, starting with 100.
+                    // Empty is allowed for parties that are not VAT registered.
+                    if (data.trnNumber !== undefined) {
+                        let trn = String(data.trnNumber || '').trim();
+                        if (formId === 'branch-form' || formId === 'customer-form') {
+                            trn = trn.replace(/\D/g, '').slice(0, 15);
+                            data.trnNumber = trn;
+                        }
+                        if (trn && !isValidUaeVatTrn(trn)) {
+                            const message = (formId === 'branch-form' || formId === 'customer-form')
+                                ? UAE_VAT_TRN_MESSAGE
+                                : 'The selected party has an invalid TRN. ' + UAE_VAT_TRN_MESSAGE + ' Update the customer/branch first.';
+                            customAlert(message, 'Invalid TRN');
+                            submitButton.disabled = false;
+                            submitButton.textContent = originalSubmitText;
+                            return;
+                        }
+                    }
 
                     // --- START: DUPLICATE REFERENCE CHECK ---
                     if (collectionName.includes('Vouchers')) {
@@ -7299,6 +7433,7 @@
                            document.getElementById('branch-form-title').textContent = "+ ADD NEW BRANCH";
                            document.getElementById('branch-form-submit').textContent = "Save Branch";
                            if (typeof window.hideBranchForm === 'function') window.hideBranchForm();
+                           if (typeof setBranchCountryField === 'function') setBranchCountryField('', '');
                            if (typeof window.updateVatFilingQuartersPreview === 'function') window.updateVatFilingQuartersPreview();
                         } else if (formId === 'customer-form') {
                          const _ct = document.getElementById('customer-form-title');
@@ -7489,7 +7624,7 @@
             
                     if (collectionName.includes('sales') || collectionName.includes('purchase')) {
                         fileLinks = createLinkOrStatus(data.invoiceFileUrl, data.invoiceFileHandling, 'Invoice');
-                        cells = `<td>${data.date||''}</td><td>${data.partyName||''}</td><td>${data.trnNumber||''}</td><td>${data.customerRef||''}</td><td>${data.ourRef||''}</td><td>${data.mainItem||''}</td><td>${(parseFloat(data.totalAmount || 0)).toFixed(2)}</td><td>${(parseFloat(data.vatOnInvoice || 0)).toFixed(2)}</td><td>${(parseFloat(data.vat5percent || 0)).toFixed(2)}</td><td>${fileLinks}</td>`;
+                        cells = `<td>${data.date||''}</td><td>${data.partyName||''}</td><td>${ledgerRowCountry(data)}</td><td>${ledgerRowCity(data)}</td><td>${data.trnNumber||''}</td><td>${data.customerRef||''}</td><td>${data.ourRef||''}</td><td>${data.mainItem||''}</td><td>${(parseFloat(data.totalAmount || 0)).toFixed(2)}</td><td>${(parseFloat(data.vatOnInvoice || 0)).toFixed(2)}</td><td>${(parseFloat(data.vat5percent || 0)).toFixed(2)}</td><td>${fileLinks}</td>`;
                     } else if (collectionName.includes('payment') || collectionName.includes('receipt')) {
                         const voucherLink = createLinkOrStatus(data.voucherFileUrl, data.voucherFileHandling, 'Voucher');
                         const statementLink = createLinkOrStatus(data.statementFileUrl, data.statementFileHandling, 'Statement');
@@ -7724,6 +7859,8 @@
                             doc.refundDate,
                             doc.partyName,
                             doc.customerName,
+                            ledgerRowCountry(doc),
+                            ledgerRowCity(doc),
                             doc.supplierName,
                             doc.trnNumber,
                             doc.customerRef,
@@ -11836,7 +11973,7 @@
         // ── Release version ──────────────────────────────────────────────────────
 // Bump APP_VERSION for every release (1.2 → 1.3 → …). It drives the shown
 // version, the corporate iframe URL (cache-busting) and future PWA updates.
-const APP_VERSION = '1.38';
+const APP_VERSION = '1.39';
 const CORP_BUILD_VERSION = APP_VERSION;
         let _corpPrevActiveLink = null;
         window.openCorporateSection = () => {
@@ -11987,6 +12124,7 @@ const CORP_BUILD_VERSION = APP_VERSION;
                 if (e.data.addNew) {
                     const form = document.getElementById('branch-form');
                     if (form) form.reset();
+                    if (typeof setBranchCountryField === 'function') setBranchCountryField('', '');
                     const idEl = document.getElementById('branch-id');
                     if (idEl) idEl.value = '';
                     const titleEl = document.getElementById('branch-form-title');
@@ -13041,6 +13179,229 @@ const CORP_BUILD_VERSION = APP_VERSION;
         };
 
         // --- Customer directory: top-bar search + full-page editor ---
+        const CUSTOMER_UAE = "United Arab Emirates";
+        const CUSTOMER_COUNTRIES = [
+            "Afghanistan", "Albania", "Algeria", "Andorra", "Angola", "Antigua and Barbuda", "Argentina", "Armenia", "Australia", "Austria", "Azerbaijan",
+            "Bahamas", "Bahrain", "Bangladesh", "Barbados", "Belarus", "Belgium", "Belize", "Benin", "Bhutan", "Bolivia", "Bosnia and Herzegovina", "Botswana", "Brazil", "Brunei", "Bulgaria", "Burkina Faso", "Burundi",
+            "Cabo Verde", "Cambodia", "Cameroon", "Canada", "Central African Republic", "Chad", "Chile", "China", "Colombia", "Comoros", "Congo (Democratic Republic of the)", "Congo (Republic of the)", "Costa Rica", "Côte d'Ivoire", "Croatia", "Cuba", "Cyprus", "Czech Republic",
+            "Denmark", "Djibouti", "Dominica", "Dominican Republic",
+            "Ecuador", "Egypt", "El Salvador", "Equatorial Guinea", "Eritrea", "Estonia", "Eswatini", "Ethiopia",
+            "Fiji", "Finland", "France",
+            "Gabon", "Gambia", "Georgia", "Germany", "Ghana", "Greece", "Grenada", "Guatemala", "Guinea", "Guinea-Bissau", "Guyana",
+            "Haiti", "Honduras", "Hungary",
+            "Iceland", "India", "Indonesia", "Iran", "Iraq", "Ireland", "Israel", "Italy",
+            "Jamaica", "Japan", "Jordan",
+            "Kazakhstan", "Kenya", "Kiribati", "Kuwait", "Kyrgyzstan",
+            "Laos", "Latvia", "Lebanon", "Lesotho", "Liberia", "Libya", "Liechtenstein", "Lithuania", "Luxembourg",
+            "Madagascar", "Malawi", "Malaysia", "Maldives", "Mali", "Malta", "Marshall Islands", "Mauritania", "Mauritius", "Mexico", "Micronesia", "Moldova", "Monaco", "Mongolia", "Montenegro", "Morocco", "Mozambique", "Myanmar",
+            "Namibia", "Nauru", "Nepal", "Netherlands", "New Zealand", "Nicaragua", "Niger", "Nigeria", "North Korea", "North Macedonia", "Norway",
+            "Oman",
+            "Pakistan", "Palau", "Palestine", "Panama", "Papua New Guinea", "Paraguay", "Peru", "Philippines", "Poland", "Portugal",
+            "Qatar",
+            "Romania", "Russia", "Rwanda",
+            "Saint Kitts and Nevis", "Saint Lucia", "Saint Vincent and the Grenadines", "Samoa", "San Marino", "Sao Tome and Principe", "Saudi Arabia", "Senegal", "Serbia", "Seychelles", "Sierra Leone", "Singapore", "Slovakia", "Slovenia", "Solomon Islands", "Somalia", "South Africa", "South Korea", "South Sudan", "Spain", "Sri Lanka", "Sudan", "Suriname", "Sweden", "Switzerland", "Syria",
+            "Taiwan", "Tajikistan", "Tanzania", "Thailand", "Timor-Leste", "Togo", "Tonga", "Trinidad and Tobago", "Tunisia", "Turkey", "Turkmenistan", "Tuvalu",
+            "Uganda", "Ukraine", "United Arab Emirates", "United Kingdom", "United States", "Uruguay", "Uzbekistan",
+            "Vanuatu", "Vatican City", "Venezuela", "Vietnam",
+            "Yemen",
+            "Zambia", "Zimbabwe"
+        ];
+        const CUSTOMER_COUNTRY_ALIASES = { uae: CUSTOMER_UAE, uk: "United Kingdom", usa: "United States" };
+        const CUSTOMER_UAE_CITIES = [
+            "Abu Dhabi", "Al Ain", "Dubai", "Sharjah", "Ajman", "Umm Al Quwain", "Ras Al Khaimah", "Fujairah",
+            "Al Dhaid", "Dibba Al-Fujairah", "Hatta", "Jebel Ali", "Kalba", "Khor Fakkan", "Liwa", "Madinat Zayed", "Ruwais"
+        ];
+
+        // Party location lookup (customers and internal branches) for the City/Country
+        // columns in the sales/purchase ledgers.
+        let customerLocationCacheList = null;
+        let customerLocationCacheMap = new Map();
+        const customerLocationFor = (partyName) => {
+            const list = window.customerList || [];
+            if (customerLocationCacheList !== list) {
+                customerLocationCacheList = list;
+                customerLocationCacheMap = new Map();
+                list.forEach((c) => {
+                    const name = String(c.legalName || c.name || "").trim().toLowerCase();
+                    if (name) customerLocationCacheMap.set(name, {
+                        city: String(c.city || ""),
+                        country: String(c.country || "")
+                    });
+                });
+            }
+            return customerLocationCacheMap.get(String(partyName || "").trim().toLowerCase()) || null;
+        };
+        let branchLocationCacheList = null;
+        let branchLocationCacheMap = new Map();
+        const branchLocationFor = (branchName) => {
+            const list = window.branchList || [];
+            if (branchLocationCacheList !== list) {
+                branchLocationCacheList = list;
+                branchLocationCacheMap = new Map();
+                list.forEach((b) => {
+                    const name = String(b.name || "").trim().toLowerCase();
+                    if (name) branchLocationCacheMap.set(name, {
+                        city: String(b.city || ""),
+                        country: String(b.country || "")
+                    });
+                });
+            }
+            return branchLocationCacheMap.get(String(branchName || "").trim().toLowerCase()) || null;
+        };
+        const partyLocationFor = (row) => {
+            const party = row.partyName || row.customerName || "";
+            const internal = String(row.partyType || "").toLowerCase().includes("internal");
+            const loc = internal
+                ? (branchLocationFor(party) || customerLocationFor(party))
+                : (customerLocationFor(party) || branchLocationFor(party));
+            return {
+                city: String(row.partyCity || row.city || (loc ? loc.city : "") || ""),
+                country: String(row.partyCountry || row.country || (loc ? loc.country : "") || "")
+            };
+        };
+        const ledgerRowCity = (row) => partyLocationFor(row).city;
+        const ledgerRowCountry = (row) => partyLocationFor(row).country;
+
+        const renderCountryResults = (prefix, list, selected) => {
+            const box = document.getElementById(`${prefix}-country-results`);
+            if (!box) return;
+            box.innerHTML = "";
+            if (!list.length) {
+                const empty = document.createElement("div");
+                empty.className = "country-empty";
+                empty.textContent = "No countries found";
+                box.appendChild(empty);
+            } else {
+                const chosen = String(selected || "").toLowerCase();
+                list.forEach((country) => {
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "country-option" + (country.toLowerCase() === chosen ? " active" : "");
+                    btn.textContent = country;
+                    btn.addEventListener("click", () => selectCountry(prefix, country));
+                    box.appendChild(btn);
+                });
+            }
+            box.classList.remove("hidden");
+        };
+
+        const openCountryList = (prefix) => {
+            const hidden = document.getElementById(`${prefix}-country-value`);
+            const input = document.getElementById(`${prefix}-country-search`);
+            renderCountryResults(prefix, CUSTOMER_COUNTRIES, hidden ? hidden.value : "");
+            if (input) input.select();
+        };
+
+        const countryKeydown = (prefix, event) => {
+            if (!event) return;
+            if (event.key === "Escape") {
+                const box = document.getElementById(`${prefix}-country-results`);
+                if (box) box.classList.add("hidden");
+                return;
+            }
+            if (event.key === "Enter") {
+                const box = document.getElementById(`${prefix}-country-results`);
+                if (!box || box.classList.contains("hidden")) return;
+                const first = box.querySelector(".country-option");
+                if (first) {
+                    event.preventDefault();
+                    first.click();
+                }
+            }
+        };
+
+        const filterCountryOptions = (prefix, value) => {
+            const fold = (s) => String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+            const q = fold(value).trim();
+            const hidden = document.getElementById(`${prefix}-country-value`);
+            const exact = CUSTOMER_COUNTRIES.find((c) => fold(c) === q) || null;
+            if (hidden) hidden.value = exact || "";
+            handleCountryChange(prefix);
+            const alias = CUSTOMER_COUNTRY_ALIASES[q] || "";
+            const matches = q
+                ? CUSTOMER_COUNTRIES.filter((c) => fold(c).includes(q) || c === alias)
+                : CUSTOMER_COUNTRIES.slice();
+            renderCountryResults(prefix, matches, exact || (hidden ? hidden.value : ""));
+        };
+
+        const selectCountry = (prefix, country) => {
+            const input = document.getElementById(`${prefix}-country-search`);
+            const hidden = document.getElementById(`${prefix}-country-value`);
+            if (input) input.value = country;
+            if (hidden) hidden.value = country;
+            const box = document.getElementById(`${prefix}-country-results`);
+            if (box) box.classList.add("hidden");
+            handleCountryChange(prefix);
+        };
+
+        const handleCountryChange = (prefix) => {
+            const hidden = document.getElementById(`${prefix}-country-value`);
+            const wrap = document.getElementById(`${prefix}-city-wrap`);
+            const citySelect = document.getElementById(`${prefix}-city`);
+            const country = hidden ? String(hidden.value || "").trim() : "";
+            const isUae = country === CUSTOMER_UAE;
+            if (wrap) wrap.classList.toggle("hidden", !isUae);
+            if (citySelect) {
+                citySelect.required = isUae;
+                if (isUae) {
+                    if (!citySelect.dataset.uaeCitiesFilled) {
+                        CUSTOMER_UAE_CITIES.forEach((city) => {
+                            const opt = document.createElement("option");
+                            opt.value = city;
+                            opt.textContent = city;
+                            citySelect.appendChild(opt);
+                        });
+                        citySelect.dataset.uaeCitiesFilled = "1";
+                    }
+                } else {
+                    citySelect.value = "";
+                }
+            }
+        };
+
+        const setCountryField = (prefix, country, city) => {
+            let value = String(country || "").trim();
+            if (value.toLowerCase() === "uae") value = CUSTOMER_UAE;
+            const input = document.getElementById(`${prefix}-country-search`);
+            const hidden = document.getElementById(`${prefix}-country-value`);
+            if (input) input.value = value;
+            if (hidden) hidden.value = value;
+            handleCountryChange(prefix);
+            const citySelect = document.getElementById(`${prefix}-city`);
+            if (citySelect) {
+                const savedCity = String(city || "").trim();
+                if (savedCity && !Array.from(citySelect.options).some((o) => o.value === savedCity)) {
+                    const opt = document.createElement("option");
+                    opt.value = savedCity;
+                    opt.textContent = savedCity;
+                    citySelect.appendChild(opt);
+                }
+                citySelect.value = savedCity;
+            }
+            const results = document.getElementById(`${prefix}-country-results`);
+            if (results) results.classList.add("hidden");
+        };
+
+        const setCustomerCountryField = (country, city) => setCountryField("customer", country, city);
+        const setBranchCountryField = (country, city) => setCountryField("branch", country, city);
+
+        window.openCustomerCountryList = () => openCountryList("customer");
+        window.filterCustomerCountryOptions = (value) => filterCountryOptions("customer", value);
+        window.customerCountryKeydown = (event) => countryKeydown("customer", event);
+        window.handleCustomerCountryChange = () => handleCountryChange("customer");
+        window.openBranchCountryList = () => openCountryList("branch");
+        window.filterBranchCountryOptions = (value) => filterCountryOptions("branch", value);
+        window.branchCountryKeydown = (event) => countryKeydown("branch", event);
+        window.handleBranchCountryChange = () => handleCountryChange("branch");
+
+        document.addEventListener("click", (e) => {
+            ["customer", "branch"].forEach((prefix) => {
+                const picker = document.getElementById(`${prefix}-country-picker`);
+                const results = document.getElementById(`${prefix}-country-results`);
+                if (picker && results && !picker.contains(e.target)) results.classList.add("hidden");
+            });
+        });
+
         window.closeCustomerEditor = () => {
             const overlay = document.getElementById('customer-editor-overlay');
             if (overlay) { overlay.classList.add('hidden'); overlay.classList.remove('flex'); }
@@ -13051,6 +13412,7 @@ const CORP_BUILD_VERSION = APP_VERSION;
             const form = document.getElementById('customer-form');
             if (!overlay || !form) return;
             form.reset();
+            setCustomerCountryField('', '');
             const hiddenId = document.getElementById('customer-id');
             if (hiddenId) hiddenId.value = '';
             const customer = id ? (window.customerList || []).find(c => String(c.id) === String(id)) : null;
@@ -13065,6 +13427,7 @@ const CORP_BUILD_VERSION = APP_VERSION;
                 setField('licenceNumber', customer.licenceNumber);
                 setField('licenceExpiry', customer.licenceExpiry);
                 setField('address', customer.address);
+                setCustomerCountryField(customer.country || '', customer.city || '');
                 if (hiddenId) hiddenId.value = customer.id;
             }
             const container = document.getElementById('contact-numbers-container');
@@ -14201,24 +14564,34 @@ const CORP_BUILD_VERSION = APP_VERSION;
         })();
 
         window.editBranch = (id) => {
-            const branch = window.branchList.find(b => b.id === id);
+            const branch = window.branchList.find(b => String(b.id) === String(id));
             if (!branch) return;
-            document.querySelector('#branch-form [name="name"]').value = branch.name || '';
-            document.querySelector('#branch-form [name="trnNumber"]').value = branch.trnNumber || '';
-            document.querySelector('#branch-form [name="trnStartingDate"]').value = branch.trnStartingDate || '';
-            document.querySelector('#branch-form [name="licenceNumber"]').value = branch.licenceNumber || '';
-            document.querySelector('#branch-form [name="licenceExpiry"]').value = branch.licenceExpiry || '';
-            document.querySelector('#branch-form [name="corporateNo"]').value = branch.corporateNo || '';
-            document.querySelector('#branch-form [name="corporatePeriodStart"]').value = branch.corporatePeriodStart || '';
-            document.querySelector('#branch-form [name="corporatePeriodEnd"]').value = branch.corporatePeriodEnd || '';
-            document.querySelector('#branch-form [name="vatFilingPeriodStart"]').value = branch.vatFilingPeriodStart || '';
-            document.querySelector('#branch-form [name="vatFilingPeriodEnd"]').value = branch.vatFilingPeriodEnd || '';
+            const setField = (name, val) => {
+                const el = document.querySelector(`#branch-form [name="${name}"]`);
+                if (el) el.value = val || '';
+            };
+            setField('name', branch.name);
+            setField('trnNumber', branch.trnNumber);
+            setField('trnStartingDate', branch.trnStartingDate);
+            setField('licenceNumber', branch.licenceNumber);
+            setField('licenceExpiry', branch.licenceExpiry);
+            setField('corporateNo', branch.corporateNo);
+            setField('corporatePeriodStart', branch.corporatePeriodStart);
+            setField('corporatePeriodEnd', branch.corporatePeriodEnd);
+            setField('vatFilingPeriodStart', branch.vatFilingPeriodStart);
+            setField('vatFilingPeriodEnd', branch.vatFilingPeriodEnd);
             document.getElementById('branch-id').value = id;
             document.getElementById('branch-form-title').textContent = "Update Branch";
             document.getElementById('branch-form-submit').textContent = "Update Branch";
+            setBranchCountryField(branch.country || '', branch.city || '');
             window.showBranchForm();
             window.updateVatFilingQuartersPreview();
-            window.scrollTo(0, 0);
+            const wrapper = document.getElementById('branch-form-wrapper');
+            if (wrapper) {
+                wrapper.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                const nameInput = wrapper.querySelector('[name="name"]');
+                if (nameInput) setTimeout(() => { try { nameInput.focus({ preventScroll: true }); } catch (_) {} }, 300);
+            }
         };
 
         window.editCustomer = (id) => window.openCustomerEditor(id);
@@ -14226,8 +14599,8 @@ const CORP_BUILD_VERSION = APP_VERSION;
         // --- EXPORT FUNCTIONS ---
         const getLedgerHeaders = (ledgerPrefix) => {
             const headers = {
-                sales: ["Date", "Customer", "TRN", "Cust Ref", "Our Ref", "Item", "Amount", "VAT", "5% VAT"],
-                purchase: ["Date", "Customer", "TRN", "Cust Ref", "Our Ref", "Item", "Amount", "VAT", "5% VAT"],
+                sales: ["Date", "Customer", "Country", "City", "TRN", "Cust Ref", "Our Ref", "Item", "Amount", "VAT", "5% VAT"],
+                purchase: ["Date", "Customer", "Country", "City", "TRN", "Cust Ref", "Our Ref", "Item", "Amount", "VAT", "5% VAT"],
                 payment: ["Date", "Customer", "Cust Ref", "Our Ref", "Amount", "Bank/Cash", "Against Ref", "On Acct"],
                 receipt: ["Date", "Customer", "Cust Ref", "Our Ref", "Amount", "Bank/Cash", "Against Ref", "On Acct"],
                 'import': ["Date", "Customer", "ED Ref", "Our Ref", "Item", "Amount", "VAT"],
@@ -14259,7 +14632,7 @@ const CORP_BUILD_VERSION = APP_VERSION;
 
             const body = data.map(row => {
                 if (ledgerPrefix === 'sales' || ledgerPrefix === 'purchase') {
-                    return [row.date, row.partyName, row.trnNumber, row.customerRef, row.ourRef, row.mainItem, row.totalAmount, row.vatOnInvoice, row.vat5percent];
+                    return [row.date, row.partyName, ledgerRowCountry(row), ledgerRowCity(row), row.trnNumber, row.customerRef, row.ourRef, row.mainItem, row.totalAmount, row.vatOnInvoice, row.vat5percent];
                 }
                 if (ledgerPrefix === 'payment' || ledgerPrefix === 'receipt') {
                     return [row.date, row.partyName, row.customerRef, row.ourRef, row.amount, row.bankCash, row.againstPurRef, row.onAccount];
@@ -14300,7 +14673,7 @@ const CORP_BUILD_VERSION = APP_VERSION;
             
             const body = data.map(row => {
                  if (ledgerPrefix === 'sales' || ledgerPrefix === 'purchase') {
-                    return { Date: row.date, Customer: row.partyName, TRN: row.trnNumber, "Cust Ref": row.customerRef, "Our Ref": row.ourRef, Item: row.mainItem, Amount: row.totalAmount, VAT: row.vatOnInvoice, "5% VAT": row.vat5percent };
+                    return { Date: row.date, Customer: row.partyName, Country: ledgerRowCountry(row), City: ledgerRowCity(row), TRN: row.trnNumber, "Cust Ref": row.customerRef, "Our Ref": row.ourRef, Item: row.mainItem, Amount: row.totalAmount, VAT: row.vatOnInvoice, "5% VAT": row.vat5percent };
                 }
                 if (ledgerPrefix === 'payment' || ledgerPrefix === 'receipt') {
                     return { Date: row.date, Customer: row.partyName, "Cust Ref": row.customerRef, "Our Ref": row.ourRef, Amount: row.amount, "Bank/Cash": row.bankCash, "Against Ref": row.againstPurRef, "On Acct": row.onAccount };
