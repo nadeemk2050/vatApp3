@@ -924,6 +924,8 @@
                                     <label for="filter-type" class="text-sm font-medium text-gray-700">View</label>
                                     <select id="filter-type" onchange="toggleDashboardFilters('')" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2">
                                         <option value="monthly">Monthly</option>
+                                        <option value="vatquarter">Quarter-wise</option>
+                                        <option value="vatannually">Annually</option>
                                         <option value="total">Full Data</option>
                                         <option value="daterange">Date Range</option>
                                     </select>
@@ -935,6 +937,10 @@
                                 <div id="month-picker">
                                     <label for="filter-month" class="text-sm font-medium text-gray-700">Start Month</label>
                                     <select id="filter-month" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2"></select>
+                                </div>
+                                <div id="vat-period-picker" class="hidden">
+                                    <label for="filter-vat-period" class="text-sm font-medium text-gray-700">VAT Period</label>
+                                    <select id="filter-vat-period" class="mt-1 block rounded-md border-gray-300 shadow-sm p-2 min-w-[240px]"></select>
                                 </div>
                                 <div id="daterange-picker" class="hidden flex items-center space-x-2">
                                     <div>
@@ -3322,6 +3328,10 @@
                     <label for="docs-filter-month">Month</label>
                     <select id="docs-filter-month"></select>
                 </div>
+                <div id="docs-vat-period-picker" class="hidden sm:col-span-3">
+                    <label for="docs-filter-vat-period">VAT Period</label>
+                    <select id="docs-filter-vat-period"></select>
+                </div>
             </div>
             <div id="docs-range-picker" class="hidden mt-3 grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
@@ -3403,6 +3413,7 @@
                     <div class="text-[9px] uppercase tracking-wide text-white/70">Total Net VAT</div>
                     <div id="vat-returns-balance" class="text-sm font-bold">—</div>
                 </div>
+                <button type="button" onclick="openVatRefundModal()" class="text-xs font-semibold bg-white text-teal-800 hover:bg-emerald-50 px-3 py-1.5 rounded-md shadow-sm transition"><i class="fas fa-plus-circle mr-1"></i>Add Refund Amount</button>
                 <button type="button" onclick="refreshVatReturnsView()" class="text-xs font-medium bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-md transition"><i class="fas fa-sync-alt mr-1"></i>Refresh</button>
             </div>
         </div>
@@ -3465,6 +3476,57 @@
                 <div class="flex justify-end gap-2">
                     <button type="button" onclick="closeVatSubmissionModal()" class="px-4 py-2 rounded-lg text-sm font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200">Cancel</button>
                     <button type="button" onclick="saveVatSubmission()" class="px-4 py-2 rounded-lg text-sm font-semibold bg-indigo-600 text-white hover:bg-indigo-700">Save</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Add Refund Amount modal -->
+        <div id="vat-refund-modal" class="hidden fixed inset-0 z-[110] bg-black/50 items-center justify-center p-4">
+            <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md p-5">
+                <h3 class="text-lg font-bold text-gray-800">Add Refund Amount</h3>
+                <p class="text-xs text-gray-500 mt-1 mb-4">Refund received from FTA. It will appear as a positive line right after the quarter that contains the date of receiving.</p>
+                <div class="space-y-3">
+                    <div>
+                        <label for="vat-refund-received" class="block text-xs font-semibold text-gray-600 mb-1">Date of receiving <span class="text-red-500">*</span></label>
+                        <input type="date" id="vat-refund-received" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label for="vat-refund-amount" class="block text-xs font-semibold text-gray-600 mb-1">Amount <span class="text-red-500">*</span></label>
+                        <input type="number" id="vat-refund-amount" min="0" step="0.01" placeholder="0.00" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">
+                    </div>
+                    <div>
+                        <label for="vat-refund-applied" class="block text-xs font-semibold text-gray-600 mb-1">Applied date</label>
+                        <input type="date" id="vat-refund-applied" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">
+                    </div>
+                </div>
+                <div class="flex justify-end gap-2 mt-5">
+                    <button type="button" onclick="closeVatRefundModal()" class="px-4 py-2 rounded-lg text-sm font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200">Cancel</button>
+                    <button type="button" onclick="saveVatRefund()" class="px-4 py-2 rounded-lg text-sm font-semibold bg-teal-600 text-white hover:bg-teal-700">Save</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Refund detail modal (opened by clicking a refund row) -->
+        <div id="vat-refund-detail-modal" class="hidden fixed inset-0 z-[110] bg-black/50 items-center justify-center p-4">
+            <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm p-5">
+                <h3 class="text-lg font-bold text-gray-800">Refund Received from FTA</h3>
+                <div class="mt-4 space-y-2 text-sm">
+                    <div class="flex items-center justify-between gap-4">
+                        <span class="text-gray-500">Date of receiving</span>
+                        <span id="vat-refund-detail-received" class="font-semibold text-gray-800">—</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-4">
+                        <span class="text-gray-500">Amount</span>
+                        <span id="vat-refund-detail-amount" class="font-semibold text-teal-700">—</span>
+                    </div>
+                    <div class="flex items-center justify-between gap-4">
+                        <span class="text-gray-500">Applied date</span>
+                        <span id="vat-refund-detail-applied" class="font-semibold text-gray-800">—</span>
+                    </div>
+                </div>
+                <div class="flex items-center justify-between gap-2 mt-5">
+                    <button type="button" onclick="deleteVatRefund()" class="px-3 py-2 rounded-lg text-sm font-semibold bg-red-50 text-red-600 hover:bg-red-100"><i class="fas fa-trash-alt mr-1"></i>Delete</button>
+                    <button type="button" onclick="closeVatRefundDetail()" class="px-4 py-2 rounded-lg text-sm font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200">Close</button>
                 </div>
             </div>
         </div>
@@ -5060,6 +5122,16 @@
                 showForm(`${ledgerPrefix}Ledger`);
             };
 
+            const refreshVatPeriodPicker = () => {
+                const typeEl = document.getElementById('filter-type');
+                const picker = document.getElementById('filter-vat-period');
+                if (!typeEl || !picker) return;
+                const mode = typeEl.value;
+                if (mode !== 'vatquarter' && mode !== 'vatannually') return;
+                fillVatPeriodSelect(picker, mode);
+            };
+            window.refreshVatPeriodPicker = refreshVatPeriodPicker;
+
             const getFilterDates = (prefix) => {
                 const periodElement = document.getElementById(`${prefix}filter-type`);
                 const period = periodElement ? periodElement.value : 'quarterly'; 
@@ -5109,6 +5181,39 @@
                     startISO = `${year}-01-01`;
                     endISO = `${year + 1}-01-01`;
                     periodName = `Full Year ${year}`;
+                } else if (period === 'vatquarter' || period === 'vatannually') {
+                    const picker = document.getElementById('filter-vat-period');
+                    let raw = picker ? picker.value : '';
+                    if (!raw) {
+                        refreshVatPeriodPicker();
+                        raw = picker ? picker.value : '';
+                    }
+                    let vatStart = null;
+                    let vatEnd = null;
+                    if (raw && raw.indexOf('..') > -1) {
+                        const parts = raw.split('..');
+                        const s = new Date(parts[0] + 'T00:00:00');
+                        const e = new Date(parts[1] + 'T00:00:00');
+                        if (!isNaN(s.getTime()) && !isNaN(e.getTime())) {
+                            vatStart = s;
+                            vatEnd = e;
+                        }
+                    }
+                    if (vatStart && vatEnd) {
+                        startISO = vatIsoDay(vatStart);
+                        const exclusive = new Date(vatEnd);
+                        exclusive.setDate(exclusive.getDate() + 1);
+                        endISO = vatIsoDay(exclusive);
+                        periodName = periodHintFmt(vatStart) + ' – ' + periodHintFmt(vatEnd);
+                    } else {
+                        const today = new Date();
+                        today.setHours(0, 0, 0, 0);
+                        const tomorrow = new Date(today);
+                        tomorrow.setDate(tomorrow.getDate() + 1);
+                        startISO = vatIsoDay(today);
+                        endISO = vatIsoDay(tomorrow);
+                        periodName = 'No VAT period configured';
+                    }
                 } else if (period === 'daterange') {
                     const startDateInput = document.getElementById(`${prefix}dashboard-start-date`);
                     const endDateInput = document.getElementById(`${prefix}dashboard-end-date`);
@@ -5432,6 +5537,7 @@
                 window.renderMainDashboard();
             };            window.updateBranchDashboard = async () => {
                 if (!window.selectedBranch) return; 
+                refreshVatPeriodPicker();
                 const { startISO, endISO, periodName } = getFilterDates('');
                 document.getElementById('branch-dashboard-period-display').textContent = `Current Period: ${periodName}`;
             if (typeof window.updateSubmissionPeriodHints === 'function') window.updateSubmissionPeriodHints();
@@ -7945,6 +8051,7 @@
                 const yearControl = document.getElementById(`${prefix}year-picker`);
                 const monthControl = document.getElementById(`${prefix}month-picker`);
                 const dateRangePicker = document.getElementById(`${prefix}daterange-picker`);
+                const vatPeriodControl = prefix === '' ? document.getElementById('vat-period-picker') : null;
 
                 if (!yearControl || !monthControl || !dateRangePicker) return;
 
@@ -7952,11 +8059,17 @@
                 yearControl.classList.add('hidden');
                 monthControl.classList.add('hidden');
                 dateRangePicker.classList.add('hidden');
+                if (vatPeriodControl) vatPeriodControl.classList.add('hidden');
 
                 if (type === 'daterange') {
                     dateRangePicker.classList.remove('hidden');
                 } else if (type === 'total') {
                     // All controls remain hidden
+                } else if (type === 'vatquarter' || type === 'vatannually') {
+                    if (vatPeriodControl) {
+                        refreshVatPeriodPicker();
+                        vatPeriodControl.classList.remove('hidden');
+                    }
                 } else if (type === 'annually') {
                     yearControl.classList.remove('hidden');
                 } else { // monthly or quarterly
@@ -11507,7 +11620,7 @@
         // ── Release version ──────────────────────────────────────────────────────
 // Bump APP_VERSION for every release (1.2 → 1.3 → …). It drives the shown
 // version, the corporate iframe URL (cache-busting) and future PWA updates.
-const APP_VERSION = '1.34';
+const APP_VERSION = '1.36';
 const CORP_BUILD_VERSION = APP_VERSION;
         let _corpPrevActiveLink = null;
         window.openCorporateSection = () => {
@@ -11679,6 +11792,8 @@ const CORP_BUILD_VERSION = APP_VERSION;
             submissions: {},
             editingSubmissionIndex: null,
             submissionChoice: true,
+            refunds: [],
+            activeRefund: null,
             vouchers: { sales: [], purchases: [], imports: [], exports: [] }
         };
 
@@ -11696,6 +11811,11 @@ const CORP_BUILD_VERSION = APP_VERSION;
             return isFinite(n) ? n : 0;
         };
         const vatFmtMoney = (v) => vatNum(v).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        const vatFmtDisplayDate = (v) => {
+            const d = vatParseDate(v);
+            return d ? d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—';
+        };
+        const vatEsc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         const vatAddMonths = (date, months) => new Date(date.getFullYear(), date.getMonth() + months, date.getDate());
         const vatQuarterEnd = (start) => {
             const end = vatAddMonths(start, 3);
@@ -11805,8 +11925,10 @@ const CORP_BUILD_VERSION = APP_VERSION;
 
             if (noticeEl) noticeEl.innerHTML = parts.join(' · ');
             if (balanceEl) {
-                // Grand total net VAT across all periods (matches the footer TOTALS row).
-                const totalNetVat = rows.reduce((acc, r) => acc + vatAggregate(r.start, r.end).thisPeriodVat, 0);
+                // Grand total net VAT across all periods plus refunds received from FTA
+                // (matches the footer TOTALS row).
+                const totalRefunds = (VAT_RETURNS_STATE.refunds || []).reduce((acc, r) => acc + vatNum(r.amount), 0);
+                const totalNetVat = rows.reduce((acc, r) => acc + vatAggregate(r.start, r.end).thisPeriodVat, 0) + totalRefunds;
                 balanceEl.textContent = vatFmtMoney(totalNetVat);
                 balanceEl.className = 'text-sm font-bold ' + (totalNetVat < 0 ? 'text-red-200' : 'text-white');
             }
@@ -11833,15 +11955,52 @@ const CORP_BUILD_VERSION = APP_VERSION;
                 thisPeriodVat: 0
             };
 
-            const indexedRows = rows.map((row, idx) => ({ row, idx }));
-            indexedRows.sort((a, b) => VAT_RETURNS_STATE.sortOrder === 'asc'
+            // Refunds are shown as their own positive line right after the quarter
+            // that contains their receiving date (i.e. they affect the next filing).
+            const groups = rows.map((row, idx) => ({ row, idx, refunds: [] }));
+            (VAT_RETURNS_STATE.refunds || []).forEach(refund => {
+                const received = vatParseDate(refund.receivedDate);
+                if (!received) return;
+                let target = groups.find(g => received >= g.row.start && received <= g.row.end);
+                if (!target) {
+                    groups.forEach(g => { if (g.row.end < received) target = g; });
+                    if (!target) target = groups[0];
+                }
+                target.refunds.push(refund);
+            });
+            groups.forEach(g => g.refunds.sort((a, b) => vatParseDate(a.receivedDate) - vatParseDate(b.receivedDate)));
+            groups.sort((a, b) => VAT_RETURNS_STATE.sortOrder === 'asc'
                 ? (a.row.start - b.row.start)
                 : (b.row.start - a.row.start));
 
             const now = new Date();
             const todayMid = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
-            tbody.innerHTML = indexedRows.map(({ row, idx }, displayIndex) => {
+            const displayRows = [];
+            let quarterNo = 0;
+            groups.forEach(g => {
+                quarterNo += 1;
+                displayRows.push({ kind: 'quarter', row: g.row, idx: g.idx, number: quarterNo });
+                g.refunds.forEach(refund => displayRows.push({ kind: 'refund', refund }));
+            });
+
+            tbody.innerHTML = displayRows.map(entry => {
+                if (entry.kind === 'refund') {
+                    const refund = entry.refund;
+                    totals.thisPeriodVat += vatNum(refund.amount);
+                    return `
+                    <tr data-refund-id="${vatEsc(refund.id)}" class="bg-teal-50/60 hover:bg-teal-100/70 cursor-pointer" title="Click to view refund details">
+                        <td class="px-2 py-2 border border-teal-200 text-center text-teal-700"><i class="fas fa-undo-alt"></i></td>
+                        <td class="px-2 py-2 border border-teal-200">
+                            <div class="text-[11px] font-semibold text-slate-800">${vatFmtDisplayDate(refund.receivedDate)}</div>
+                            <div class="text-[9px] uppercase tracking-wide text-teal-700 font-semibold">FTA Refund</div>
+                        </td>
+                        <td colspan="13" class="px-2 py-1.5 border border-teal-200 bg-teal-50/40"></td>
+                        <td class="px-2 py-2 border border-teal-300 bg-teal-100/80 text-right font-bold text-teal-900">${vatFmtMoney(refund.amount)}</td>
+                    </tr>
+                `;
+                }
+                const { row, idx, number } = entry;
                 const a = vatAggregate(row.start, row.end);
                 Object.keys(totals).forEach(k => { totals[k] += a[k]; });
                 const runningBadge = row.running ? '<div class="mt-1"><span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-amber-100 text-amber-800 border border-amber-300">Running</span></div>' : '';
@@ -11862,7 +12021,7 @@ const CORP_BUILD_VERSION = APP_VERSION;
                 }
                 return `
                     <tr class="${row.running ? 'bg-amber-50/40' : 'bg-white'}">
-                        <td class="px-2 py-2 border border-slate-200 text-center font-semibold text-slate-700">${displayIndex + 1}</td>
+                        <td class="px-2 py-2 border border-slate-200 text-center font-semibold text-slate-700">${number}</td>
                         <td class="px-2 py-2 border border-slate-200">
                             <div class="flex flex-col gap-1">
                                 <input type="date" value="${vatFmtDate(row.start)}" onchange="onVatPeriodChange(${idx}, 'start', this.value)" class="w-full rounded border border-slate-300 px-1.5 py-1 text-[11px]">
@@ -11888,6 +12047,10 @@ const CORP_BUILD_VERSION = APP_VERSION;
                     </tr>
                 `;
             }).join('');
+
+            tbody.querySelectorAll('tr[data-refund-id]').forEach(tr => {
+                tr.addEventListener('click', () => window.openVatRefundDetail(tr.getAttribute('data-refund-id')));
+            });
 
             if (tfoot) {
                 tfoot.innerHTML = `
@@ -11972,6 +12135,7 @@ const CORP_BUILD_VERSION = APP_VERSION;
             if (balanceEl) balanceEl.textContent = '—';
 
             // Load submission status for this branch.
+            VAT_RETURNS_STATE.refunds = [];
             try {
                 VAT_RETURNS_STATE.submissions = {};
                 if (branch.id && window.currentUserId) {
@@ -11989,13 +12153,22 @@ const CORP_BUILD_VERSION = APP_VERSION;
                     const snap = await getDocs(query(collection(db, path(col)), where('branch', '==', branchName)));
                     return snap.docs.map(d => ({ id: d.id, ...d.data() }));
                 };
-                const [sales, purchases, imports, exports] = await Promise.all([
+                const [sales, purchases, imports, exports, refunds] = await Promise.all([
                     fetchCol('salesVouchers'),
                     fetchCol('purchaseVouchers'),
                     fetchCol('importVouchers'),
-                    fetchCol('exportVouchers')
+                    fetchCol('exportVouchers'),
+                    fetchCol('vatRefunds')
                 ]);
                 VAT_RETURNS_STATE.vouchers = { sales, purchases, imports, exports };
+                VAT_RETURNS_STATE.refunds = refunds
+                    .map(r => ({
+                        id: r.id,
+                        receivedDate: r.refundDate || r.date || '',
+                        appliedDate: r.filingDate || '',
+                        amount: Math.abs(vatNum(r.refundAmount))
+                    }))
+                    .filter(r => vatParseDate(r.receivedDate) !== null && r.amount > 0);
             } catch (error) {
                 console.error('Error loading VAT return data:', error);
                 tbody.innerHTML = '<tr><td colspan="16" class="text-center py-6 text-red-500">Could not load voucher data. Check Firestore rules.</td></tr>';
@@ -12012,7 +12185,10 @@ const CORP_BUILD_VERSION = APP_VERSION;
                     VAT_RETURNS_STATE.vouchers.imports,
                     VAT_RETURNS_STATE.vouchers.exports
                 );
-                const dates = all.map(v => vatParseDate(v.date)).filter(Boolean).sort((a, b) => a - b);
+                const dates = all.map(v => vatParseDate(v.date))
+                    .concat((VAT_RETURNS_STATE.refunds || []).map(r => vatParseDate(r.receivedDate)))
+                    .filter(Boolean)
+                    .sort((a, b) => a - b);
                 startDate = dates[0] || new Date();
             }
 
@@ -12029,6 +12205,124 @@ const CORP_BUILD_VERSION = APP_VERSION;
                 updatedAt: Timestamp.now()
             });
         }
+
+        window.openVatRefundModal = () => {
+            if (!VAT_RETURNS_STATE.branchName) {
+                alert('Please select a branch from the Branch Dashboard first.');
+                return;
+            }
+            const receivedEl = document.getElementById('vat-refund-received');
+            const amountEl = document.getElementById('vat-refund-amount');
+            const appliedEl = document.getElementById('vat-refund-applied');
+            if (receivedEl) receivedEl.value = vatFmtDate(new Date());
+            if (amountEl) amountEl.value = '';
+            if (appliedEl) appliedEl.value = '';
+            const modal = document.getElementById('vat-refund-modal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+            if (amountEl) amountEl.focus();
+        };
+
+        window.closeVatRefundModal = () => {
+            const modal = document.getElementById('vat-refund-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        };
+
+        window.saveVatRefund = async () => {
+            if (!VAT_RETURNS_STATE.branchName) {
+                alert('Please select a branch from the Branch Dashboard first.');
+                return;
+            }
+            const receivedEl = document.getElementById('vat-refund-received');
+            const amountEl = document.getElementById('vat-refund-amount');
+            const appliedEl = document.getElementById('vat-refund-applied');
+            const received = vatParseDate(receivedEl ? receivedEl.value : '');
+            const amount = Math.abs(vatNum(amountEl ? amountEl.value : 0));
+            if (!received) {
+                alert('Please enter the date of receiving.');
+                return;
+            }
+            if (amount <= 0) {
+                alert('Please enter a refund amount greater than zero.');
+                return;
+            }
+            const applied = appliedEl && appliedEl.value ? vatParseDate(appliedEl.value) : null;
+            const actor = typeof window.actorName === 'function' ? window.actorName() : '';
+            const record = {
+                branch: VAT_RETURNS_STATE.branchName,
+                refundDate: vatFmtDate(received),
+                refundAmount: Math.round(amount * 100) / 100,
+                filingDate: applied ? vatFmtDate(applied) : '',
+                daysToReceive: applied ? Math.max(0, Math.ceil((received - applied) / VAT_DAY_MS)) : 0,
+                createdAt: Timestamp.now(),
+                createdBy: actor,
+                updatedAt: Timestamp.now(),
+                updatedBy: actor
+            };
+            let docRef;
+            try {
+                docRef = await addDoc(collection(db, path('vatRefunds')), record);
+            } catch (e) {
+                console.error('Error saving VAT refund:', e);
+                alert('Could not save the refund. Please check your connection/Firestore rules.');
+                return;
+            }
+            VAT_RETURNS_STATE.refunds.push({
+                id: docRef.id,
+                receivedDate: record.refundDate,
+                appliedDate: record.filingDate,
+                amount: record.refundAmount
+            });
+            window.closeVatRefundModal();
+            vatRenderTable();
+        };
+
+        window.openVatRefundDetail = (id) => {
+            const refund = (VAT_RETURNS_STATE.refunds || []).find(r => r.id === id);
+            if (!refund) return;
+            VAT_RETURNS_STATE.activeRefund = refund;
+            const receivedEl = document.getElementById('vat-refund-detail-received');
+            const amountEl = document.getElementById('vat-refund-detail-amount');
+            const appliedEl = document.getElementById('vat-refund-detail-applied');
+            if (receivedEl) receivedEl.textContent = vatFmtDisplayDate(refund.receivedDate);
+            if (amountEl) amountEl.textContent = vatFmtMoney(refund.amount);
+            if (appliedEl) appliedEl.textContent = refund.appliedDate ? vatFmtDisplayDate(refund.appliedDate) : '—';
+            const modal = document.getElementById('vat-refund-detail-modal');
+            if (modal) {
+                modal.classList.remove('hidden');
+                modal.classList.add('flex');
+            }
+        };
+
+        window.closeVatRefundDetail = () => {
+            VAT_RETURNS_STATE.activeRefund = null;
+            const modal = document.getElementById('vat-refund-detail-modal');
+            if (modal) {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+            }
+        };
+
+        window.deleteVatRefund = async () => {
+            const refund = VAT_RETURNS_STATE.activeRefund;
+            if (!refund) return;
+            if (!window.confirm('Delete this refund record? It will also be removed from the VAT Refund ledger.')) return;
+            try {
+                await deleteDoc(doc(db, path('vatRefunds'), refund.id));
+            } catch (e) {
+                console.error('Error deleting VAT refund:', e);
+                alert('Could not delete the refund. Please check your connection/Firestore rules.');
+                return;
+            }
+            VAT_RETURNS_STATE.refunds = VAT_RETURNS_STATE.refunds.filter(r => r !== refund);
+            window.closeVatRefundDetail();
+            vatRenderTable();
+        };
 
         window.openVatSubmissionModal = (idx) => {
             const row = VAT_RETURNS_STATE.rows[idx];
@@ -12106,6 +12400,8 @@ const CORP_BUILD_VERSION = APP_VERSION;
         };
 
         window.closeVatReturnsView = () => {
+            if (typeof window.closeVatRefundModal === 'function') window.closeVatRefundModal();
+            if (typeof window.closeVatRefundDetail === 'function') window.closeVatRefundDetail();
             const overlay = document.getElementById('vat-returns-overlay');
             if (overlay) {
                 overlay.classList.add('hidden');
@@ -12688,6 +12984,56 @@ const CORP_BUILD_VERSION = APP_VERSION;
             return periods;
         };
 
+        // VAT quarter / annual period sets for the Branch Dashboard "Quarter-wise"
+        // and "Annually" views. The boundaries are exactly the ones used by the
+        // VAT Returns Submitted report (filing start/end + 3-month quarters).
+        const vatIsoDay = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+        const vatPeriodValue = (p) => `${vatIsoDay(p.start)}..${vatIsoDay(p.end)}`;
+        const vatPeriodSets = () => {
+            const branch = (window.branchList || []).find((b) => b.name === window.selectedBranch) || null;
+            if (!branch) return { quarters: [], years: [] };
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            let quarters = buildQuarterPeriods(branch, 400);
+            const started = quarters.filter((q) => q.start <= today);
+            quarters = started.length ? started : quarters.slice(0, 1);
+            const years = [];
+            for (let i = 0; i < quarters.length; i += 4) {
+                const chunk = quarters.slice(i, i + 4);
+                years.push({ start: chunk[0].start, end: chunk[chunk.length - 1].end, count: chunk.length });
+            }
+            return { quarters, years };
+        };
+        const fillVatPeriodSelect = (select, mode, preferredValue) => {
+            if (!select) return;
+            const sets = vatPeriodSets();
+            const list = mode === 'vatannually' ? sets.years : sets.quarters;
+            const previous = preferredValue !== undefined ? preferredValue : select.value;
+            select.innerHTML = '';
+            if (!list.length) {
+                const opt = document.createElement('option');
+                opt.value = '';
+                opt.textContent = 'No VAT period — set the filing start in Manage Branches';
+                select.appendChild(opt);
+                return;
+            }
+            list.forEach((p) => {
+                const opt = document.createElement('option');
+                opt.value = vatPeriodValue(p);
+                opt.textContent = periodHintFmt(p.start) + ' – ' + periodHintFmt(p.end) +
+                    (mode === 'vatannually' && p.count < 4 ? ' (partial)' : '');
+                select.appendChild(opt);
+            });
+            if (list.some((p) => vatPeriodValue(p) === previous)) {
+                select.value = previous;
+            } else {
+                const today = new Date();
+                today.setHours(0, 0, 0, 0);
+                const current = list.find((p) => today >= p.start && today <= p.end) || list[list.length - 1];
+                select.value = vatPeriodValue(current);
+            }
+        };
+
         const buildCorporatePeriods = (branch, count) => {
             const startVal = branch && branch.corporatePeriodStart;
             if (!startVal) return [];
@@ -12836,7 +13182,11 @@ const CORP_BUILD_VERSION = APP_VERSION;
             const from = docsFmtDay(startISO);
             const to = docsFmtDay(docsInclusiveEnd(endISO));
             const range = (from && to) ? from + " \u2013 " + to : "";
-            if (periodName && range) return periodName + " \u00b7 " + range;
+            if (periodName && range) {
+                // VAT quarter/annual period names already contain the date range.
+                if (periodName.includes(from) && periodName.includes(to)) return periodName;
+                return periodName + " \u00b7 " + range;
+            }
             return periodName || range || "All periods";
         };
 
@@ -12847,12 +13197,20 @@ const CORP_BUILD_VERSION = APP_VERSION;
             const y = document.getElementById("docs-year-picker");
             const m = document.getElementById("docs-month-picker");
             const r = document.getElementById("docs-range-picker");
+            const vp = document.getElementById("docs-vat-period-picker");
             if (!y || !m || !r) return;
             y.classList.add("hidden");
             m.classList.add("hidden");
             r.classList.add("hidden");
+            if (vp) vp.classList.add("hidden");
             if (type === "daterange") r.classList.remove("hidden");
             else if (type === "total") { /* no extra controls */ }
+            else if (type === "vatquarter" || type === "vatannually") {
+                if (vp) {
+                    fillVatPeriodSelect(document.getElementById("docs-filter-vat-period"), type);
+                    vp.classList.remove("hidden");
+                }
+            }
             else if (type === "annually") y.classList.remove("hidden");
             else { y.classList.remove("hidden"); m.classList.remove("hidden"); }
             const monthLabel = m.querySelector("label");
@@ -12874,6 +13232,12 @@ const CORP_BUILD_VERSION = APP_VERSION;
                 const dst = document.getElementById(to);
                 if (src && dst) dst.value = src.value || "";
             });
+            const srcVat = document.getElementById("filter-vat-period");
+            const dstVat = document.getElementById("docs-filter-vat-period");
+            if (srcVat && dstVat) {
+                dstVat.innerHTML = srcVat.innerHTML;
+                dstVat.value = srcVat.value;
+            }
             window.syncDocsRangeFields();
         };
 
@@ -12899,6 +13263,7 @@ const CORP_BUILD_VERSION = APP_VERSION;
                 "filter-type": pick("docs-filter-type"),
                 "filter-year": pick("docs-filter-year"),
                 "filter-month": pick("docs-filter-month"),
+                "filter-vat-period": pick("docs-filter-vat-period"),
                 "dashboard-start-date": pick("docs-start-date"),
                 "dashboard-end-date": pick("docs-end-date")
             };
