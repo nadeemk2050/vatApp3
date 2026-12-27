@@ -284,6 +284,36 @@
             width: 100%; padding: 0.45rem 0.6rem; font-size: 0.82rem;
             border: 1px solid #cbd5e1; border-radius: 8px; background: #fff; color: #0f172a;
         }
+
+        /* VAT Submission Rough Check Report spreadsheet styling */
+        .vrc-table { width: 100%; border-collapse: collapse; table-layout: auto; }
+        .vrc-table th, .vrc-table td { border: 1px solid #cbd5e1; padding: 2px 4px; font-size: 12px; vertical-align: middle; }
+        .vrc-table input[type="text"],
+        .vrc-table input[type="number"] {
+            width: 100%; background: transparent; border: none; outline: none;
+            padding: 3px 4px; font-size: 12px; color: #0f172a; border-radius: 2px;
+        }
+        .vrc-table input[type="text"]:focus,
+        .vrc-table input[type="number"]:focus {
+            background: #eff6ff; box-shadow: inset 0 0 0 1px #3b82f6;
+        }
+        .vrc-table input[type="number"] { text-align: right; font-variant-numeric: tabular-nums; }
+        .vrc-table tr.vrc-row-green td { background-color: #92d050 !important; }
+        .vrc-table tr.vrc-row-green input { color: #0f172a; font-weight: 600; }
+        .vrc-table .vrc-num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .vrc-diff-ok { background-color: #dcfce7; color: #166534; font-weight: 600; }
+        .vrc-diff-bad { background-color: #fee2e2; color: #b91c1c; font-weight: 700; }
+        .vrc-yellow { background-color: #ffff00; color: #0f172a; }
+        .vrc-green-bar { background-color: #92d050; color: #0f172a; }
+        .vrc-orange { background-color: #ffc000; color: #0f172a; }
+        .vrc-cyan { background-color: #00b0f0; color: #0f172a; }
+        .vrc-soft-green { background-color: #c6efce; color: #006100; }
+        @media print {
+            body * { visibility: hidden; }
+            #vat-rough-check-overlay, #vat-rough-check-overlay * { visibility: visible; }
+            #vat-rough-check-overlay { position: absolute !important; inset: 0 !important; background: #fff !important; overflow: visible !important; }
+            #vat-rough-check-overlay .vrc-no-print { display: none !important; }
+        }
     </style>
     <style id="ledger-elite-styles">
         /* ================= Elite ledger UI (presentation only) ================= */
@@ -940,6 +970,10 @@
                     <a href="#" onclick="showForm('worksheet')" class="nav-link flex items-center px-4 py-3 mt-2 rounded-lg hover:bg-gray-700">
                         <i class="fas fa-sticky-note w-6 text-center"></i>
                         <span class="ml-4">Rough Worksheet</span>
+                    </a>
+                    <a href="#" onclick="showForm('vatSubmittedDetails')" class="nav-link flex items-center px-4 py-3 mt-2 rounded-lg hover:bg-gray-700">
+                        <i class="fas fa-file-shield w-6 text-center text-emerald-300"></i>
+                        <span class="ml-4 font-medium">VATS SUBMITTED DETAILS</span>
                     </a>
                     <a href="#" onclick="showForm('importData')" class="nav-link flex items-center px-4 py-3 mt-2 rounded-lg hover:bg-gray-700 bg-gradient-to-r hover:from-indigo-700 hover:to-indigo-600 transition">
                         <i class="fas fa-file-import w-6 text-center text-indigo-300"></i>
@@ -2076,6 +2110,75 @@
                                             </button>
                                         </div>
                                     </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- VATS SUBMITTED DETAILS Content Container -->
+                        <div id="vatSubmittedDetails-content" class="hidden space-y-5">
+                            <div class="bg-gradient-to-r from-emerald-800 via-teal-700 to-slate-800 rounded-2xl p-6 text-white shadow-lg flex flex-col md:flex-row md:items-center justify-between gap-4">
+                                <div>
+                                    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-emerald-100 text-[11px] font-semibold uppercase tracking-wider mb-2">
+                                        <i class="fas fa-file-shield"></i> Pre-Submission Verification &amp; Archive
+                                    </div>
+                                    <h2 class="text-2xl font-extrabold tracking-tight">VATS SUBMITTED DETAILS</h2>
+                                    <p class="text-emerald-100/90 text-sm mt-1">
+                                        Manually prepare, verify, match, and save VAT submission rough check summaries (including friend/parking invoices, zero-rated, imports &amp; exports).
+                                    </p>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                                    <button type="button" onclick="openVatRoughCheckReport()" class="px-5 py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold text-sm shadow-md transition flex items-center gap-2 cursor-pointer">
+                                        <i class="fas fa-table-cells text-base"></i>
+                                        VAT SUBMISSION ROUGH CHECK REPORT
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Filter & Search Bar -->
+                            <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-4 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+                                <div class="flex flex-wrap items-center gap-3">
+                                    <div class="flex items-center gap-2">
+                                        <label for="vrc-filter-branch" class="text-xs font-semibold text-slate-600 uppercase tracking-wide">Branch:</label>
+                                        <select id="vrc-filter-branch" onchange="renderVatRoughCheckList()" class="rounded-lg border border-slate-300 px-3 py-1.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal-500">
+                                            <option value="__ALL__">All Branches</option>
+                                        </select>
+                                    </div>
+                                    <div class="relative">
+                                        <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                                        <input type="text" id="vrc-filter-search" oninput="renderVatRoughCheckList()" placeholder="Search title, period, or notes..." class="pl-8 pr-3 py-1.5 rounded-lg border border-slate-300 text-sm w-64 focus:outline-none focus:ring-2 focus:ring-teal-500">
+                                    </div>
+                                </div>
+                                <div class="flex items-center gap-2">
+                                    <span id="vrc-list-count" class="text-xs font-semibold text-slate-500">0 reports</span>
+                                    <button type="button" onclick="loadVatRoughCheckReports()" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+                                        <i class="fas fa-sync-alt mr-1"></i>Refresh
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Saved Reports Table -->
+                            <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
+                                <div class="overflow-x-auto">
+                                    <table class="w-full text-sm border-collapse">
+                                        <thead>
+                                            <tr class="bg-slate-100 text-slate-700 text-[11px] uppercase tracking-wider border-b border-slate-200">
+                                                <th class="px-3 py-3 text-left">Branch</th>
+                                                <th class="px-3 py-3 text-left">Report Title / Period</th>
+                                                <th class="px-3 py-3 text-right">Purchase VAT</th>
+                                                <th class="px-3 py-3 text-right">Sales VAT</th>
+                                                <th class="px-3 py-3 text-right">Import VAT</th>
+                                                <th class="px-3 py-3 text-right">Box No 11 (Val / VAT)</th>
+                                                <th class="px-3 py-3 text-right">Zero Rated</th>
+                                                <th class="px-3 py-3 text-right">Bal Should Be</th>
+                                                <th class="px-3 py-3 text-center">Tally</th>
+                                                <th class="px-3 py-3 text-left">Updated</th>
+                                                <th class="px-3 py-3 text-center">Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="vrc-saved-list-tbody" class="divide-y divide-slate-100">
+                                            <tr><td colspan="11" class="text-center py-8 text-slate-400">Loading saved reports...</td></tr>
+                                        </tbody>
+                                    </table>
                                 </div>
                             </div>
                         </div>
@@ -3817,6 +3920,326 @@
                 <div class="flex items-center justify-between gap-2 mt-5">
                     <button type="button" onclick="deleteVatRefund()" class="px-3 py-2 rounded-lg text-sm font-semibold bg-red-50 text-red-600 hover:bg-red-100"><i class="fas fa-trash-alt mr-1"></i>Delete</button>
                     <button type="button" onclick="closeVatRefundDetail()" class="px-4 py-2 rounded-lg text-sm font-semibold bg-gray-100 text-gray-700 hover:bg-gray-200">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- VAT Submission Rough Check Report — full-page spreadsheet-style editor -->
+    <div id="vat-rough-check-overlay" class="hidden fixed inset-0 z-[96] bg-slate-100 flex-col">
+        <!-- Sticky Top Action Bar -->
+        <div class="vrc-no-print flex flex-wrap items-center justify-between gap-2 px-4 py-2 bg-gradient-to-r from-slate-900 via-teal-800 to-emerald-700 text-white shadow-md shrink-0">
+            <div class="flex items-center gap-3 min-w-0">
+                <button type="button" onclick="closeVatRoughCheckReport()" class="text-xs font-semibold bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-md transition shrink-0">
+                    <i class="fas fa-arrow-left mr-1"></i>Back
+                </button>
+                <div class="min-w-0">
+                    <div class="font-bold text-sm tracking-wide flex items-center gap-2">
+                        <i class="fas fa-table-cells text-amber-300"></i>
+                        VAT SUBMISSION ROUGH CHECK REPORT
+                        <span id="vrc-dirty-badge" class="hidden text-[10px] bg-amber-400 text-slate-900 px-2 py-0.5 rounded-full font-extrabold uppercase">Unsaved</span>
+                    </div>
+                    <div class="text-[11px] text-white/80 truncate" id="vrc-status-meta">New report — fill boxes manually, verify diffs &amp; save.</div>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2 shrink-0">
+                <button type="button" onclick="resetVatRoughCheckBlank()" class="text-xs font-semibold bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-md transition" title="Start a fresh blank report">
+                    <i class="fas fa-file mr-1"></i>New Blank
+                </button>
+                <button type="button" onclick="exportVatRoughCheckExcel()" class="text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-white px-3 py-1.5 rounded-md shadow-sm transition">
+                    <i class="fas fa-file-excel mr-1"></i>Export Excel
+                </button>
+                <button type="button" onclick="window.print()" class="text-xs font-semibold bg-white/15 hover:bg-white/25 px-3 py-1.5 rounded-md transition">
+                    <i class="fas fa-print mr-1"></i>Print
+                </button>
+                <button type="button" id="vrc-save-btn" onclick="saveVatRoughCheckReport()" class="text-xs font-extrabold bg-amber-400 hover:bg-amber-300 text-slate-900 px-4 py-1.5 rounded-md shadow-sm transition">
+                    <i class="fas fa-save mr-1"></i>Save Report
+                </button>
+            </div>
+        </div>
+
+        <!-- Scrollable Spreadsheet Sheet -->
+        <div class="flex-1 overflow-auto p-3 md:p-4">
+            <div class="bg-white border border-slate-300 shadow-lg rounded-lg overflow-hidden min-w-[1060px] max-w-[1600px] mx-auto">
+                <!-- Top Reminder Banner + Report Title -->
+                <div class="grid grid-cols-12 border-b border-slate-300">
+                    <div class="col-span-5 vrc-green-bar px-3 py-2 border-r border-slate-300">
+                        <input type="text" id="vrc-reminder-line1" oninput="markVrcDirty()" class="w-full bg-transparent text-red-700 font-extrabold text-xs outline-none" value="pls remember:::: we shall enter import value in tally also" placeholder="Reminder line 1...">
+                        <input type="text" id="vrc-reminder-line2" oninput="markVrcDirty()" class="w-full bg-white/80 text-slate-800 font-medium text-[11px] px-1.5 py-0.5 mt-1 rounded-sm outline-none" value="in white and grey both" placeholder="Reminder line 2...">
+                    </div>
+                    <div class="col-span-7 px-3 py-2 flex flex-wrap items-center gap-3 bg-slate-50">
+                        <div class="flex items-center gap-1.5">
+                            <label class="text-[11px] font-bold text-slate-600 uppercase">Branch:</label>
+                            <select id="vrc-branch" onchange="markVrcDirty()" class="border border-slate-300 rounded px-2 py-1 text-xs font-semibold bg-white min-w-[160px]"></select>
+                        </div>
+                        <div class="flex-1 min-w-[240px]">
+                            <label class="block text-[9px] font-bold text-slate-500 uppercase tracking-wider">Report Title / Period</label>
+                            <input type="text" id="vrc-title" oninput="markVrcDirty()" placeholder="e.g. AL SAHAM   JUN JUL AUG  2026 DETAIL" class="w-full border border-slate-300 rounded px-2 py-1 text-sm font-extrabold uppercase tracking-wide bg-white text-slate-900">
+                        </div>
+                        <div class="flex items-center gap-1.5">
+                            <label class="text-[10px] font-bold text-slate-600 uppercase">Saved Date:</label>
+                            <input type="date" id="vrc-report-date" onchange="markVrcDirty()" class="border border-slate-300 rounded px-2 py-1 text-xs bg-white">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary Bar: Tally Matched | Total VAT to Submit | Old Bal / This Period / Now Balance | Tally Matched -->
+                <div class="grid grid-cols-12 border-b border-slate-300 text-xs">
+                    <!-- Left Summary (Purchase / Total VAT to Submit) -->
+                    <div class="col-span-5 border-r border-slate-300 flex flex-col">
+                        <div class="flex items-center justify-between px-2 py-1 border-b border-slate-200 bg-white">
+                            <label class="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer">
+                                <input type="checkbox" id="vrc-tally-purchase" onchange="markVrcDirty()" class="rounded text-emerald-600">
+                                <span>tally matched</span>
+                            </label>
+                            <span class="vrc-yellow font-extrabold px-2 py-0.5 border border-amber-300 text-[11px] uppercase">vat purchase D R</span>
+                        </div>
+                        <div class="grid grid-cols-12 items-center vrc-cyan font-extrabold text-[12px]">
+                            <div class="col-span-5 px-2 py-1.5 border-r border-sky-400">total vat to submit</div>
+                            <div class="col-span-4 px-2 py-1.5 text-right border-r border-sky-400 tabular-nums" id="vrc-total-submit-value">0.00</div>
+                            <div class="col-span-3 px-2 py-1.5 text-right tabular-nums" id="vrc-total-submit-vat">0.00</div>
+                        </div>
+                    </div>
+
+                    <!-- Center Balance Box -->
+                    <div class="col-span-2 border-r border-slate-300 bg-slate-50">
+                        <table class="w-full h-full border-collapse text-xs">
+                            <tr class="border-b border-slate-200">
+                                <td class="px-2 py-1 font-semibold text-slate-700">old bal</td>
+                                <td class="px-1 py-0.5 w-24">
+                                    <input type="number" step="0.01" id="vrc-old-bal" oninput="recalcVatRoughCheck()" value="0" class="w-full text-right font-semibold bg-white border border-slate-300 rounded px-1 py-0.5 text-xs tabular-nums">
+                                </td>
+                            </tr>
+                            <tr class="border-b border-slate-200 vrc-soft-green">
+                                <td class="px-2 py-1 font-semibold">this period</td>
+                                <td class="px-1 py-0.5 w-24">
+                                    <input type="number" step="0.01" id="vrc-this-period" oninput="recalcVatRoughCheck(true)" value="0" class="w-full text-right font-bold bg-transparent border border-emerald-300 rounded px-1 py-0.5 text-xs tabular-nums" title="Manual override or leave matched to balance">
+                                </td>
+                            </tr>
+                            <tr>
+                                <td class="px-2 py-1 font-bold text-slate-900">now balance</td>
+                                <td class="px-2 py-1 text-right font-extrabold text-slate-900 tabular-nums" id="vrc-now-balance">0.00</td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <!-- Right Summary (Sales) -->
+                    <div class="col-span-5 flex flex-col justify-between bg-white">
+                        <div class="flex items-center justify-between px-2 py-1 border-b border-slate-200">
+                            <span class="font-extrabold px-2 py-0.5 bg-slate-100 border border-slate-300 text-[11px] uppercase">vat sales C R</span>
+                            <label class="inline-flex items-center gap-1.5 font-semibold text-slate-700 cursor-pointer">
+                                <input type="checkbox" id="vrc-tally-sales" onchange="markVrcDirty()" class="rounded text-emerald-600">
+                                <span>tally matched</span>
+                            </label>
+                        </div>
+                        <div class="px-2 py-1.5 text-[11px] text-slate-500 flex items-center justify-between bg-slate-50">
+                            <span>Combined = Purchase + Sales + Import</span>
+                            <span class="font-semibold text-slate-700">Rate default: <input type="number" step="0.01" id="vrc-default-rate" value="0.05" onchange="markVrcDirty()" class="w-14 text-right border border-slate-300 rounded px-1 py-0.5 text-[11px] bg-white"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Main Two-Column Tables: PURCHASE (Left) & SALES (Right) -->
+                <div class="grid grid-cols-12 border-b border-slate-300">
+                    <!-- LEFT: VAT PURCHASE (D R) -->
+                    <div class="col-span-6 border-r border-slate-400 p-2 bg-white">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-xs font-extrabold uppercase tracking-wide vrc-yellow px-2 py-0.5 border border-amber-300">Purchase (D R)</span>
+                            <button type="button" onclick="addVrcRow('purchase')" class="vrc-no-print text-[11px] font-bold bg-teal-600 hover:bg-teal-700 text-white px-2.5 py-1 rounded transition">
+                                <i class="fas fa-plus mr-1"></i>Add Row
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="vrc-table">
+                                <thead>
+                                    <tr class="vrc-yellow text-[11px] font-bold uppercase">
+                                        <th style="width:74px;">Tag</th>
+                                        <th>Name / Party</th>
+                                        <th style="width:94px;" class="text-right">Value</th>
+                                        <th style="width:90px;" class="text-right">VAT</th>
+                                        <th style="width:48px;" class="text-right">%</th>
+                                        <th style="width:82px;" class="text-right">Check</th>
+                                        <th style="width:72px;" class="text-right">Diff</th>
+                                        <th style="width:110px;">Note</th>
+                                        <th class="vrc-no-print" style="width:46px;"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="vrc-purchase-tbody"></tbody>
+                                <tfoot>
+                                    <tr class="font-extrabold bg-slate-50 border-t-2 border-slate-400">
+                                        <td colspan="2" id="vrc-purchase-match-cell" class="vrc-green-bar px-2 py-1 text-center text-[11px] uppercase">ok and matched</td>
+                                        <td class="vrc-num px-1.5 py-1" id="vrc-purchase-sum-val">0.00</td>
+                                        <td class="vrc-num px-1.5 py-1" id="vrc-purchase-sum-vat">0.00</td>
+                                        <td class="vrc-num px-1 py-1 text-slate-500">0.05</td>
+                                        <td class="vrc-num px-1.5 py-1" id="vrc-purchase-sum-check">0.00</td>
+                                        <td class="vrc-num px-1.5 py-1" id="vrc-purchase-sum-diff">0.00</td>
+                                        <td colspan="2"></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT: VAT SALES (C R) -->
+                    <div class="col-span-6 p-2 bg-white">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-xs font-extrabold uppercase tracking-wide bg-slate-200 px-2 py-0.5 border border-slate-300">Sales (C R)</span>
+                            <button type="button" onclick="addVrcRow('sales')" class="vrc-no-print text-[11px] font-bold bg-teal-600 hover:bg-teal-700 text-white px-2.5 py-1 rounded transition">
+                                <i class="fas fa-plus mr-1"></i>Add Row
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="vrc-table">
+                                <thead>
+                                    <tr class="bg-slate-200 text-[11px] font-bold uppercase">
+                                        <th style="width:74px;">Tag</th>
+                                        <th>Name / Party</th>
+                                        <th style="width:94px;" class="text-right">Value</th>
+                                        <th style="width:90px;" class="text-right">VAT</th>
+                                        <th style="width:48px;" class="text-right">%</th>
+                                        <th style="width:82px;" class="text-right">Check</th>
+                                        <th style="width:72px;" class="text-right">Diff</th>
+                                        <th style="width:110px;">Note</th>
+                                        <th class="vrc-no-print" style="width:46px;"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="vrc-sales-tbody"></tbody>
+                                <tfoot>
+                                    <tr class="font-extrabold bg-slate-50 border-t-2 border-slate-400">
+                                        <td colspan="2" id="vrc-sales-match-cell" class="vrc-green-bar px-2 py-1 text-center text-[11px] uppercase">ok and matched</td>
+                                        <td class="vrc-num px-1.5 py-1" id="vrc-sales-sum-val">0.00</td>
+                                        <td class="vrc-num px-1.5 py-1 vrc-green-bar" id="vrc-sales-sum-vat">0.00</td>
+                                        <td class="vrc-num px-1 py-1 text-slate-500">0.05</td>
+                                        <td class="vrc-num px-1.5 py-1" id="vrc-sales-sum-check">0.00</td>
+                                        <td class="vrc-num px-1.5 py-1" id="vrc-sales-sum-diff">0.00</td>
+                                        <td colspan="2"></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Middle Reconciliation Strip: BOX NO 11 | BAL SHOULD BE | EDS ZERO RATED -->
+                <div class="grid grid-cols-12 border-b border-slate-300 bg-slate-50 p-2 gap-3 items-start">
+                    <!-- BOX NO 11 (Purchase Total + Import Total) -->
+                    <div class="col-span-4 border border-amber-400 bg-white overflow-hidden">
+                        <div class="vrc-orange px-2 py-1 text-xs font-extrabold uppercase flex items-center justify-between">
+                            <span>BOX NO 11</span>
+                            <span class="text-[10px] font-semibold opacity-80">Purchase + Import</span>
+                        </div>
+                        <div class="grid grid-cols-2 divide-x divide-slate-300 text-sm font-extrabold">
+                            <div class="px-2 py-1.5 text-right tabular-nums" id="vrc-box11-val">0.00</div>
+                            <div class="px-2 py-1.5 text-right tabular-nums" id="vrc-box11-vat">0.00</div>
+                        </div>
+                    </div>
+
+                    <!-- BAL SHOULD BE (Purchase VAT - Sales VAT) -->
+                    <div class="col-span-4 border border-amber-400 bg-white overflow-hidden">
+                        <div class="bg-slate-200 px-2 py-1 text-xs font-extrabold uppercase flex items-center justify-between">
+                            <span>BAL SHOULD BE</span>
+                            <span id="vrc-bal-type-label" class="text-[10px] font-bold text-slate-600">Purchase VAT − Sales VAT</span>
+                        </div>
+                        <div class="flex items-center justify-between px-3 py-1.5 vrc-yellow">
+                            <span class="text-[11px] font-bold" id="vrc-bal-direction">Balanced</span>
+                            <span class="text-base font-extrabold tabular-nums" id="vrc-bal-should-be">0.00</span>
+                        </div>
+                    </div>
+
+                    <!-- EDS ZERO RATED -->
+                    <div class="col-span-4 border border-amber-400 bg-white overflow-hidden">
+                        <div class="vrc-yellow px-2 py-1 text-xs font-extrabold uppercase flex items-center justify-between">
+                            <span>EDS ZERO RATED</span>
+                            <button type="button" onclick="addVrcRow('zeroRated')" class="vrc-no-print text-[10px] font-bold bg-slate-800 hover:bg-slate-700 text-white px-2 py-0.5 rounded">
+                                <i class="fas fa-plus mr-0.5"></i>Row
+                            </button>
+                        </div>
+                        <table class="vrc-table">
+                            <tbody id="vrc-zerorated-tbody"></tbody>
+                            <tfoot>
+                                <tr class="font-extrabold bg-amber-50">
+                                    <td class="px-2 py-1 text-[11px]">Total Zero Rated</td>
+                                    <td class="vrc-num px-2 py-1" id="vrc-zerorated-sum">0.00</td>
+                                    <td class="vrc-no-print" style="width:28px;"></td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Bottom Section: IMPORT Table (Left) + EXPORT & Notes (Right) -->
+                <div class="grid grid-cols-12 p-2 gap-3 bg-white">
+                    <!-- LEFT: IMPORT TABLE -->
+                    <div class="col-span-7">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-xs font-extrabold uppercase tracking-wide vrc-orange px-3 py-0.5 border border-amber-500">import</span>
+                            <button type="button" onclick="addVrcRow('import')" class="vrc-no-print text-[11px] font-bold bg-amber-500 hover:bg-amber-600 text-white px-2.5 py-1 rounded transition">
+                                <i class="fas fa-plus mr-1"></i>Add Import Row
+                            </button>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="vrc-table">
+                                <thead>
+                                    <tr class="vrc-green-bar text-[11px] font-bold uppercase">
+                                        <th style="width:92px;">Tag</th>
+                                        <th>Name / Party</th>
+                                        <th style="width:104px;" class="text-right">Value</th>
+                                        <th style="width:94px;" class="text-right">VAT</th>
+                                        <th style="width:48px;" class="text-right">%</th>
+                                        <th style="width:84px;" class="text-right">Check</th>
+                                        <th style="width:74px;" class="text-right">Diff</th>
+                                        <th style="width:100px;">Note</th>
+                                        <th class="vrc-no-print" style="width:46px;"></th>
+                                    </tr>
+                                </thead>
+                                <tbody id="vrc-import-tbody"></tbody>
+                                <tfoot>
+                                    <tr class="font-extrabold bg-slate-50 border-t-2 border-slate-400">
+                                        <td colspan="2" class="px-2 py-1 text-[11px] uppercase">Total Import</td>
+                                        <td class="vrc-num px-1.5 py-1 vrc-green-bar" id="vrc-import-sum-val">0.00</td>
+                                        <td class="vrc-num px-1.5 py-1 vrc-green-bar" id="vrc-import-sum-vat">0.00</td>
+                                        <td class="vrc-num px-1 py-1 text-slate-500">0.05</td>
+                                        <td class="vrc-num px-1.5 py-1" id="vrc-import-sum-check">0.00</td>
+                                        <td class="vrc-num px-1.5 py-1" id="vrc-import-sum-diff">0.00</td>
+                                        <td colspan="2"></td>
+                                    </tr>
+                                </tfoot>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT: EXPORT & EXTRA NOTES -->
+                    <div class="col-span-5 flex flex-col gap-3">
+                        <div class="border border-slate-300 rounded overflow-hidden">
+                            <div class="bg-slate-200 px-3 py-1 text-xs font-extrabold uppercase flex items-center justify-between">
+                                <span>EXPORT</span>
+                                <span class="text-[10px] font-semibold text-slate-600">Manual Value &amp; VAT</span>
+                            </div>
+                            <table class="vrc-table">
+                                <thead>
+                                    <tr class="bg-slate-50 text-[10px] font-bold uppercase text-slate-600">
+                                        <th>Label / Note</th>
+                                        <th class="text-right" style="width:120px;">Value</th>
+                                        <th class="text-right" style="width:110px;">VAT</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td><input type="text" id="vrc-export-label" oninput="markVrcDirty()" value="EXPORT" placeholder="Export note..."></td>
+                                        <td><input type="number" step="0.01" id="vrc-export-val" oninput="markVrcDirty()" value="0"></td>
+                                        <td><input type="number" step="0.01" id="vrc-export-vat" oninput="markVrcDirty()" value="0"></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="border border-slate-300 rounded overflow-hidden flex-1 flex flex-col">
+                            <div class="bg-slate-100 px-3 py-1 text-[11px] font-extrabold uppercase text-slate-700 border-b border-slate-300">
+                                General Notes / Remarks
+                            </div>
+                            <textarea id="vrc-notes" oninput="markVrcDirty()" rows="4" placeholder="Add any manual verification notes, date-change reminders, or friend/parking invoice clarifications..." class="w-full flex-1 p-2 text-xs text-slate-800 outline-none resize-y"></textarea>
+                        </div>
+                    </div>
                 </div>
             </div>
         </div>
@@ -12292,7 +12715,7 @@
                 'mainDashboard', 'branchDashboard', 'branches', 'customers', 
                 'sales', 'purchase', 'payment', 'receipt', 'import', 'export', 'vatSubmission', 'vatRefund',
                 'salesLedger', 'purchaseLedger', 'paymentLedger', 'receiptLedger', 'importLedger', 'exportLedger', 'vatRefundLedger',
-                'partyLedgerList', 'detailedPartyLedger', 'quarterlyReport', 'worksheet', 'importData', 'logHistory'
+                'partyLedgerList', 'detailedPartyLedger', 'quarterlyReport', 'worksheet', 'vatSubmittedDetails', 'importData', 'logHistory'
             ];
             
             allIds.forEach(id => {
@@ -12354,6 +12777,7 @@
 
             let title = formName.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
             if (formName === 'customers') title = 'Manage Customers';
+            if (formName === 'vatSubmittedDetails') title = 'VATS SUBMITTED DETAILS';
             if (formName === 'importData') {
                 title = 'Import Data';
                 window.updateImportBranchUI();
@@ -12372,6 +12796,7 @@
                 window.fetchAndDisplayLedgerData(collectionName, `${formName}-table`, window.selectedBranch);
             } else if (formName === 'partyLedgerList') window.fetchPartyLedgerList();
             else if (formName === 'worksheet') window.loadWorksheet();
+            else if (formName === 'vatSubmittedDetails') window.loadVatRoughCheckReports();
             else if (formName === 'logHistory') window.loadActivityLogs(true);
             else if (currentLedgerListener) {
                 currentLedgerListener();
@@ -15441,7 +15866,7 @@ const CORP_BUILD_VERSION = APP_VERSION;
         const COLLECTIONS_TO_BACKUP = [
             'branches', 'customers',
             'salesVouchers', 'purchaseVouchers', 'paymentVouchers', 'receiptVouchers', 'importVouchers', 'exportVouchers',
-            'vatSubmissionRecords', 'vatRefunds', 'vatReturnSubmissions',
+            'vatSubmissionRecords', 'vatRefunds', 'vatReturnSubmissions', 'vatRoughCheckReports',
             'importHistory', 'worksheets', 'teamMembers', 'activityLogs',
             'app_data', 'appSettings'
         ];
@@ -15866,6 +16291,737 @@ window.filterQuickSwitchList = () => {
         }
     }
     quickSwitchIndex = -1; // Reset selection on search
+};
+
+// =========================================================================
+// VATS SUBMITTED DETAILS & VAT SUBMISSION ROUGH CHECK REPORT
+// =========================================================================
+const VRC_STATE = {
+    reports: [],
+    activeId: '',
+    dirty: false,
+    purchase: [],
+    sales: [],
+    import: [],
+    zeroRated: [],
+    collectionName: 'vatRoughCheckReports'
+};
+
+const vrcNum = (v) => {
+    const n = parseFloat(String(v ?? '').replace(/,/g, '').trim());
+    return Number.isFinite(n) ? n : 0;
+};
+const vrcFmt = (n, dec = 2) => {
+    const val = vrcNum(n);
+    const cleaned = Math.abs(val) < 0.00001 ? 0 : val;
+    return cleaned.toLocaleString('en-US', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+};
+const vrcEsc = (s) => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const vrcTodayISO = () => new Date().toISOString().slice(0, 10);
+const vrcDefaultRate = () => {
+    const el = document.getElementById('vrc-default-rate');
+    const r = el ? vrcNum(el.value) : 0.05;
+    return r > 0 ? r : 0.05;
+};
+
+function vrcMakeStarterRows() {
+    const r = 0.05;
+    return {
+        purchase: [
+            { tag: '', name: '', placeholder: 'e.g. al saham purchase', value: '', vat: '', rate: r, note: '', highlight: false },
+            { tag: '', name: '', placeholder: 'e.g. friend / party purchase', value: '', vat: '', rate: r, note: '', highlight: false },
+            { tag: 'PARKING', name: '', placeholder: 'e.g. AXIOM', value: '', vat: '', rate: r, note: '', highlight: false },
+            { tag: 'PARKING', name: '', placeholder: 'e.g. brands', value: '', vat: '', rate: r, note: '', highlight: false },
+            { tag: 'PARKING', name: '', placeholder: 'e.g. al shams', value: '', vat: '', rate: r, note: '', highlight: true },
+            { tag: 'OUT INV', name: '', placeholder: 'e.g. al shams', value: '', vat: '', rate: r, note: '', highlight: false },
+            { tag: '', name: '', placeholder: 'e.g. KHAWAR VAT', value: '', vat: '', rate: r, note: '', highlight: false },
+            { tag: '', name: '', placeholder: 'e.g. expenses mix', value: '', vat: '', rate: r, note: '', highlight: false },
+            { tag: '', name: '', placeholder: 'e.g. expenses mix', value: '', vat: '', rate: r, note: '', highlight: false }
+        ],
+        sales: [
+            { tag: '', name: '', placeholder: 'e.g. al shaab shj', value: '', vat: '', rate: r, note: '', highlight: false },
+            { tag: '', name: '', placeholder: 'e.g. our tax to shams', value: '', vat: '', rate: r, note: '', highlight: false },
+            { tag: 'PARKING', name: '', placeholder: 'e.g. shams sale', value: '', vat: '', rate: r, note: '', highlight: false },
+            { tag: '', name: '', placeholder: 'e.g. brandspoint', value: '', vat: '', rate: r, note: '', highlight: false },
+            { tag: '', name: '', placeholder: 'e.g. oman invoice', value: '', vat: '', rate: r, note: '', highlight: false },
+            { tag: '', name: '', placeholder: 'e.g. VAT KHAWAR', value: '', vat: '', rate: r, note: '', highlight: false },
+            { tag: '', name: '', placeholder: 'e.g. AXIOM', value: '', vat: '', rate: r, note: '', highlight: false },
+            { tag: 'PARKING', name: '', placeholder: 'e.g. parking bushra', value: '', vat: '', rate: r, note: '', highlight: true }
+        ],
+        import: [
+            { tag: 'import value', name: '', placeholder: 'e.g. al shaab', value: '', vat: '', rate: r, note: '', highlight: true },
+            { tag: '', name: '', placeholder: 'Import party / ref...', value: '', vat: '', rate: r, note: '', highlight: false },
+            { tag: '', name: '', placeholder: 'Import party / ref...', value: '', vat: '', rate: r, note: '', highlight: false },
+            { tag: 'DATE CHANGED', name: '', placeholder: 'Date changed note...', value: '', vat: '', rate: r, note: '', highlight: false }
+        ],
+        zeroRated: [
+            { label: 'EDS ZERO RATED', value: '' },
+            { label: 'Extra zero rated', value: '' }
+        ]
+    };
+}
+
+function vrcPopulateBranchSelects(selectedForEditor) {
+    const names = [];
+    (window.branchList || []).forEach(b => {
+        if (b && b.name && !names.includes(b.name)) names.push(b.name);
+    });
+    if (window.selectedBranch && !names.includes(window.selectedBranch)) {
+        names.unshift(window.selectedBranch);
+    }
+    if (selectedForEditor && !names.includes(selectedForEditor)) {
+        names.unshift(selectedForEditor);
+    }
+
+    const filterSel = document.getElementById('vrc-filter-branch');
+    if (filterSel) {
+        const prev = filterSel.value || '__ALL__';
+        filterSel.innerHTML = '<option value="__ALL__">All Branches</option>' +
+            names.map(n => `<option value="${vrcEsc(n)}">${vrcEsc(n)}</option>`).join('');
+        if ([...filterSel.options].some(o => o.value === prev)) filterSel.value = prev;
+    }
+
+    const editorSel = document.getElementById('vrc-branch');
+    if (editorSel) {
+        editorSel.innerHTML = '<option value="">-- Select Branch --</option>' +
+            names.map(n => `<option value="${vrcEsc(n)}">${vrcEsc(n)}</option>`).join('');
+        const target = selectedForEditor !== undefined ? selectedForEditor : (window.selectedBranch || '');
+        if (target && [...editorSel.options].some(o => o.value === target)) editorSel.value = target;
+    }
+}
+
+window.markVrcDirty = (isDirty = true) => {
+    VRC_STATE.dirty = !!isDirty;
+    const badge = document.getElementById('vrc-dirty-badge');
+    if (badge) badge.classList.toggle('hidden', !VRC_STATE.dirty);
+};
+
+function vrcRenderSectionRows(section) {
+    if (section === 'zeroRated') {
+        const tbody = document.getElementById('vrc-zerorated-tbody');
+        if (!tbody) return;
+        tbody.innerHTML = VRC_STATE.zeroRated.map((row, idx) => `
+            <tr>
+                <td>
+                    <input type="text" value="${vrcEsc(row.label || '')}" placeholder="Zero rated label..."
+                        oninput="updateVrcZeroRow(${idx}, 'label', this.value)">
+                </td>
+                <td style="width:120px;">
+                    <input type="number" step="0.01" value="${row.value === '' || row.value === undefined ? '' : vrcEsc(row.value)}" placeholder="0.00"
+                        oninput="updateVrcZeroRow(${idx}, 'value', this.value)">
+                </td>
+                <td class="vrc-no-print text-center" style="width:28px;">
+                    <button type="button" onclick="removeVrcRow('zeroRated', ${idx})" class="text-slate-400 hover:text-red-600 text-xs px-1" title="Delete row">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </td>
+            </tr>
+        `).join('');
+        return;
+    }
+
+    const tbody = document.getElementById(`vrc-${section}-tbody`);
+    if (!tbody) return;
+    tbody.innerHTML = (VRC_STATE[section] || []).map((row, idx) => `
+        <tr class="${row.highlight ? 'vrc-row-green' : ''}">
+            <td>
+                <input type="text" value="${vrcEsc(row.tag || '')}" placeholder="Tag"
+                    oninput="updateVrcRow('${section}', ${idx}, 'tag', this.value)" class="uppercase font-semibold text-[11px]">
+            </td>
+            <td>
+                <input type="text" value="${vrcEsc(row.name || '')}" placeholder="${vrcEsc(row.placeholder || 'Party / description')}"
+                    oninput="updateVrcRow('${section}', ${idx}, 'name', this.value)">
+            </td>
+            <td>
+                <input type="number" step="0.01" value="${row.value === '' || row.value === undefined ? '' : vrcEsc(row.value)}" placeholder="0.00"
+                    oninput="updateVrcRow('${section}', ${idx}, 'value', this.value)">
+            </td>
+            <td>
+                <input type="number" step="0.01" value="${row.vat === '' || row.vat === undefined ? '' : vrcEsc(row.vat)}" placeholder="0.00"
+                    oninput="updateVrcRow('${section}', ${idx}, 'vat', this.value)">
+            </td>
+            <td>
+                <input type="number" step="0.01" value="${row.rate === '' || row.rate === undefined ? '0.05' : vrcEsc(row.rate)}" placeholder="0.05"
+                    oninput="updateVrcRow('${section}', ${idx}, 'rate', this.value)">
+            </td>
+            <td class="vrc-num text-slate-700" id="vrc-${section}-check-${idx}">0.00</td>
+            <td class="vrc-num" id="vrc-${section}-diff-${idx}">0.00</td>
+            <td>
+                <input type="text" value="${vrcEsc(row.note || '')}" placeholder="Note..."
+                    oninput="updateVrcRow('${section}', ${idx}, 'note', this.value)" class="text-[11px]">
+            </td>
+            <td class="vrc-no-print text-center whitespace-nowrap">
+                <button type="button" onclick="vrcAutoFillVat('${section}', ${idx})" class="text-teal-600 hover:text-teal-800 text-[10px] font-bold px-0.5" title="Auto-fill VAT = Value × %">%</button>
+                <button type="button" onclick="toggleVrcRowGreen('${section}', ${idx})" class="text-lime-600 hover:text-lime-800 text-[10px] px-0.5" title="Toggle green highlight"><i class="fas fa-fill-drip"></i></button>
+                <button type="button" onclick="removeVrcRow('${section}', ${idx})" class="text-slate-400 hover:text-red-600 text-[10px] px-0.5" title="Delete row"><i class="fas fa-times"></i></button>
+            </td>
+        </tr>
+    `).join('');
+}
+
+window.updateVrcRow = (section, idx, field, value) => {
+    if (!VRC_STATE[section] || !VRC_STATE[section][idx]) return;
+    VRC_STATE[section][idx][field] = value;
+    window.markVrcDirty(true);
+    window.recalcVatRoughCheck();
+};
+
+window.updateVrcZeroRow = (idx, field, value) => {
+    if (!VRC_STATE.zeroRated || !VRC_STATE.zeroRated[idx]) return;
+    VRC_STATE.zeroRated[idx][field] = value;
+    window.markVrcDirty(true);
+    window.recalcVatRoughCheck();
+};
+
+window.vrcAutoFillVat = (section, idx) => {
+    const row = VRC_STATE[section] && VRC_STATE[section][idx];
+    if (!row) return;
+    const val = vrcNum(row.value);
+    const rate = row.rate === '' || row.rate === undefined ? vrcDefaultRate() : vrcNum(row.rate);
+    const computed = Math.round(val * rate * 1000) / 1000;
+    row.vat = computed === 0 ? '0' : String(computed);
+    vrcRenderSectionRows(section);
+    window.markVrcDirty(true);
+    window.recalcVatRoughCheck();
+};
+
+window.toggleVrcRowGreen = (section, idx) => {
+    const row = VRC_STATE[section] && VRC_STATE[section][idx];
+    if (!row) return;
+    row.highlight = !row.highlight;
+    vrcRenderSectionRows(section);
+    window.markVrcDirty(true);
+    window.recalcVatRoughCheck();
+};
+
+window.addVrcRow = (section) => {
+    if (section === 'zeroRated') {
+        VRC_STATE.zeroRated.push({ label: '', value: '' });
+    } else {
+        VRC_STATE[section].push({ tag: '', name: '', placeholder: 'Party / description', value: '', vat: '', rate: vrcDefaultRate(), note: '', highlight: false });
+    }
+    vrcRenderSectionRows(section);
+    window.markVrcDirty(true);
+    window.recalcVatRoughCheck();
+};
+
+window.removeVrcRow = (section, idx) => {
+    if (!VRC_STATE[section] || VRC_STATE[section].length <= 1) {
+        if (section === 'zeroRated') {
+            VRC_STATE.zeroRated[0] = { label: 'EDS ZERO RATED', value: '' };
+        } else {
+            VRC_STATE[section][0] = { tag: '', name: '', placeholder: 'Party / description', value: '', vat: '', rate: vrcDefaultRate(), note: '', highlight: false };
+        }
+    } else {
+        VRC_STATE[section].splice(idx, 1);
+    }
+    vrcRenderSectionRows(section);
+    window.markVrcDirty(true);
+    window.recalcVatRoughCheck();
+};
+
+function vrcCalcSection(section) {
+    let sumVal = 0, sumVat = 0, sumCheck = 0, sumDiff = 0;
+    (VRC_STATE[section] || []).forEach((row, idx) => {
+        const val = vrcNum(row.value);
+        const vat = vrcNum(row.vat);
+        const rate = row.rate === '' || row.rate === undefined ? 0.05 : vrcNum(row.rate);
+        const check = val * rate;
+        const diff = check - vat;
+
+        sumVal += val;
+        sumVat += vat;
+        sumCheck += check;
+        sumDiff += diff;
+
+        const chkEl = document.getElementById(`vrc-${section}-check-${idx}`);
+        const diffEl = document.getElementById(`vrc-${section}-diff-${idx}`);
+        if (chkEl) chkEl.textContent = vrcFmt(check, 2);
+        if (diffEl) {
+            const absDiff = Math.abs(diff);
+            diffEl.textContent = absDiff < 0.005 ? '0' : vrcFmt(diff, 2);
+            diffEl.classList.remove('vrc-diff-ok', 'vrc-diff-bad');
+            if (val !== 0 || vat !== 0) {
+                diffEl.classList.add(absDiff <= 0.05 ? 'vrc-diff-ok' : 'vrc-diff-bad');
+            }
+        }
+    });
+
+    const elVal = document.getElementById(`vrc-${section}-sum-val`);
+    const elVat = document.getElementById(`vrc-${section}-sum-vat`);
+    const elChk = document.getElementById(`vrc-${section}-sum-check`);
+    const elDiff = document.getElementById(`vrc-${section}-sum-diff`);
+    if (elVal) elVal.textContent = vrcFmt(sumVal, 2);
+    if (elVat) elVat.textContent = vrcFmt(sumVat, 2);
+    if (elChk) elChk.textContent = vrcFmt(sumCheck, 2);
+    if (elDiff) {
+        const absS = Math.abs(sumDiff);
+        elDiff.textContent = absS < 0.005 ? '0' : vrcFmt(sumDiff, 2);
+        elDiff.classList.toggle('text-red-700', absS > 0.05);
+        elDiff.classList.toggle('text-emerald-700', absS <= 0.05);
+    }
+
+    const matchCell = document.getElementById(`vrc-${section}-match-cell`);
+    if (matchCell) {
+        if (Math.abs(sumDiff) <= 0.05) {
+            matchCell.textContent = 'ok and matched';
+            matchCell.className = 'vrc-green-bar px-2 py-1 text-center text-[11px] uppercase';
+        } else {
+            matchCell.textContent = `CHECK DIFF: ${vrcFmt(sumDiff, 2)}`;
+            matchCell.className = 'bg-red-100 text-red-700 px-2 py-1 text-center text-[11px] uppercase font-extrabold';
+        }
+    }
+
+    return { sumVal, sumVat, sumCheck, sumDiff };
+}
+
+window.recalcVatRoughCheck = (markDirtyFromBal = false) => {
+    if (markDirtyFromBal) window.markVrcDirty(true);
+    const p = vrcCalcSection('purchase');
+    const s = vrcCalcSection('sales');
+    const im = vrcCalcSection('import');
+
+    const zeroTotal = (VRC_STATE.zeroRated || []).reduce((acc, row) => acc + vrcNum(row.value), 0);
+    const zEl = document.getElementById('vrc-zerorated-sum');
+    if (zEl) zEl.textContent = vrcFmt(zeroTotal, 2);
+
+    // Total VAT to submit (combined activity: Purchase + Sales + Import)
+    const totalSubmitVal = p.sumVal + s.sumVal + im.sumVal;
+    const totalSubmitVat = p.sumVat + s.sumVat + im.sumVat;
+    const tsValEl = document.getElementById('vrc-total-submit-value');
+    const tsVatEl = document.getElementById('vrc-total-submit-vat');
+    if (tsValEl) tsValEl.textContent = vrcFmt(totalSubmitVal, 2);
+    if (tsVatEl) tsVatEl.textContent = vrcFmt(totalSubmitVat, 2);
+
+    // BOX NO 11 = Purchase + Import
+    const box11Val = p.sumVal + im.sumVal;
+    const box11Vat = p.sumVat + im.sumVat;
+    const b11ValEl = document.getElementById('vrc-box11-val');
+    const b11VatEl = document.getElementById('vrc-box11-vat');
+    if (b11ValEl) b11ValEl.textContent = vrcFmt(box11Val, 2);
+    if (b11VatEl) b11VatEl.textContent = vrcFmt(box11Vat, 2);
+
+    // BAL SHOULD BE = Purchase VAT - Sales VAT
+    const balShouldBe = p.sumVat - s.sumVat;
+    const balEl = document.getElementById('vrc-bal-should-be');
+    const balDirEl = document.getElementById('vrc-bal-direction');
+    if (balEl) balEl.textContent = vrcFmt(balShouldBe, 2);
+    if (balDirEl) {
+        if (Math.abs(balShouldBe) < 0.005) {
+            balDirEl.textContent = 'Balanced';
+            balDirEl.className = 'text-[11px] font-bold text-slate-700';
+        } else if (balShouldBe > 0) {
+            balDirEl.textContent = 'Receivable (Input > Output)';
+            balDirEl.className = 'text-[11px] font-bold text-emerald-800';
+        } else {
+            balDirEl.textContent = 'Payable (Output > Input)';
+            balDirEl.className = 'text-[11px] font-bold text-red-700';
+        }
+    }
+
+    // Center balance box: now balance = old bal + this period
+    const oldBal = vrcNum(document.getElementById('vrc-old-bal')?.value);
+    const thisPeriod = vrcNum(document.getElementById('vrc-this-period')?.value);
+    const nowBalEl = document.getElementById('vrc-now-balance');
+    if (nowBalEl) nowBalEl.textContent = vrcFmt(oldBal + thisPeriod, 2);
+
+    return {
+        purchase: p, sales: s, import: im,
+        zeroTotal, totalSubmitVal, totalSubmitVat,
+        box11Val, box11Vat, balShouldBe,
+        oldBal, thisPeriod, nowBalance: oldBal + thisPeriod
+    };
+};
+
+function vrcLoadDataIntoEditor(data, reportId = '') {
+    VRC_STATE.activeId = reportId || '';
+    const starter = vrcMakeStarterRows();
+
+    VRC_STATE.purchase = Array.isArray(data?.purchaseRows) && data.purchaseRows.length ? data.purchaseRows.map(r => ({ ...r })) : starter.purchase;
+    VRC_STATE.sales = Array.isArray(data?.salesRows) && data.salesRows.length ? data.salesRows.map(r => ({ ...r })) : starter.sales;
+    VRC_STATE.import = Array.isArray(data?.importRows) && data.importRows.length ? data.importRows.map(r => ({ ...r })) : starter.import;
+    VRC_STATE.zeroRated = Array.isArray(data?.zeroRatedRows) && data.zeroRatedRows.length ? data.zeroRatedRows.map(r => ({ ...r })) : starter.zeroRated;
+
+    vrcPopulateBranchSelects(data?.branch !== undefined ? data.branch : (window.selectedBranch || ''));
+
+    const setVal = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+    const setChk = (id, v) => { const el = document.getElementById(id); if (el) el.checked = !!v; };
+
+    setVal('vrc-title', data?.title || (window.selectedBranch ? `${window.selectedBranch} DETAIL` : ''));
+    setVal('vrc-report-date', data?.reportDate || vrcTodayISO());
+    setVal('vrc-reminder-line1', data?.reminderLine1 ?? 'pls remember:::: we shall enter import value in tally also');
+    setVal('vrc-reminder-line2', data?.reminderLine2 ?? 'in white and grey both');
+    setVal('vrc-old-bal', data?.oldBal ?? 0);
+    setVal('vrc-this-period', data?.thisPeriod ?? 0);
+    setVal('vrc-default-rate', data?.defaultRate ?? 0.05);
+    setVal('vrc-export-label', data?.exportLabel ?? 'EXPORT');
+    setVal('vrc-export-val', data?.exportValue ?? 0);
+    setVal('vrc-export-vat', data?.exportVat ?? 0);
+    setVal('vrc-notes', data?.notes || '');
+    setChk('vrc-tally-purchase', data?.tallyMatchedPurchase);
+    setChk('vrc-tally-sales', data?.tallyMatchedSales);
+
+    ['purchase', 'sales', 'import', 'zeroRated'].forEach(vrcRenderSectionRows);
+    window.recalcVatRoughCheck();
+
+    const metaEl = document.getElementById('vrc-status-meta');
+    if (metaEl) {
+        if (reportId) {
+            const dt = data?.updatedAt && typeof data.updatedAt.toDate === 'function' ? data.updatedAt.toDate().toLocaleString() : (data?.reportDate || '');
+            metaEl.textContent = `Editing saved report${dt ? ' • Last updated ' + dt : ''}${data?.updatedBy ? ' by ' + data.updatedBy : ''}`;
+        } else {
+            metaEl.textContent = 'New report — fill boxes manually, verify diffs & save.';
+        }
+    }
+    window.markVrcDirty(false);
+}
+
+window.openVatRoughCheckReport = (reportId = '') => {
+    const overlay = document.getElementById('vat-rough-check-overlay');
+    if (!overlay) return;
+    if (reportId) {
+        const found = VRC_STATE.reports.find(r => r.id === reportId);
+        if (found) vrcLoadDataIntoEditor(found, found.id);
+        else vrcLoadDataIntoEditor({}, '');
+    } else {
+        vrcLoadDataIntoEditor({}, '');
+    }
+    overlay.classList.remove('hidden');
+    overlay.classList.add('flex');
+};
+
+window.closeVatRoughCheckReport = () => {
+    if (VRC_STATE.dirty) {
+        if (!confirm('You have unsaved changes in this VAT Submission Rough Check Report. Close without saving?')) return;
+    }
+    const overlay = document.getElementById('vat-rough-check-overlay');
+    if (overlay) {
+        overlay.classList.add('hidden');
+        overlay.classList.remove('flex');
+    }
+    window.markVrcDirty(false);
+};
+
+window.resetVatRoughCheckBlank = () => {
+    if (VRC_STATE.dirty) {
+        if (!confirm('Discard unsaved changes and start a new blank report?')) return;
+    }
+    vrcLoadDataIntoEditor({}, '');
+};
+
+window.saveVatRoughCheckReport = async () => {
+    if (!window.currentUserId) {
+        alert('Please wait until your account finishes loading before saving.');
+        return;
+    }
+    const branch = document.getElementById('vrc-branch')?.value || '';
+    const title = (document.getElementById('vrc-title')?.value || '').trim();
+    if (!title) {
+        alert('Please enter a Report Title / Period (for example: AL SAHAM JUN JUL AUG 2026 DETAIL).');
+        document.getElementById('vrc-title')?.focus();
+        return;
+    }
+
+    const totals = window.recalcVatRoughCheck();
+    const actor = typeof window.actorName === 'function' ? window.actorName() : '';
+    const saveBtn = document.getElementById('vrc-save-btn');
+    if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i>Saving...';
+    }
+
+    const cleanRow = (r) => ({
+        tag: String(r.tag || ''),
+        name: String(r.name || ''),
+        value: r.value === '' || r.value === undefined ? '' : String(r.value),
+        vat: r.vat === '' || r.vat === undefined ? '' : String(r.vat),
+        rate: r.rate === '' || r.rate === undefined ? 0.05 : vrcNum(r.rate),
+        note: String(r.note || ''),
+        highlight: !!r.highlight
+    });
+
+    const payload = {
+        branch,
+        title,
+        reportDate: document.getElementById('vrc-report-date')?.value || vrcTodayISO(),
+        reminderLine1: document.getElementById('vrc-reminder-line1')?.value || '',
+        reminderLine2: document.getElementById('vrc-reminder-line2')?.value || '',
+        tallyMatchedPurchase: !!document.getElementById('vrc-tally-purchase')?.checked,
+        tallyMatchedSales: !!document.getElementById('vrc-tally-sales')?.checked,
+        oldBal: vrcNum(document.getElementById('vrc-old-bal')?.value),
+        thisPeriod: vrcNum(document.getElementById('vrc-this-period')?.value),
+        nowBalance: totals.nowBalance,
+        defaultRate: vrcDefaultRate(),
+        purchaseRows: VRC_STATE.purchase.map(cleanRow),
+        salesRows: VRC_STATE.sales.map(cleanRow),
+        importRows: VRC_STATE.import.map(cleanRow),
+        zeroRatedRows: VRC_STATE.zeroRated.map(r => ({ label: String(r.label || ''), value: r.value === '' || r.value === undefined ? '' : String(r.value) })),
+        exportLabel: document.getElementById('vrc-export-label')?.value || 'EXPORT',
+        exportValue: vrcNum(document.getElementById('vrc-export-val')?.value),
+        exportVat: vrcNum(document.getElementById('vrc-export-vat')?.value),
+        notes: document.getElementById('vrc-notes')?.value || '',
+        summary: {
+            purchaseVal: totals.purchase.sumVal,
+            purchaseVat: totals.purchase.sumVat,
+            purchaseDiff: totals.purchase.sumDiff,
+            salesVal: totals.sales.sumVal,
+            salesVat: totals.sales.sumVat,
+            salesDiff: totals.sales.sumDiff,
+            importVal: totals.import.sumVal,
+            importVat: totals.import.sumVat,
+            importDiff: totals.import.sumDiff,
+            zeroRatedTotal: totals.zeroTotal,
+            box11Val: totals.box11Val,
+            box11Vat: totals.box11Vat,
+            balShouldBe: totals.balShouldBe,
+            totalSubmitVal: totals.totalSubmitVal,
+            totalSubmitVat: totals.totalSubmitVat
+        },
+        updatedAt: Timestamp.now(),
+        updatedBy: actor
+    };
+
+    try {
+        if (VRC_STATE.activeId) {
+            await setDoc(doc(db, path(VRC_STATE.collectionName), VRC_STATE.activeId), payload, { merge: true });
+        } else {
+            payload.createdAt = Timestamp.now();
+            payload.createdBy = actor;
+            const ref = await addDoc(collection(db, path(VRC_STATE.collectionName)), payload);
+            VRC_STATE.activeId = ref.id;
+        }
+        window.markVrcDirty(false);
+        const metaEl = document.getElementById('vrc-status-meta');
+        if (metaEl) metaEl.textContent = `Saved successfully at ${new Date().toLocaleTimeString()}${actor ? ' by ' + actor : ''}`;
+        await window.loadVatRoughCheckReports();
+        if (saveBtn) {
+            saveBtn.innerHTML = '<i class="fas fa-check mr-1"></i>Saved!';
+            setTimeout(() => {
+                saveBtn.innerHTML = '<i class="fas fa-save mr-1"></i>Save Report';
+                saveBtn.disabled = false;
+            }, 1200);
+        }
+    } catch (err) {
+        console.error('Error saving VAT rough check report:', err);
+        alert('Could not save the report. Please check your connection or Firestore rules.');
+        if (saveBtn) {
+            saveBtn.innerHTML = '<i class="fas fa-save mr-1"></i>Save Report';
+            saveBtn.disabled = false;
+        }
+    }
+};
+
+window.loadVatRoughCheckReports = async () => {
+    vrcPopulateBranchSelects();
+    const tbody = document.getElementById('vrc-saved-list-tbody');
+    if (tbody) tbody.innerHTML = '<tr><td colspan="11" class="text-center py-8 text-indigo-500"><i class="fas fa-spinner fa-spin mr-2"></i>Loading saved reports...</td></tr>';
+    if (!window.currentUserId) {
+        if (tbody) tbody.innerHTML = '<tr><td colspan="11" class="text-center py-8 text-slate-400">Sign in to view saved rough check reports.</td></tr>';
+        return;
+    }
+    try {
+        const snap = await getDocs(collection(db, path(VRC_STATE.collectionName)));
+        const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+        list.sort((a, b) => {
+            const ta = a.updatedAt && typeof a.updatedAt.toMillis === 'function' ? a.updatedAt.toMillis() : 0;
+            const tb = b.updatedAt && typeof b.updatedAt.toMillis === 'function' ? b.updatedAt.toMillis() : 0;
+            return tb - ta;
+        });
+        VRC_STATE.reports = list;
+        window.renderVatRoughCheckList();
+    } catch (err) {
+        console.error('Error loading VAT rough check reports:', err);
+        if (tbody) tbody.innerHTML = '<tr><td colspan="11" class="text-center py-8 text-red-500">Could not load reports. Check Firestore rules.</td></tr>';
+    }
+};
+
+window.renderVatRoughCheckList = () => {
+    const tbody = document.getElementById('vrc-saved-list-tbody');
+    if (!tbody) return;
+    const branchFilter = document.getElementById('vrc-filter-branch')?.value || '__ALL__';
+    const q = (document.getElementById('vrc-filter-search')?.value || '').trim().toLowerCase();
+
+    const filtered = VRC_STATE.reports.filter(r => {
+        if (branchFilter !== '__ALL__' && r.branch !== branchFilter) return false;
+        if (q) {
+            const hay = `${r.title || ''} ${r.branch || ''} ${r.notes || ''} ${r.reportDate || ''}`.toLowerCase();
+            if (!hay.includes(q)) return false;
+        }
+        return true;
+    });
+
+    const countEl = document.getElementById('vrc-list-count');
+    if (countEl) countEl.textContent = `${filtered.length} report${filtered.length === 1 ? '' : 's'}`;
+
+    if (!filtered.length) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="11" class="text-center py-10 text-slate-400">
+                    <div class="text-sm font-semibold text-slate-500 mb-1">No VAT submission rough check reports saved yet.</div>
+                    <div class="text-xs">Click <strong>VAT SUBMISSION ROUGH CHECK REPORT</strong> above to create and save one.</div>
+                </td>
+            </tr>`;
+        return;
+    }
+
+    tbody.innerHTML = filtered.map(r => {
+        const s = r.summary || {};
+        const dt = r.updatedAt && typeof r.updatedAt.toDate === 'function' ? r.updatedAt.toDate().toLocaleDateString() : (r.reportDate || '—');
+        const pOk = !!r.tallyMatchedPurchase;
+        const sOk = !!r.tallyMatchedSales;
+        const bal = vrcNum(s.balShouldBe);
+        const balCls = bal > 0.01 ? 'text-emerald-700' : (bal < -0.01 ? 'text-red-700' : 'text-slate-700');
+        return `
+            <tr class="hover:bg-slate-50 transition">
+                <td class="px-3 py-2.5 font-semibold text-slate-700 whitespace-nowrap">${vrcEsc(r.branch || '—')}</td>
+                <td class="px-3 py-2.5">
+                    <button type="button" onclick="openVatRoughCheckReport('${vrcEsc(r.id)}')" class="font-bold text-teal-700 hover:underline text-left">
+                        ${vrcEsc(r.title || 'Untitled Report')}
+                    </button>
+                    <div class="text-[11px] text-slate-400">${vrcEsc(r.reportDate || '')}</div>
+                </td>
+                <td class="px-3 py-2.5 text-right tabular-nums">${vrcFmt(s.purchaseVat, 2)}</td>
+                <td class="px-3 py-2.5 text-right tabular-nums">${vrcFmt(s.salesVat, 2)}</td>
+                <td class="px-3 py-2.5 text-right tabular-nums">${vrcFmt(s.importVat, 2)}</td>
+                <td class="px-3 py-2.5 text-right tabular-nums text-xs">
+                    <div class="font-bold text-amber-800">${vrcFmt(s.box11Val, 2)}</div>
+                    <div class="text-slate-500">VAT: ${vrcFmt(s.box11Vat, 2)}</div>
+                </td>
+                <td class="px-3 py-2.5 text-right tabular-nums">${vrcFmt(s.zeroRatedTotal, 2)}</td>
+                <td class="px-3 py-2.5 text-right tabular-nums font-extrabold ${balCls}">${vrcFmt(bal, 2)}</td>
+                <td class="px-3 py-2.5 text-center whitespace-nowrap">
+                    <span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold ${pOk ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}">P:${pOk ? 'OK' : '—'}</span>
+                    <span class="inline-block px-1.5 py-0.5 rounded text-[10px] font-bold ${sOk ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}">S:${sOk ? 'OK' : '—'}</span>
+                </td>
+                <td class="px-3 py-2.5 text-xs text-slate-500 whitespace-nowrap">${vrcEsc(dt)}</td>
+                <td class="px-3 py-2.5 text-center whitespace-nowrap">
+                    <button type="button" onclick="openVatRoughCheckReport('${vrcEsc(r.id)}')" class="p-1.5 rounded hover:bg-teal-50 text-teal-700" title="Open / Edit"><i class="fas fa-pen-to-square"></i></button>
+                    <button type="button" onclick="duplicateVatRoughCheckReport('${vrcEsc(r.id)}')" class="p-1.5 rounded hover:bg-indigo-50 text-indigo-600" title="Duplicate as New"><i class="fas fa-copy"></i></button>
+                    <button type="button" onclick="exportVatRoughCheckExcel('${vrcEsc(r.id)}')" class="p-1.5 rounded hover:bg-emerald-50 text-emerald-700" title="Export Excel"><i class="fas fa-file-excel"></i></button>
+                    <button type="button" onclick="deleteVatRoughCheckReport('${vrcEsc(r.id)}')" class="p-1.5 rounded hover:bg-red-50 text-red-600" title="Delete"><i class="fas fa-trash-alt"></i></button>
+                </td>
+            </tr>
+        `;
+    }).join('');
+};
+
+window.duplicateVatRoughCheckReport = (id) => {
+    const src = VRC_STATE.reports.find(r => r.id === id);
+    if (!src) return;
+    const copy = { ...src, title: `${src.title || 'Report'} (COPY)`, reportDate: vrcTodayISO() };
+    vrcLoadDataIntoEditor(copy, '');
+    window.markVrcDirty(true);
+    const overlay = document.getElementById('vat-rough-check-overlay');
+    if (overlay) {
+        overlay.classList.remove('hidden');
+        overlay.classList.add('flex');
+    }
+};
+
+window.deleteVatRoughCheckReport = async (id) => {
+    const src = VRC_STATE.reports.find(r => r.id === id);
+    const label = src ? `"${src.title || 'Untitled'}"` : 'this report';
+    if (!confirm(`Delete ${label} permanently?`)) return;
+    try {
+        await deleteDoc(doc(db, path(VRC_STATE.collectionName), id));
+        if (VRC_STATE.activeId === id) VRC_STATE.activeId = '';
+        await window.loadVatRoughCheckReports();
+    } catch (err) {
+        console.error('Error deleting VAT rough check report:', err);
+        alert('Could not delete report. Please check your connection or Firestore rules.');
+    }
+};
+
+window.exportVatRoughCheckExcel = (reportId = '') => {
+    if (typeof XLSX === 'undefined') {
+        alert('Excel library is still loading. Please try again in a second.');
+        return;
+    }
+    let data;
+    if (reportId) {
+        data = VRC_STATE.reports.find(r => r.id === reportId);
+        if (!data) return;
+    } else {
+        const totals = window.recalcVatRoughCheck();
+        data = {
+            branch: document.getElementById('vrc-branch')?.value || '',
+            title: document.getElementById('vrc-title')?.value || 'VAT Rough Check Report',
+            reportDate: document.getElementById('vrc-report-date')?.value || vrcTodayISO(),
+            reminderLine1: document.getElementById('vrc-reminder-line1')?.value || '',
+            reminderLine2: document.getElementById('vrc-reminder-line2')?.value || '',
+            oldBal: totals.oldBal,
+            thisPeriod: totals.thisPeriod,
+            nowBalance: totals.nowBalance,
+            purchaseRows: VRC_STATE.purchase,
+            salesRows: VRC_STATE.sales,
+            importRows: VRC_STATE.import,
+            zeroRatedRows: VRC_STATE.zeroRated,
+            exportLabel: document.getElementById('vrc-export-label')?.value || 'EXPORT',
+            exportValue: vrcNum(document.getElementById('vrc-export-val')?.value),
+            exportVat: vrcNum(document.getElementById('vrc-export-vat')?.value),
+            notes: document.getElementById('vrc-notes')?.value || '',
+            summary: {
+                purchaseVal: totals.purchase.sumVal, purchaseVat: totals.purchase.sumVat,
+                salesVal: totals.sales.sumVal, salesVat: totals.sales.sumVat,
+                importVal: totals.import.sumVal, importVat: totals.import.sumVat,
+                zeroRatedTotal: totals.zeroTotal, box11Val: totals.box11Val, box11Vat: totals.box11Vat,
+                balShouldBe: totals.balShouldBe, totalSubmitVal: totals.totalSubmitVal, totalSubmitVat: totals.totalSubmitVat
+            }
+        };
+    }
+
+    const s = data.summary || {};
+    const aoa = [
+        [data.reminderLine1 || '', '', '', '', '', data.title || ''],
+        [data.reminderLine2 || '', '', '', '', '', `Branch: ${data.branch || ''}`, `Date: ${data.reportDate || ''}`],
+        [],
+        ['TOTAL VAT TO SUBMIT', s.totalSubmitVal || 0, s.totalSubmitVat || 0, '', 'old bal', data.oldBal || 0],
+        ['', '', '', '', 'this period', data.thisPeriod || 0],
+        ['', '', '', '', 'now balance', data.nowBalance || 0],
+        [],
+        ['VAT PURCHASE (D R)'],
+        ['Tag', 'Name / Party', 'Value', 'VAT', '%', 'Check', 'Diff', 'Note']
+    ];
+    (data.purchaseRows || []).forEach(r => {
+        const val = vrcNum(r.value), vat = vrcNum(r.vat), rate = vrcNum(r.rate || 0.05), chk = val * rate;
+        aoa.push([r.tag || '', r.name || '', val, vat, rate, chk, chk - vat, r.note || '']);
+    });
+    aoa.push(['TOTAL PURCHASE', '', s.purchaseVal || 0, s.purchaseVat || 0]);
+    aoa.push([]);
+    aoa.push(['VAT SALES (C R)']);
+    aoa.push(['Tag', 'Name / Party', 'Value', 'VAT', '%', 'Check', 'Diff', 'Note']);
+    (data.salesRows || []).forEach(r => {
+        const val = vrcNum(r.value), vat = vrcNum(r.vat), rate = vrcNum(r.rate || 0.05), chk = val * rate;
+        aoa.push([r.tag || '', r.name || '', val, vat, rate, chk, chk - vat, r.note || '']);
+    });
+    aoa.push(['TOTAL SALES', '', s.salesVal || 0, s.salesVat || 0]);
+    aoa.push([]);
+    aoa.push(['BOX NO 11 (Purchase + Import)', s.box11Val || 0, s.box11Vat || 0]);
+    aoa.push(['BAL SHOULD BE (Purchase VAT - Sales VAT)', '', s.balShouldBe || 0]);
+    aoa.push([]);
+    aoa.push(['EDS ZERO RATED']);
+    (data.zeroRatedRows || []).forEach(r => aoa.push([r.label || '', vrcNum(r.value)]));
+    aoa.push(['TOTAL ZERO RATED', s.zeroRatedTotal || 0]);
+    aoa.push([]);
+    aoa.push(['IMPORT']);
+    aoa.push(['Tag', 'Name / Party', 'Value', 'VAT', '%', 'Check', 'Diff', 'Note']);
+    (data.importRows || []).forEach(r => {
+        const val = vrcNum(r.value), vat = vrcNum(r.vat), rate = vrcNum(r.rate || 0.05), chk = val * rate;
+        aoa.push([r.tag || '', r.name || '', val, vat, rate, chk, chk - vat, r.note || '']);
+    });
+    aoa.push(['TOTAL IMPORT', '', s.importVal || 0, s.importVat || 0]);
+    aoa.push([]);
+    aoa.push([data.exportLabel || 'EXPORT', data.exportValue || 0, data.exportVat || 0]);
+    if (data.notes) {
+        aoa.push([]);
+        aoa.push(['NOTES', data.notes]);
+    }
+
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Rough Check');
+    const safeName = String(data.title || 'VAT_Rough_Check').replace(/[^a-zA-Z0-9_-]+/g, '_').slice(0, 60);
+    XLSX.writeFile(wb, `${safeName}.xlsx`);
 };
     </script>
 <!-- New voucher documents → WhatAnAgent GDrive service (settings: Settings → GDrive Documents) -->
