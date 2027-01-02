@@ -966,6 +966,7 @@
                         </div>
                     </div>
                     <a href="#" onclick="showForm('partyLedgerList')" class="nav-link flex items-center px-4 py-3 mt-2 rounded-lg hover:bg-gray-700"><i class="fas fa-user-friends w-6 text-center"></i><span class="ml-4">Party Ledgers</span></a>
+                    <a href="#" onclick="showForm('vatRefundSection')" class="nav-link flex items-center px-4 py-3 mt-2 rounded-lg hover:bg-gray-700"><i class="fas fa-hand-holding-usd w-6 text-center text-emerald-300"></i><span class="ml-4">VAT REFUND SECTION</span></a>
                     <a href="#" onclick="showForm('logHistory')" class="nav-link flex items-center px-4 py-3 mt-2 rounded-lg hover:bg-gray-700"><i class="fas fa-clock-rotate-left w-6 text-center"></i><span class="ml-4">Log History</span></a>
                     <a href="#" onclick="showForm('worksheet')" class="nav-link flex items-center px-4 py-3 mt-2 rounded-lg hover:bg-gray-700">
                         <i class="fas fa-sticky-note w-6 text-center"></i>
@@ -1022,7 +1023,7 @@
 
             <!-- Main Content -->
             <div class="flex-1 flex flex-col overflow-hidden">
-                <header class="bg-white/95 backdrop-blur border-b border-gray-200 px-4 py-2 flex flex-wrap items-center gap-x-4 gap-y-2 shadow-sm">
+                <header class="bg-white/95 backdrop-blur border-b border-gray-200 px-4 py-2 flex flex-wrap items-center gap-x-4 gap-y-2 shadow-sm relative z-40">
                     <div class="flex items-center min-w-0">
                         <button id="menu-btn" class="md:hidden text-gray-600 hover:text-indigo-600 text-2xl p-1 mr-3">
                             <i class="fas fa-bars"></i>
@@ -1037,6 +1038,37 @@
                         <button type="button" onclick="toggleCustomerDirectorySearch()" title="Search customers" class="w-9 h-9 inline-flex items-center justify-center rounded-lg bg-slate-100 text-indigo-600 hover:bg-slate-200"><i class="fas fa-search"></i></button>
                         <button type="button" onclick="openCustomerEditor()" class="h-9 inline-flex items-center gap-2 rounded-lg bg-indigo-600 px-3 text-sm font-bold text-white hover:bg-indigo-700"><i class="fas fa-plus"></i> Add Customer</button>
                     </div>
+                    <div id="vrs-top-tools" class="hidden flex-1 min-w-0 items-center">
+                        <div class="relative" id="vrs-section-dropdown">
+                            <button type="button" id="vrs-section-dropdown-btn" onclick="toggleVrsSectionMenu(event)" class="group inline-flex items-center gap-2.5 h-9 pl-1.5 pr-3 rounded-full bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md shadow-emerald-900/10 hover:from-emerald-700 hover:to-teal-700 transition">
+                                <span class="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-[11px]"><i id="vrs-section-current-icon" class="fas fa-plus-circle"></i></span>
+                                <span id="vrs-section-current-label" class="text-xs font-bold tracking-wide whitespace-nowrap">1. ADD NEW VAT REFUND CLAIM</span>
+                                <span id="vrs-section-alert-dot" class="hidden w-2 h-2 rounded-full bg-amber-300 ring-2 ring-white/40"></span>
+                                <i id="vrs-section-chevron" class="fas fa-chevron-down text-[10px] opacity-80 transition-transform"></i>
+                            </button>
+                            <div id="vrs-section-menu" class="hidden absolute left-0 top-full mt-2 w-[360px] max-w-[85vw] bg-white rounded-2xl shadow-2xl ring-1 ring-black/5 border border-gray-100 p-2 z-50">
+                                <div class="px-2.5 pt-1 pb-2 text-[10px] font-bold uppercase tracking-wider text-gray-400">VAT Refund Section</div>
+                                <button type="button" id="vrs-tab-btn-add-claim" onclick="pickVrsSection('add-claim')" class="vrs-tab-btn w-full flex items-center gap-3 px-2.5 py-2 rounded-xl border border-emerald-600 bg-emerald-600 text-white shadow text-left transition">
+                                    <span class="w-8 h-8 shrink-0 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center"><i class="fas fa-plus-circle"></i></span>
+                                    <span class="flex-1 min-w-0"><span class="block text-xs font-bold">1. ADD NEW VAT REFUND CLAIM</span><span class="block text-[10.5px] opacity-75">Fill FTA template for a quarter</span></span>
+                                </button>
+                                <button type="button" id="vrs-tab-btn-drafts" onclick="pickVrsSection('drafts')" class="vrs-tab-btn mt-1 w-full flex items-center gap-3 px-2.5 py-2 rounded-xl border border-gray-200 bg-white text-gray-700 hover:bg-gray-100 text-left transition">
+                                    <span class="w-8 h-8 shrink-0 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center"><i class="fas fa-file-pen"></i></span>
+                                    <span class="flex-1 min-w-0"><span class="block text-xs font-bold">2. VAT REFUND DRAFT</span><span class="block text-[10.5px] opacity-75">Review, edit &amp; submit saved drafts</span></span>
+                                    <span id="vrs-draft-count-badge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800">0</span>
+                                </button>
+                                <button type="button" id="vrs-tab-btn-claims-history" onclick="pickVrsSection('claims-history')" class="vrs-tab-btn mt-1 w-full flex items-center gap-3 px-2.5 py-2 rounded-xl border border-gray-200 bg-white text-gray-700 hover:bg-gray-100 text-left transition">
+                                    <span class="w-8 h-8 shrink-0 rounded-lg bg-indigo-100 text-indigo-700 flex items-center justify-center"><i class="fas fa-database"></i></span>
+                                    <span class="flex-1 min-w-0"><span class="block text-xs font-bold">3. HISTORY OF OLD VAT REFUND CLAIMS DATABASE</span><span class="block text-[10.5px] opacity-75">All submitted claims &amp; status</span></span>
+                                </button>
+                                <button type="button" id="vrs-tab-btn-received-statement" onclick="pickVrsSection('received-statement')" class="vrs-tab-btn mt-1 w-full flex items-center gap-3 px-2.5 py-2 rounded-xl border border-gray-200 bg-white text-gray-700 hover:bg-gray-100 text-left transition">
+                                    <span class="w-8 h-8 shrink-0 rounded-lg bg-sky-100 text-sky-700 flex items-center justify-center"><i class="fas fa-file-invoice-dollar"></i></span>
+                                    <span class="flex-1 min-w-0"><span class="block text-xs font-bold">4. VAT REFUNDS RECEIVED STATEMENT</span><span class="block text-[10.5px] opacity-75">Pending &amp; received refunds</span></span>
+                                    <span id="vrs-pending-count-badge" class="hidden px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-rose-100 text-rose-800">0</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
                     <div class="flex items-center gap-3 ml-auto">
                         <div class="relative">
                             <i class="fas fa-code-branch absolute left-3 top-1/2 -translate-y-1/2 text-indigo-500 text-xs pointer-events-none"></i>
@@ -1045,6 +1077,35 @@
                         </div>
                     </div>
                 </header>
+                <div id="vrs-sub-bar" class="hidden items-center gap-x-3 gap-y-1.5 flex-wrap px-4 py-1.5 bg-slate-100 border-b border-slate-200 shadow-inner">
+                    <div class="flex items-center gap-1.5">
+                        <label for="vrs-quarter-select" class="text-[10px] font-bold uppercase tracking-wide text-slate-500">Quarter</label>
+                        <select id="vrs-quarter-select" onchange="onVrsQuarterChange()" class="h-7 rounded-md border border-slate-300 bg-white px-2 text-[11px] font-semibold text-gray-800 focus:border-emerald-500 focus:ring-emerald-500 min-w-[190px]">
+                            <option value="custom">Custom Date Range</option>
+                        </select>
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <label for="vrs-period-from" class="text-[10px] font-bold uppercase tracking-wide text-slate-500">From</label>
+                        <input type="date" id="vrs-period-from" onchange="onVrsCustomDateChange()" class="h-7 rounded-md border border-slate-300 bg-white px-2 text-[11px] font-medium text-gray-800 focus:border-emerald-500 focus:ring-emerald-500">
+                    </div>
+                    <div class="flex items-center gap-1.5">
+                        <label for="vrs-period-to" class="text-[10px] font-bold uppercase tracking-wide text-slate-500">To</label>
+                        <input type="date" id="vrs-period-to" onchange="onVrsCustomDateChange()" class="h-7 rounded-md border border-slate-300 bg-white px-2 text-[11px] font-medium text-gray-800 focus:border-emerald-500 focus:ring-emerald-500">
+                    </div>
+                    <div class="flex items-center gap-1.5 ml-auto">
+                        <button type="button" onclick="populateVatRefundTemplate()" class="h-7 inline-flex items-center gap-1.5 px-2.5 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-bold shadow-sm transition"><i class="fas fa-magic"></i> Fill / Populate</button>
+                        <button type="button" onclick="saveVatRefundDraft()" class="h-7 inline-flex items-center gap-1.5 px-2.5 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shadow-sm transition"><i class="fas fa-save"></i> Save to Draft</button>
+                        <button type="button" onclick="exportVatRefundWorkbook()" class="h-7 inline-flex items-center gap-1.5 px-2.5 rounded-md bg-slate-800 hover:bg-slate-900 text-white text-[11px] font-bold shadow-sm transition"><i class="fas fa-file-excel text-emerald-400"></i> Export Excel</button>
+                        <button type="button" onclick="resetVatRefundTemplate()" class="h-7 inline-flex items-center gap-1 px-2.5 rounded-md bg-white border border-slate-300 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold transition"><i class="fas fa-rotate-left"></i> Clear</button>
+                    </div>
+                </div>
+                <div id="vrs-kpi-bar" class="hidden items-stretch flex-wrap bg-emerald-50 border-b border-emerald-200 text-[11px] divide-x divide-emerald-200">
+                    <div class="flex items-center gap-1.5 px-4 py-1.5"><span class="font-bold uppercase tracking-wide text-emerald-900/60">Output VAT (Box 1)</span><span id="vrs-kpi-output" class="font-extrabold text-rose-600">0.00 AED</span></div>
+                    <div class="flex items-center gap-1.5 px-4 py-1.5"><span class="font-bold uppercase tracking-wide text-emerald-900/60">Import VAT (Box 6)</span><span id="vrs-kpi-import" class="font-extrabold text-indigo-600">0.00 AED</span></div>
+                    <div class="flex items-center gap-1.5 px-4 py-1.5"><span class="font-bold uppercase tracking-wide text-emerald-900/60">Recoverable VAT (Box 9)</span><span id="vrs-kpi-input" class="font-extrabold text-sky-700">0.00 AED</span></div>
+                    <div class="flex items-center gap-1.5 px-4 py-1.5 bg-emerald-100/70"><span class="font-bold uppercase tracking-wide text-emerald-800">Net Refundable VAT</span><span id="vrs-kpi-net" class="font-extrabold text-emerald-700">0.00 AED</span></div>
+                    <div class="flex items-center gap-1.5 px-4 py-1.5"><span class="font-bold uppercase tracking-wide text-emerald-900/60">Total Rows</span><span id="vrs-kpi-rows" class="font-extrabold text-gray-800">0</span></div>
+                </div>
                 <main class="flex-1 overflow-x-hidden overflow-y-auto bg-gray-100 p-6">
                     <div id="form-container">
                         
@@ -2179,6 +2240,228 @@
                                             <tr><td colspan="11" class="text-center py-8 text-slate-400">Loading saved reports...</td></tr>
                                         </tbody>
                                     </table>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- VAT Refund Section Content Container -->
+                        <div id="vatRefundSection-content" class="hidden space-y-4">
+                            <!-- Tab 1: ADD NEW VAT REFUND CLAIM (FTA Excel Template) -->
+                            <div id="vrs-tab-add-claim" class="vrs-tab-content space-y-4">
+                                <div id="vrs-editing-banner" class="hidden px-3 py-2 rounded-lg bg-amber-50 border border-amber-200 text-amber-900 text-xs font-semibold flex items-center justify-between gap-2">
+                                    <span id="vrs-editing-banner-text"></span>
+                                    <button type="button" onclick="resetVatRefundTemplate()" class="text-amber-700 hover:text-amber-950 underline font-bold">Exit Draft Edit</button>
+                                </div>
+
+                                <!-- 10-Sheet FTA Excel Workbook -->
+                                <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+                                    <!-- Sheet Tabs -->
+                                    <div id="vrs-sheet-tabs" class="flex items-center gap-1 overflow-x-auto bg-slate-100 border-b border-gray-200 px-3 pt-2.5"></div>
+                                    <!-- Active Sheet Toolbar -->
+                                    <div class="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-slate-50 border-b border-gray-200">
+                                        <div class="flex items-center gap-2">
+                                            <span id="vrs-active-sheet-title" class="text-sm font-bold text-slate-800">Box 1</span>
+                                            <span id="vrs-active-sheet-subtitle" class="text-xs text-slate-500"></span>
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                            <span class="text-[11px] text-slate-500 hidden sm:inline"><i class="fas fa-info-circle mr-1"></i>Click any cell to edit • Dates formatted DD/MM/YYYY in Excel</span>
+                                            <button type="button" onclick="addVrsSheetRow()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-gray-300 hover:bg-gray-100 text-xs font-bold text-gray-700 transition">
+                                                <i class="fas fa-plus text-emerald-600"></i> Add Row
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <!-- Sheet Table -->
+                                    <div id="vrs-sheet-table-wrap" class="overflow-x-auto max-h-[55vh] overflow-y-auto"></div>
+                                </div>
+                            </div>
+
+                            <!-- Tab 2: VAT REFUND DRAFT -->
+                            <div id="vrs-tab-drafts" class="vrs-tab-content hidden bg-white rounded-2xl shadow-sm border border-gray-200 p-5 space-y-4">
+                                <div class="flex flex-wrap items-center justify-between gap-3">
+                                    <div>
+                                        <h3 class="text-lg font-bold text-gray-800">Saved VAT Refund Drafts</h3>
+                                        <p class="text-xs text-gray-500">Every quarter can have only one draft at a time. Review your draft, edit in template if needed, then click Confirm &amp; Submit.</p>
+                                    </div>
+                                    <button type="button" onclick="loadVatRefundClaims()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-xs font-bold text-gray-700 transition">
+                                        <i class="fas fa-rotate"></i> Refresh
+                                    </button>
+                                </div>
+                                <div class="overflow-x-auto">
+                                    <table class="w-full text-sm">
+                                        <thead>
+                                            <tr class="text-xs uppercase text-gray-600">
+                                                <th>Quarter / Period</th>
+                                                <th>Saved Date</th>
+                                                <th>Rows (B1 / B4 / B6 / B9)</th>
+                                                <th class="text-right">Net Refundable (AED)</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="vrs-drafts-tbody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- Tab 3: HISTORY OF OLD VAT REFUND CLAIMS DATABASE -->
+                            <div id="vrs-tab-claims-history" class="vrs-tab-content hidden bg-white rounded-2xl shadow-sm border border-gray-200 p-5 space-y-4">
+                                <div class="flex flex-wrap items-center justify-between gap-3">
+                                    <div>
+                                        <h3 class="text-lg font-bold text-gray-800">History of Claimed VAT Refunds Database</h3>
+                                        <p class="text-xs text-gray-500">All submitted VAT refund claims for the selected branch, with status and downloadable FTA Excel files.</p>
+                                    </div>
+                                    <button type="button" onclick="loadVatRefundClaims()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-gray-200 text-xs font-bold text-gray-700 transition">
+                                        <i class="fas fa-rotate"></i> Refresh
+                                    </button>
+                                </div>
+                                <div class="overflow-x-auto">
+                                    <table class="w-full text-sm">
+                                        <thead>
+                                            <tr class="text-xs uppercase text-gray-600">
+                                                <th>Claim Period</th>
+                                                <th>Submitted Date</th>
+                                                <th>FTA Ref</th>
+                                                <th class="text-right">Claimed Refund (AED)</th>
+                                                <th>Status</th>
+                                                <th>Received Date</th>
+                                                <th>Bank</th>
+                                                <th>Actions</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody id="vrs-history-tbody"></tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <!-- Tab 4: VAT REFUNDS RECEIVED STATEMENT -->
+                            <div id="vrs-tab-received-statement" class="vrs-tab-content hidden space-y-4">
+                                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <div class="bg-white rounded-2xl border border-gray-200 p-4 shadow-sm">
+                                        <div class="text-xs font-bold uppercase tracking-wider text-gray-500">Total Claimed</div>
+                                        <div id="vrs-stmt-total-claimed" class="text-2xl font-extrabold text-gray-900 mt-1">0.00 AED</div>
+                                    </div>
+                                    <div class="bg-amber-50 rounded-2xl border border-amber-200 p-4 shadow-sm">
+                                        <div class="text-xs font-bold uppercase tracking-wider text-amber-700">Pending to be Received</div>
+                                        <div id="vrs-stmt-total-pending" class="text-2xl font-extrabold text-amber-700 mt-1">0.00 AED</div>
+                                    </div>
+                                    <div class="bg-emerald-50 rounded-2xl border border-emerald-200 p-4 shadow-sm">
+                                        <div class="text-xs font-bold uppercase tracking-wider text-emerald-700">Total Received</div>
+                                        <div id="vrs-stmt-total-received" class="text-2xl font-extrabold text-emerald-700 mt-1">0.00 AED</div>
+                                    </div>
+                                </div>
+
+                                <div class="bg-white rounded-2xl shadow-sm border border-gray-200 p-5 space-y-4">
+                                    <div class="flex flex-wrap items-center justify-between gap-3">
+                                        <div>
+                                            <h3 class="text-lg font-bold text-gray-800">VAT Payments / Refunds Pending &amp; Received Statement</h3>
+                                            <p class="text-xs text-gray-500">Submitted claims appear as Pending to be Received. Click "Mark Received" to enter the received date and bank.</p>
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                            <button type="button" onclick="setVrsStatementFilter('all')" id="vrs-stmt-filter-all" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white">All</button>
+                                            <button type="button" onclick="setVrsStatementFilter('pending')" id="vrs-stmt-filter-pending" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-gray-100 text-gray-700 hover:bg-gray-200">Pending</button>
+                                            <button type="button" onclick="setVrsStatementFilter('received')" id="vrs-stmt-filter-received" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-gray-100 text-gray-700 hover:bg-gray-200">Received</button>
+                                        </div>
+                                    </div>
+                                    <div class="overflow-x-auto">
+                                        <table class="w-full text-sm">
+                                            <thead>
+                                                <tr class="text-xs uppercase text-gray-600">
+                                                    <th>Claim Period</th>
+                                                    <th>Submitted Date</th>
+                                                    <th>FTA Ref</th>
+                                                    <th class="text-right">Claimed (AED)</th>
+                                                    <th>Status</th>
+                                                    <th>Received Date</th>
+                                                    <th>Received in Bank</th>
+                                                    <th class="text-right">Received (AED)</th>
+                                                    <th>Action</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody id="vrs-statement-tbody"></tbody>
+                                        </table>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Modal: Confirm & Submit Draft -->
+                            <div id="vrs-submit-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+                                <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4">
+                                    <div class="flex items-center justify-between border-b pb-3">
+                                        <h4 class="text-lg font-bold text-gray-800"><i class="fas fa-paper-plane text-emerald-600 mr-2"></i>Confirm &amp; Submit VAT Refund Claim</h4>
+                                        <button type="button" onclick="closeVrsSubmitModal()" class="text-gray-400 hover:text-gray-700"><i class="fas fa-times"></i></button>
+                                    </div>
+                                    <p id="vrs-submit-summary" class="text-sm text-gray-600"></p>
+                                    <div class="space-y-3">
+                                        <div>
+                                            <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Submission Date</label>
+                                            <input type="date" id="vrs-submit-date" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-bold uppercase text-gray-600 mb-1">FTA Reference Number (Optional)</label>
+                                            <input type="text" id="vrs-submit-ref" placeholder="e.g. FTA-REF-2026-001" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">
+                                        </div>
+                                    </div>
+                                    <div class="flex justify-end gap-2 pt-2">
+                                        <button type="button" onclick="closeVrsSubmitModal()" class="px-4 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-sm font-semibold text-gray-700">Cancel</button>
+                                        <button type="button" onclick="confirmSubmitVatRefundDraft()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-sm font-bold text-white">Confirm &amp; Submit</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Modal: Mark Claim as Received -->
+                            <div id="vrs-received-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+                                <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4">
+                                    <div class="flex items-center justify-between border-b pb-3">
+                                        <h4 class="text-lg font-bold text-gray-800"><i class="fas fa-check-circle text-emerald-600 mr-2"></i>Mark VAT Refund as Received</h4>
+                                        <button type="button" onclick="closeVrsReceivedModal()" class="text-gray-400 hover:text-gray-700"><i class="fas fa-times"></i></button>
+                                    </div>
+                                    <p id="vrs-received-summary" class="text-sm text-gray-600"></p>
+                                    <div class="space-y-3">
+                                        <div>
+                                            <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Received Date *</label>
+                                            <input type="date" id="vrs-received-date" required class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Received in Which Bank *</label>
+                                            <input type="text" id="vrs-received-bank" required placeholder="e.g. Emirates NBD / ADCB" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Received Amount (AED) *</label>
+                                            <input type="number" step="0.01" id="vrs-received-amount" required class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-bold uppercase text-gray-600 mb-1">Remarks (Optional)</label>
+                                            <input type="text" id="vrs-received-remarks" placeholder="Optional note" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm">
+                                        </div>
+                                    </div>
+                                    <div class="flex justify-end gap-2 pt-2">
+                                        <button type="button" onclick="closeVrsReceivedModal()" class="px-4 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-sm font-semibold text-gray-700">Cancel</button>
+                                        <button type="button" onclick="saveVrsReceivedDetails()" class="px-4 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-sm font-bold text-white">Save &amp; Mark Received</button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Modal: Edit Submitted / Received Claim Details -->
+                            <div id="vrs-edit-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/50 p-4">
+                                <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-6 space-y-4">
+                                    <div class="flex items-center justify-between border-b pb-3">
+                                        <h4 class="text-lg font-bold text-gray-800"><i class="fas fa-pen-to-square text-indigo-600 mr-2"></i>Edit VAT Refund Claim</h4>
+                                        <button type="button" onclick="closeVrsEditModal()" class="text-gray-400 hover:text-gray-700"><i class="fas fa-times"></i></button>
+                                    </div>
+                                    <p id="vrs-edit-summary" class="text-sm text-gray-600"></p>
+                                    <div class="grid grid-cols-2 gap-3">
+                                        <div><label class="block text-xs font-bold uppercase text-gray-600 mb-1">Submitted Date *</label><input type="date" id="vrs-edit-submitted-date" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"></div>
+                                        <div><label class="block text-xs font-bold uppercase text-gray-600 mb-1">FTA Ref</label><input type="text" id="vrs-edit-fta-ref" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"></div>
+                                    </div>
+                                    <div id="vrs-edit-received-fields" class="hidden grid-cols-2 gap-3 pt-3 border-t">
+                                        <div><label class="block text-xs font-bold uppercase text-gray-600 mb-1">Received Date *</label><input type="date" id="vrs-edit-received-date" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"></div>
+                                        <div><label class="block text-xs font-bold uppercase text-gray-600 mb-1">Received Amount *</label><input type="number" step="0.01" id="vrs-edit-received-amount" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"></div>
+                                        <div class="col-span-2"><label class="block text-xs font-bold uppercase text-gray-600 mb-1">Received in Bank *</label><input type="text" id="vrs-edit-received-bank" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"></div>
+                                        <div class="col-span-2"><label class="block text-xs font-bold uppercase text-gray-600 mb-1">Remarks</label><input type="text" id="vrs-edit-received-remarks" class="w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"></div>
+                                    </div>
+                                    <div class="flex justify-end gap-2 pt-2">
+                                        <button type="button" onclick="closeVrsEditModal()" class="px-4 py-2 rounded-lg bg-gray-100 hover:bg-gray-200 text-sm font-semibold text-gray-700">Cancel</button>
+                                        <button type="button" onclick="saveVrsEditDetails()" class="px-4 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-sm font-bold text-white">Save Changes</button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -4417,7 +4700,7 @@
 
         window.promptForPassword = async (callback, message) => {
             const password = await customPrompt(message || "To proceed, please enter the admin password:", "Security Check");
-            if (password === "abcd") {
+            if (password !== null && password.trim().toLowerCase() === "abcd") {
                 callback();
             } else if (password !== null) {
                 customAlert("Incorrect password.");
@@ -7438,7 +7721,7 @@
                 // 1) Branch-keyed collections (vouchers, worksheets, VAT records, customers)
                 if (nameChanged) {
                     const cols = ['salesVouchers', 'purchaseVouchers', 'paymentVouchers', 'receiptVouchers',
-                        'importVouchers', 'exportVouchers', 'worksheets', 'vatSubmissionRecords', 'vatRefunds', 'customers', 'importHistory'];
+                        'importVouchers', 'exportVouchers', 'worksheets', 'vatSubmissionRecords', 'vatRefunds', 'vatRefundClaims', 'customers', 'importHistory'];
                     for (const col of cols) {
                         try {
                             const snap = await getDocs(query(collection(db, path(col)), where('branch', '==', oldName)));
@@ -7597,7 +7880,7 @@
                 const norm = (v) => String(v == null ? '' : v).trim().toLowerCase().replace(/\s+/g, ' ');
                 const liveSet = new Set(branches.map(b => norm(b.name)));
                 const cols = ['salesVouchers', 'purchaseVouchers', 'paymentVouchers', 'receiptVouchers',
-                    'importVouchers', 'exportVouchers', 'worksheets', 'vatSubmissionRecords', 'vatRefunds', 'customers', 'importHistory'];
+                    'importVouchers', 'exportVouchers', 'worksheets', 'vatSubmissionRecords', 'vatRefunds', 'vatRefundClaims', 'customers', 'importHistory'];
                 const orphans = new Map();
                 for (const col of cols) {
                     try {
@@ -9476,6 +9759,1260 @@
             }
 
             window.updateImportBranchUI();
+            if (typeof window.initVatRefundSection === 'function' &&
+                document.getElementById('vatRefundSection-content') &&
+                !document.getElementById('vatRefundSection-content').classList.contains('hidden')) {
+                window.initVatRefundSection();
+            }
+        };
+
+        // --- VAT REFUND SECTION (FTA 10-SHEET TEMPLATE + DRAFT + HISTORY + RECEIVED STATEMENT) ---
+        const VRS_SHEETS = [
+            {
+                key: 'Box 1',
+                subtitle: 'Standard Rated Supplies (Sales with VAT)',
+                columns: [
+                    'Transaction Type',
+                    'Taxpayer TRN',
+                    'Company Name / Member Company Name (If applicable)',
+                    'Tax Invoice/Tax credit note No',
+                    'Tax Invoice/Tax credit note Date',
+                    'Tax Invoice/Tax credit note Amount AED (before VAT)',
+                    'Reporting period from',
+                    'Reporting period to',
+                    'VAT Amount AED',
+                    'Customer Name',
+                    'Customer TRN',
+                    'Clear description of the supply',
+                    'VAT adjustments'
+                ]
+            },
+            {
+                key: 'Out of Scope Supplies',
+                subtitle: 'Out-of-Scope Sales Supplies',
+                columns: [
+                    'Transaction Type',
+                    'Taxpayer TRN',
+                    'Company Name / Member Company Name (If applicable)',
+                    'Tax Invoice/Tax credit note No',
+                    'Tax Invoice/Tax credit note Date',
+                    'Reporting period from',
+                    'Reporting period to',
+                    'Tax Invoice/Tax credit note Amount AED (before VAT)',
+                    'VAT Amount AED',
+                    'Customer Name',
+                    'Customer TRN',
+                    'Clear description of the supply',
+                    'Reason of Out-of-Scope Sales treatment'
+                ]
+            },
+            {
+                key: 'Box 2',
+                subtitle: 'Tax Refunds Provided to Tourists',
+                columns: [
+                    'Invoice No',
+                    'Taxpayer TRN',
+                    'Company Name / Member Company Name (If applicable)',
+                    'Invoice Date',
+                    'Reporting period from',
+                    'Reporting period to',
+                    'Invoice Amount'
+                ]
+            },
+            {
+                key: 'Box 3',
+                subtitle: 'Supplies Subject to Reverse Charge Provisions',
+                columns: [
+                    'Transaction Type',
+                    'Taxpayer TRN',
+                    'Company Name / Member Company Name (If applicable)',
+                    'Tax Invoice/Tax credit note No',
+                    'Tax Invoice/Tax credit note Date',
+                    'Reporting period from',
+                    'Reporting period to',
+                    'Tax Invoice/Tax credit note Amount AED (before VAT)',
+                    'Supplier Name',
+                    'Location of the Supplier',
+                    'Clear description of the transaction',
+                    'VAT Amount AED'
+                ]
+            },
+            {
+                key: 'Box 4',
+                subtitle: 'Zero Rated Supplies (Exports)',
+                columns: [
+                    'Transaction Type',
+                    'Taxpayer TRN',
+                    'Company Name / Member Company Name (If applicable)',
+                    'Tax Invoice/Tax credit note No',
+                    'Tax Invoice/Tax credit note Date',
+                    'Reporting period from',
+                    'Reporting period to',
+                    'Tax Invoice/Tax credit note Amount AED (before VAT)',
+                    'Clear description of the supply',
+                    'Customer Name',
+                    'Customer TRN (if applicable)',
+                    'Location of the Customer'
+                ]
+            },
+            {
+                key: 'Box 5',
+                subtitle: 'Exempt Supplies',
+                columns: [
+                    'Transaction Type',
+                    'Taxpayer TRN',
+                    'Company Name / Member Company Name (If applicable)',
+                    'Tax Invoice/Tax credit note No',
+                    'Tax Invoice/Tax credit note Date',
+                    'Reporting period from',
+                    'Reporting period to',
+                    'Tax Invoice/Tax credit note Amount AED (before VAT)',
+                    'Clear description of the supply',
+                    'Customer Name',
+                    'Customer TRN',
+                    'Location of the Customer'
+                ]
+            },
+            {
+                key: 'Box 6',
+                subtitle: 'Goods Imported into the UAE (Customs Declarations)',
+                columns: [
+                    'Transaction Type',
+                    'Taxpayer TRN',
+                    'Company Name / Member Company Name (If applicable)',
+                    'Tax Invoice/Tax credit note No',
+                    'Tax Invoice/Tax credit note Date',
+                    'Tax Invoice/Tax credit note Amount AED (before VAT)',
+                    'Reporting period from',
+                    'Reporting period to',
+                    'Supplier Name',
+                    'Location of the Supplier',
+                    'Name of the Customs Authority',
+                    'Customs Declaration Number',
+                    'Clear description of the transaction',
+                    'VAT Amount AED'
+                ]
+            },
+            {
+                key: 'Box 7',
+                subtitle: 'Adjustments to Goods Imported into the UAE',
+                columns: [
+                    'Transaction Type',
+                    'Taxpayer TRN',
+                    'Company Name / Member Company Name (If applicable)',
+                    'Tax Invoice/Tax credit note No',
+                    'Tax Invoice/Tax credit note Date',
+                    'Tax Invoice/Tax credit note Amount AED (before VAT)',
+                    'Reporting period from',
+                    'Reporting period to',
+                    'Supplier Name',
+                    'Location of the Supplier',
+                    'Name of the Customs Authority',
+                    'Customs Declaration Number',
+                    'Reason for adjustment',
+                    'VAT Amount AED'
+                ]
+            },
+            {
+                key: 'Box 9',
+                subtitle: 'Standard Rated Expenses (Purchases)',
+                columns: [
+                    'Transaction Type',
+                    'Taxpayer TRN',
+                    'Company Name / Member Company Name (If applicable)',
+                    'Tax Invoice/Tax credit note No',
+                    'Tax Invoice/Tax credit note Date',
+                    'Tax Invoice/Tax credit note Received Date',
+                    'Reporting period from',
+                    'Reporting period to',
+                    'Tax Invoice/Tax credit note Amount AED (before VAT)',
+                    'Supplier Name',
+                    "Supplier's TRN",
+                    'Clear description of the supply',
+                    'VAT Amount AED',
+                    'VAT Amount Recovered AED',
+                    'VAT adjustments'
+                ]
+            },
+            {
+                key: 'Box 10',
+                subtitle: 'Supplies Subject to Reverse Charge (Recoverable)',
+                columns: [
+                    'Transaction Type',
+                    'Taxpayer TRN',
+                    'Company Name / Member Company Name (If applicable)',
+                    'Tax Invoice/Tax credit note No',
+                    'Tax Invoice/Tax credit note Date',
+                    'Reporting period from',
+                    'Reporting period to',
+                    'Tax Invoice/Tax credit note Amount AED (before VAT)',
+                    'Supplier Name',
+                    'Location of the Supplier',
+                    'Clear description of the transaction',
+                    'VAT Amount AED'
+                ]
+            }
+        ];
+
+        const createEmptyVrsWorkbook = () => {
+            const wb = {};
+            VRS_SHEETS.forEach(s => { wb[s.key] = []; });
+            return wb;
+        };
+
+        window.vrsState = {
+            activeTab: 'add-claim',
+            activeSheet: 'Box 1',
+            editingDraftId: null,
+            editingQuarterKey: null,
+            statementFilter: 'all',
+            submittingClaimId: null,
+            receivingClaimId: null,
+            workbook: createEmptyVrsWorkbook(),
+            claims: []
+        };
+
+        const vrsFmtDMY = (isoOrDate) => {
+            if (!isoOrDate) return '';
+            const s = String(isoOrDate).trim();
+            if (/^\d{2}\/\d{2}\/\d{4}$/.test(s)) return s;
+            const m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+            if (m) return `${m[3]}/${m[2]}/${m[1]}`;
+            const d = new Date(s);
+            if (isNaN(d.getTime())) return s;
+            return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${d.getFullYear()}`;
+        };
+
+        const vrsNum = (val) => {
+            const n = parseFloat(val);
+            return Number.isFinite(n) ? n : 0;
+        };
+
+        const vrsFmtMoney = (val) => vrsNum(val).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+        const vrsEsc = (str) => String(str == null ? '' : str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;');
+
+        const vrsLookupPartyLocation = (partyName) => {
+            if (!partyName) return '';
+            const c = (window.customerList || []).find(x => (x.name || '').toLowerCase() === String(partyName).toLowerCase());
+            if (c) return [c.city, c.country].filter(Boolean).join(', ') || c.country || '';
+            const b = (window.branchList || []).find(x => (x.name || '').toLowerCase() === String(partyName).toLowerCase());
+            if (b) return [b.city, b.country].filter(Boolean).join(', ') || b.country || 'UAE';
+            return '';
+        };
+
+        const vrsBuildQuarterOptions = () => {
+            const select = document.getElementById('vrs-quarter-select');
+            if (!select) return;
+            const prevVal = select.value;
+            const branch = (window.branchList || []).find(b => b.name === window.selectedBranch) || {};
+            let startDate = branch.vatFilingPeriodStart ? new Date(branch.vatFilingPeriodStart + 'T00:00:00')
+                : (branch.trnStartingDate ? new Date(branch.trnStartingDate + 'T00:00:00') : new Date(new Date().getFullYear() - 1, 0, 1));
+            if (isNaN(startDate.getTime())) startDate = new Date(new Date().getFullYear() - 1, 0, 1);
+
+            const now = new Date();
+            const maxEnd = new Date(now.getFullYear(), now.getMonth() + 6, 1);
+            const quarters = [];
+            let curY = startDate.getFullYear();
+            let curM = startDate.getMonth();
+            let safety = 0;
+            while (safety < 40) {
+                safety++;
+                const qStart = new Date(curY, curM, 1);
+                if (qStart > maxEnd) break;
+                const qEnd = new Date(curY, curM + 3, 0);
+                const isoFrom = `${qStart.getFullYear()}-${String(qStart.getMonth() + 1).padStart(2, '0')}-${String(qStart.getDate()).padStart(2, '0')}`;
+                const isoTo = `${qEnd.getFullYear()}-${String(qEnd.getMonth() + 1).padStart(2, '0')}-${String(qEnd.getDate()).padStart(2, '0')}`;
+                const label = `${vrsFmtDMY(isoFrom)} – ${vrsFmtDMY(isoTo)}`;
+                quarters.push({ value: `${isoFrom}|${isoTo}`, label, isoFrom, isoTo });
+                curM += 3;
+                if (curM >= 12) {
+                    curY += Math.floor(curM / 12);
+                    curM = curM % 12;
+                }
+            }
+
+            select.innerHTML = '<option value="custom">Custom Date Range</option>';
+            quarters.slice().reverse().forEach((q, idx) => {
+                const opt = document.createElement('option');
+                opt.value = q.value;
+                opt.textContent = `Q${quarters.length - idx}: ${q.label}`;
+                select.appendChild(opt);
+            });
+
+            if (prevVal && [...select.options].some(o => o.value === prevVal)) {
+                select.value = prevVal;
+            } else if (quarters.length > 0) {
+                const latest = quarters[quarters.length - 1];
+                select.value = latest.value;
+                const fromEl = document.getElementById('vrs-period-from');
+                const toEl = document.getElementById('vrs-period-to');
+                if (fromEl && !fromEl.value) fromEl.value = latest.isoFrom;
+                if (toEl && !toEl.value) toEl.value = latest.isoTo;
+            }
+        };
+
+        window.onVrsQuarterChange = () => {
+            const select = document.getElementById('vrs-quarter-select');
+            if (!select || select.value === 'custom') return;
+            const [from, to] = select.value.split('|');
+            const fromEl = document.getElementById('vrs-period-from');
+            const toEl = document.getElementById('vrs-period-to');
+            if (fromEl) fromEl.value = from;
+            if (toEl) toEl.value = to;
+            updateVrsEditingBanner();
+        };
+
+        window.onVrsCustomDateChange = () => {
+            const fromEl = document.getElementById('vrs-period-from');
+            const toEl = document.getElementById('vrs-period-to');
+            const select = document.getElementById('vrs-quarter-select');
+            if (!select || !fromEl || !toEl) return;
+            const val = `${fromEl.value}|${toEl.value}`;
+            select.value = [...select.options].some(o => o.value === val) ? val : 'custom';
+            updateVrsEditingBanner();
+        };
+
+        const computeVrsSummary = (wb) => {
+            const box1 = wb['Box 1'] || [];
+            const box6 = wb['Box 6'] || [];
+            const box9 = wb['Box 9'] || [];
+            const outputVat = box1.reduce((s, r) => s + vrsNum(r['VAT Amount AED']) + vrsNum(r['VAT adjustments']), 0);
+            const importVat = box6.reduce((s, r) => s + vrsNum(r['VAT Amount AED']), 0);
+            const inputVat = box9.reduce((s, r) => s + vrsNum(r['VAT Amount Recovered AED'] || r['VAT Amount AED']) + vrsNum(r['VAT adjustments']), 0);
+            const netRefundable = Math.round(((importVat + inputVat) - outputVat) * 100) / 100;
+            const totalRows = VRS_SHEETS.reduce((s, sh) => s + ((wb[sh.key] || []).length), 0);
+            return {
+                outputVat: Math.round(outputVat * 100) / 100,
+                importVat: Math.round(importVat * 100) / 100,
+                inputVat: Math.round(inputVat * 100) / 100,
+                netRefundable,
+                totalRows
+            };
+        };
+
+        const updateVrsEditingBanner = () => {
+            const banner = document.getElementById('vrs-editing-banner');
+            const textEl = document.getElementById('vrs-editing-banner-text');
+            if (!banner || !textEl) return;
+            const from = document.getElementById('vrs-period-from')?.value || '';
+            const to = document.getElementById('vrs-period-to')?.value || '';
+            const quarterKey = from && to ? `${from}_${to}` : '';
+            if (window.vrsState.editingDraftId) {
+                textEl.textContent = `Editing Saved Draft (${vrsFmtDMY(from)} – ${vrsFmtDMY(to)}). Click "Save to Draft" to update it, or go to VAT REFUND DRAFT to submit.`;
+                banner.classList.remove('hidden');
+            } else if (quarterKey) {
+                const existing = (window.vrsState.claims || []).find(c => c.status === 'draft' && c.quarterKey === quarterKey);
+                if (existing) {
+                    textEl.textContent = `Note: A draft already exists for ${vrsFmtDMY(from)} – ${vrsFmtDMY(to)}. Saving will update that quarter's single draft.`;
+                    banner.classList.remove('hidden');
+                } else {
+                    banner.classList.add('hidden');
+                }
+            } else {
+                banner.classList.add('hidden');
+            }
+        };
+
+        const renderVrsKpis = () => {
+            const s = computeVrsSummary(window.vrsState.workbook);
+            const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+            set('vrs-kpi-output', `${vrsFmtMoney(s.outputVat)} AED`);
+            set('vrs-kpi-import', `${vrsFmtMoney(s.importVat)} AED`);
+            set('vrs-kpi-input', `${vrsFmtMoney(s.inputVat)} AED`);
+            set('vrs-kpi-net', `${vrsFmtMoney(s.netRefundable)} AED`);
+            set('vrs-kpi-rows', String(s.totalRows));
+        };
+
+        window.selectVrsSheet = (sheetKey) => {
+            window.vrsState.activeSheet = sheetKey;
+            renderVrsWorkbook();
+        };
+
+        window.addVrsSheetRow = () => {
+            const sheetDef = VRS_SHEETS.find(s => s.key === window.vrsState.activeSheet);
+            if (!sheetDef) return;
+            const branch = (window.branchList || []).find(b => b.name === window.selectedBranch) || {};
+            const from = vrsFmtDMY(document.getElementById('vrs-period-from')?.value || '');
+            const to = vrsFmtDMY(document.getElementById('vrs-period-to')?.value || '');
+            const row = {};
+            sheetDef.columns.forEach(col => {
+                if (col === 'Taxpayer TRN') row[col] = branch.trnNumber || '';
+                else if (col.startsWith('Company Name')) row[col] = window.selectedBranch || '';
+                else if (col === 'Reporting period from') row[col] = from;
+                else if (col === 'Reporting period to') row[col] = to;
+                else if (col === 'Transaction Type') row[col] = 'Tax Invoice';
+                else row[col] = '';
+            });
+            window.vrsState.workbook[sheetDef.key] = window.vrsState.workbook[sheetDef.key] || [];
+            window.vrsState.workbook[sheetDef.key].push(row);
+            renderVrsWorkbook();
+        };
+
+        window.deleteVrsSheetRow = (rowIdx) => {
+            const arr = window.vrsState.workbook[window.vrsState.activeSheet] || [];
+            arr.splice(rowIdx, 1);
+            renderVrsWorkbook();
+        };
+
+        window.updateVrsCell = (rowIdx, colName, value) => {
+            const arr = window.vrsState.workbook[window.vrsState.activeSheet] || [];
+            if (!arr[rowIdx]) return;
+            arr[rowIdx][colName] = value;
+            renderVrsKpis();
+        };
+
+        const renderVrsWorkbook = () => {
+            const tabsEl = document.getElementById('vrs-sheet-tabs');
+            const tableWrap = document.getElementById('vrs-sheet-table-wrap');
+            const titleEl = document.getElementById('vrs-active-sheet-title');
+            const subEl = document.getElementById('vrs-active-sheet-subtitle');
+            if (!tabsEl || !tableWrap) return;
+
+            tabsEl.innerHTML = VRS_SHEETS.map(s => {
+                const count = (window.vrsState.workbook[s.key] || []).length;
+                const active = s.key === window.vrsState.activeSheet;
+                return `<button type="button" onclick="selectVrsSheet('${s.key}')" class="shrink-0 px-3 py-2 text-xs font-bold rounded-t-lg border-t border-l border-r transition ${active ? 'bg-white text-emerald-700 border-gray-300 -mb-px' : 'bg-slate-200/70 text-slate-600 border-transparent hover:bg-slate-200'}">
+                    <span>${s.key}</span>
+                    <span class="ml-1.5 px-1.5 py-0.5 rounded-full text-[10px] ${count > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-300/70 text-slate-600'}">${count}</span>
+                </button>`;
+            }).join('');
+
+            const sheetDef = VRS_SHEETS.find(s => s.key === window.vrsState.activeSheet) || VRS_SHEETS[0];
+            if (titleEl) titleEl.textContent = sheetDef.key;
+            if (subEl) subEl.textContent = sheetDef.subtitle;
+
+            const rows = window.vrsState.workbook[sheetDef.key] || [];
+            const headerCells = sheetDef.columns.map(col =>
+                `<th class="bg-[#B4C7E7] text-slate-900 font-bold text-[11px] px-2.5 py-2 border border-slate-300 whitespace-nowrap">${vrsEsc(col)}</th>`
+            ).join('') + `<th class="bg-[#B4C7E7] text-slate-900 font-bold text-[11px] px-2 py-2 border border-slate-300 text-center w-10">#</th>`;
+
+            let bodyHtml = '';
+            if (rows.length === 0) {
+                bodyHtml = `<tr><td colspan="${sheetDef.columns.length + 1}" class="text-center py-8 text-xs text-gray-400">No rows in <strong>${vrsEsc(sheetDef.key)}</strong>. Select a quarter and click <strong>Fill / Populate Template</strong> or click <strong>+ Add Row</strong>.</td></tr>`;
+            } else {
+                bodyHtml = rows.map((r, rIdx) => {
+                    const tds = sheetDef.columns.map(col => {
+                        const val = r[col] != null ? r[col] : '';
+                        return `<td class="border border-gray-200 p-0 min-w-[120px]"><input type="text" value="${vrsEsc(val)}" onchange="updateVrsCell(${rIdx}, '${col.replace(/'/g, "\\'")}', this.value)" class="w-full px-2 py-1.5 text-xs text-gray-800 bg-transparent focus:bg-emerald-50 focus:outline-none"></td>`;
+                    }).join('');
+                    return `<tr class="hover:bg-slate-50">${tds}<td class="border border-gray-200 text-center p-1"><button type="button" onclick="deleteVrsSheetRow(${rIdx})" title="Remove row" class="text-rose-500 hover:text-rose-700 text-xs px-1.5 py-0.5"><i class="fas fa-times"></i></button></td></tr>`;
+                }).join('');
+            }
+
+            tableWrap.innerHTML = `<table class="w-full border-collapse text-left"><thead class="sticky top-0 z-10"><tr>${headerCells}</tr></thead><tbody>${bodyHtml}</tbody></table>`;
+            renderVrsKpis();
+        };
+
+        window.populateVatRefundTemplate = async () => {
+            if (!window.selectedBranch) {
+                customAlert('Please select a branch first from the top-right branch dropdown.', 'Branch Required');
+                return;
+            }
+            const from = document.getElementById('vrs-period-from')?.value;
+            const to = document.getElementById('vrs-period-to')?.value;
+            if (!from || !to) {
+                customAlert('Please select a quarter or valid From / To dates.', 'Date Range Required');
+                return;
+            }
+            if (from > to) {
+                customAlert('Reporting From date cannot be after Reporting To date.', 'Invalid Dates');
+                return;
+            }
+
+            const branchName = window.selectedBranch;
+            const branch = (window.branchList || []).find(b => b.name === branchName) || {};
+            const trn = branch.trnNumber || '';
+            const periodFromDMY = vrsFmtDMY(from);
+            const periodToDMY = vrsFmtDMY(to);
+
+            try {
+                const fetchCol = async (col) => {
+                    const snap = await getDocs(query(collection(db, path(col)), where('branch', '==', branchName)));
+                    return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                };
+                const [sales, purchases, imports, exports] = await Promise.all([
+                    fetchCol('salesVouchers'),
+                    fetchCol('purchaseVouchers'),
+                    fetchCol('importVouchers'),
+                    fetchCol('exportVouchers')
+                ]);
+
+                const inRange = (d) => d && d >= from && d <= to;
+                const wb = createEmptyVrsWorkbook();
+
+                // Box 1: Standard Rated Supplies (Sales)
+                sales.filter(v => inRange(v.date)).forEach(v => {
+                    const baseAmt = vrsNum(v.totalAmount);
+                    const vatAmt = v.vatOnInvoice !== undefined && v.vatOnInvoice !== '' ? vrsNum(v.vatOnInvoice) : vrsNum(v.vat5percent);
+                    wb['Box 1'].push({
+                        'Transaction Type': 'Tax Invoice',
+                        'Taxpayer TRN': trn,
+                        'Company Name / Member Company Name (If applicable)': branchName,
+                        'Tax Invoice/Tax credit note No': v.ourRef || v.customerRef || '',
+                        'Tax Invoice/Tax credit note Date': vrsFmtDMY(v.date),
+                        'Tax Invoice/Tax credit note Amount AED (before VAT)': baseAmt.toFixed(2),
+                        'Reporting period from': periodFromDMY,
+                        'Reporting period to': periodToDMY,
+                        'VAT Amount AED': vatAmt.toFixed(2),
+                        'Customer Name': v.partyName || '',
+                        'Customer TRN': v.trnNumber || '',
+                        'Clear description of the supply': v.mainItem || v.narration || 'Goods / Services',
+                        'VAT adjustments': '0.00'
+                    });
+                });
+
+                // Box 4: Zero Rated Supplies (Exports)
+                exports.filter(v => inRange(v.date)).forEach(v => {
+                    const invList = Array.isArray(v.invoices) && v.invoices.length > 0 ? v.invoices : null;
+                    if (invList) {
+                        invList.forEach(inv => {
+                            wb['Box 4'].push({
+                                'Transaction Type': 'Tax Invoice',
+                                'Taxpayer TRN': trn,
+                                'Company Name / Member Company Name (If applicable)': branchName,
+                                'Tax Invoice/Tax credit note No': inv.invoiceNo || v.ourRef || v.edRef || '',
+                                'Tax Invoice/Tax credit note Date': vrsFmtDMY(inv.date || v.date),
+                                'Reporting period from': periodFromDMY,
+                                'Reporting period to': periodToDMY,
+                                'Tax Invoice/Tax credit note Amount AED (before VAT)': vrsNum(inv.amount).toFixed(2),
+                                'Clear description of the supply': v.mainItem || v.narration || 'Export Supply',
+                                'Customer Name': v.partyName || '',
+                                'Customer TRN (if applicable)': v.trnNumber || '',
+                                'Location of the Customer': vrsLookupPartyLocation(v.partyName) || 'Outside UAE'
+                            });
+                        });
+                    } else {
+                        wb['Box 4'].push({
+                            'Transaction Type': 'Tax Invoice',
+                            'Taxpayer TRN': trn,
+                            'Company Name / Member Company Name (If applicable)': branchName,
+                            'Tax Invoice/Tax credit note No': v.ourRef || v.edRef || '',
+                            'Tax Invoice/Tax credit note Date': vrsFmtDMY(v.date),
+                            'Reporting period from': periodFromDMY,
+                            'Reporting period to': periodToDMY,
+                            'Tax Invoice/Tax credit note Amount AED (before VAT)': vrsNum(v.totalAmount).toFixed(2),
+                            'Clear description of the supply': v.mainItem || v.narration || 'Export Supply',
+                            'Customer Name': v.partyName || '',
+                            'Customer TRN (if applicable)': v.trnNumber || '',
+                            'Location of the Customer': vrsLookupPartyLocation(v.partyName) || 'Outside UAE'
+                        });
+                    }
+                });
+
+                // Box 6: Goods Imported into the UAE
+                imports.filter(v => inRange(v.date)).forEach(v => {
+                    const baseAmt = vrsNum(v.totalAmount);
+                    const vatAmt = v.vat !== undefined && v.vat !== '' ? vrsNum(v.vat) : vrsNum(v.vat5percent);
+                    wb['Box 6'].push({
+                        'Transaction Type': 'Customs Declaration',
+                        'Taxpayer TRN': trn,
+                        'Company Name / Member Company Name (If applicable)': branchName,
+                        'Tax Invoice/Tax credit note No': v.ourRef || v.edRef || '',
+                        'Tax Invoice/Tax credit note Date': vrsFmtDMY(v.date),
+                        'Tax Invoice/Tax credit note Amount AED (before VAT)': baseAmt.toFixed(2),
+                        'Reporting period from': periodFromDMY,
+                        'Reporting period to': periodToDMY,
+                        'Supplier Name': v.partyName || '',
+                        'Location of the Supplier': vrsLookupPartyLocation(v.partyName) || 'Outside UAE',
+                        'Name of the Customs Authority': 'Dubai Customs',
+                        'Customs Declaration Number': v.edRef || '',
+                        'Clear description of the transaction': v.mainItem || v.narration || 'Import of Goods',
+                        'VAT Amount AED': vatAmt.toFixed(2)
+                    });
+                });
+
+                // Box 9: Standard Rated Expenses (Purchases)
+                purchases.filter(v => inRange(v.date)).forEach(v => {
+                    const baseAmt = vrsNum(v.totalAmount);
+                    const vatAmt = v.vatOnInvoice !== undefined && v.vatOnInvoice !== '' ? vrsNum(v.vatOnInvoice) : vrsNum(v.vat5percent);
+                    wb['Box 9'].push({
+                        'Transaction Type': 'Tax Invoice',
+                        'Taxpayer TRN': trn,
+                        'Company Name / Member Company Name (If applicable)': branchName,
+                        'Tax Invoice/Tax credit note No': v.customerRef || v.ourRef || '',
+                        'Tax Invoice/Tax credit note Date': vrsFmtDMY(v.date),
+                        'Tax Invoice/Tax credit note Received Date': vrsFmtDMY(v.date),
+                        'Reporting period from': periodFromDMY,
+                        'Reporting period to': periodToDMY,
+                        'Tax Invoice/Tax credit note Amount AED (before VAT)': baseAmt.toFixed(2),
+                        'Supplier Name': v.partyName || '',
+                        "Supplier's TRN": v.trnNumber || '',
+                        'Clear description of the supply': v.mainItem || v.narration || 'Purchase / Expense',
+                        'VAT Amount AED': vatAmt.toFixed(2),
+                        'VAT Amount Recovered AED': vatAmt.toFixed(2),
+                        'VAT adjustments': '0.00'
+                    });
+                });
+
+                window.vrsState.workbook = wb;
+                renderVrsWorkbook();
+                updateVrsEditingBanner();
+
+                const summary = computeVrsSummary(wb);
+                customAlert(`Template populated for ${branchName} (${periodFromDMY} – ${periodToDMY}).\n\nBox 1 (Sales): ${wb['Box 1'].length} rows\nBox 4 (Exports): ${wb['Box 4'].length} rows\nBox 6 (Imports): ${wb['Box 6'].length} rows\nBox 9 (Purchases): ${wb['Box 9'].length} rows\n\nNet Refundable VAT: ${vrsFmtMoney(summary.netRefundable)} AED`, 'Template Populated');
+            } catch (err) {
+                console.error('Error populating VAT refund template:', err);
+                customAlert('Failed to fetch branch vouchers from database.', 'Error');
+            }
+        };
+
+        window.resetVatRefundTemplate = () => {
+            window.vrsState.editingDraftId = null;
+            window.vrsState.editingQuarterKey = null;
+            window.vrsState.workbook = createEmptyVrsWorkbook();
+            renderVrsWorkbook();
+            updateVrsEditingBanner();
+        };
+
+        window.saveVatRefundDraft = async () => {
+            if (!window.currentUserId) { customAlert('Please sign in first.', 'Auth Required'); return; }
+            if (!window.selectedBranch) { customAlert('Please select a branch first.', 'Branch Required'); return; }
+            const from = document.getElementById('vrs-period-from')?.value;
+            const to = document.getElementById('vrs-period-to')?.value;
+            if (!from || !to) { customAlert('Please select a quarter or From/To dates first.', 'Date Range Required'); return; }
+
+            const quarterKey = `${from}_${to}`;
+            const summary = computeVrsSummary(window.vrsState.workbook);
+            if (summary.totalRows === 0) {
+                customAlert('The template is currently empty. Please click "Fill / Populate Template" or add rows before saving to draft.', 'Empty Template');
+                return;
+            }
+
+            // Enforce: every quarter can have only one draft at a time
+            const existingDraft = (window.vrsState.claims || []).find(c =>
+                c.status === 'draft' && c.quarterKey === quarterKey && c.id !== window.vrsState.editingDraftId
+            );
+
+            let targetDraftId = window.vrsState.editingDraftId;
+            if (existingDraft) {
+                const ok = window.confirm(`A draft already exists for ${vrsFmtDMY(from)} – ${vrsFmtDMY(to)}.\n\nEvery quarter can have only one draft at a time. Click OK to update that existing draft, or Cancel.`);
+                if (!ok) return;
+                targetDraftId = existingDraft.id;
+            }
+
+            const actor = typeof window.actorName === 'function' ? window.actorName() : '';
+            const payload = {
+                branch: window.selectedBranch,
+                periodFrom: from,
+                periodTo: to,
+                quarterKey,
+                status: 'draft',
+                workbook: window.vrsState.workbook,
+                summary,
+                updatedAt: Timestamp.now(),
+                updatedBy: actor
+            };
+
+            try {
+                if (targetDraftId) {
+                    await updateDoc(doc(db, path('vatRefundClaims'), targetDraftId), payload);
+                    window.vrsState.editingDraftId = targetDraftId;
+                    vrsLog('update', { id: targetDraftId, periodFrom: from, periodTo: to, branch: window.selectedBranch }, 'Draft updated');
+                } else {
+                    payload.createdAt = Timestamp.now();
+                    payload.createdBy = actor;
+                    const ref = await addDoc(collection(db, path('vatRefundClaims')), payload);
+                    window.vrsState.editingDraftId = ref.id;
+                    vrsLog('create', { id: ref.id, periodFrom: from, periodTo: to, branch: window.selectedBranch }, 'Draft created');
+                }
+                await loadVatRefundClaims();
+                updateVrsEditingBanner();
+                customAlert(`VAT Refund Draft saved for ${vrsFmtDMY(from)} – ${vrsFmtDMY(to)}.\n\nYou can review and submit it from the "2. VAT REFUND DRAFT" tab.`, 'Draft Saved');
+            } catch (err) {
+                console.error('Error saving VAT refund draft:', err);
+                customAlert('Failed to save VAT refund draft. Check Firestore rules/connection.', 'Save Failed');
+            }
+        };
+
+        window.loadVatRefundClaims = async () => {
+            if (!window.currentUserId || !window.selectedBranch) {
+                window.vrsState.claims = [];
+                renderVrsClaimsLists();
+                return;
+            }
+            try {
+                const snap = await getDocs(query(collection(db, path('vatRefundClaims')), where('branch', '==', window.selectedBranch)));
+                const list = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                list.sort((a, b) => {
+                    const ta = a.updatedAt?.seconds || a.createdAt?.seconds || 0;
+                    const tb = b.updatedAt?.seconds || b.createdAt?.seconds || 0;
+                    return tb - ta;
+                });
+                window.vrsState.claims = list;
+            } catch (err) {
+                console.error('Error loading VAT refund claims:', err);
+                window.vrsState.claims = [];
+            }
+            renderVrsClaimsLists();
+            updateVrsEditingBanner();
+        };
+
+        const renderVrsClaimsLists = () => {
+            const claims = window.vrsState.claims || [];
+            const drafts = claims.filter(c => c.status === 'draft');
+            const submitted = claims.filter(c => c.status === 'pending' || c.status === 'received');
+            const pending = claims.filter(c => c.status === 'pending');
+
+            const draftBadge = document.getElementById('vrs-draft-count-badge');
+            if (draftBadge) {
+                draftBadge.textContent = String(drafts.length);
+                draftBadge.classList.toggle('hidden', drafts.length === 0);
+            }
+            const pendingBadge = document.getElementById('vrs-pending-count-badge');
+            if (pendingBadge) {
+                pendingBadge.textContent = String(pending.length);
+                pendingBadge.classList.toggle('hidden', pending.length === 0);
+            }
+            const alertDot = document.getElementById('vrs-section-alert-dot');
+            if (alertDot) alertDot.classList.toggle('hidden', drafts.length === 0 && pending.length === 0);
+
+            // 1) Drafts Table
+            const draftsTbody = document.getElementById('vrs-drafts-tbody');
+            if (draftsTbody) {
+                if (drafts.length === 0) {
+                    draftsTbody.innerHTML = '<tr><td colspan="5" class="text-center py-8 text-gray-400">No saved drafts for this branch.</td></tr>';
+                } else {
+                    draftsTbody.innerHTML = drafts.map(d => {
+                        const wb = d.workbook || {};
+                        const s = d.summary || computeVrsSummary(wb);
+                        const savedAt = d.updatedAt?.toDate ? vrsFmtDMY(d.updatedAt.toDate()) : '—';
+                        return `<tr>
+                            <td class="font-bold text-gray-800">${vrsFmtDMY(d.periodFrom)} – ${vrsFmtDMY(d.periodTo)}</td>
+                            <td class="text-gray-600">${savedAt}</td>
+                            <td class="text-xs text-gray-600">B1:${(wb['Box 1']||[]).length} / B4:${(wb['Box 4']||[]).length} / B6:${(wb['Box 6']||[]).length} / B9:${(wb['Box 9']||[]).length}</td>
+                            <td class="text-right font-bold text-emerald-700">${vrsFmtMoney(s.netRefundable)}</td>
+                            <td class="whitespace-nowrap space-x-1.5">
+                                <button type="button" onclick="openVrsClaimInTemplate('${d.id}')" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-bold"><i class="fas fa-pen mr-1"></i>Edit</button>
+                                <button type="button" onclick="exportVatRefundWorkbook('${d.id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 text-xs font-bold"><i class="fas fa-file-excel text-emerald-600 mr-1"></i>Excel</button>
+                                <button type="button" onclick="openVrsSubmitModal('${d.id}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 text-xs font-bold"><i class="fas fa-paper-plane mr-1"></i>Confirm &amp; Submit</button>
+                                <button type="button" onclick="deleteVrsDraft('${d.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 text-xs font-bold"><i class="fas fa-trash"></i></button>
+                            </td>
+                        </tr>`;
+                    }).join('');
+                }
+            }
+
+            // 2) History Table
+            const historyTbody = document.getElementById('vrs-history-tbody');
+            if (historyTbody) {
+                if (submitted.length === 0) {
+                    historyTbody.innerHTML = '<tr><td colspan="8" class="text-center py-8 text-gray-400">No submitted VAT refund claims yet for this branch.</td></tr>';
+                } else {
+                    historyTbody.innerHTML = submitted.map(c => {
+                        const s = c.summary || computeVrsSummary(c.workbook || {});
+                        const isRecvd = c.status === 'received';
+                        const badge = isRecvd
+                            ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Received</span>'
+                            : '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">Pending Receipt</span>';
+                        return `<tr>
+                            <td class="font-bold text-gray-800">${vrsFmtDMY(c.periodFrom)} – ${vrsFmtDMY(c.periodTo)}</td>
+                            <td class="text-gray-600">${vrsFmtDMY(c.submittedDate)}</td>
+                            <td class="text-gray-700 font-medium">${vrsEsc(c.ftaRef || '—')}</td>
+                            <td class="text-right font-bold text-gray-800">${vrsFmtMoney(s.netRefundable)}</td>
+                            <td>${badge}</td>
+                            <td class="text-gray-600">${isRecvd ? vrsFmtDMY(c.receivedDate) : '—'}</td>
+                            <td class="text-gray-600">${isRecvd ? vrsEsc(c.receivedBank || '—') : '—'}</td>
+                            <td class="whitespace-nowrap">
+                                <div class="flex items-center gap-1">
+                                    <button type="button" onclick="openVrsClaimInTemplate('${c.id}')" title="View in template" class="w-7 h-7 inline-flex items-center justify-center rounded-lg bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs"><i class="fas fa-eye"></i></button>
+                                    <button type="button" onclick="exportVatRefundWorkbook('${c.id}')" title="Download Excel" class="w-7 h-7 inline-flex items-center justify-center rounded-lg bg-slate-100 text-emerald-700 hover:bg-slate-200 text-xs"><i class="fas fa-file-excel"></i></button>
+                                    <button type="button" onclick="openVrsEditModal('${c.id}')" title="Edit details" class="w-7 h-7 inline-flex items-center justify-center rounded-lg bg-sky-50 text-sky-700 hover:bg-sky-100 text-xs"><i class="fas fa-pen"></i></button>
+                                    <button type="button" onclick="reverseVrsClaim('${c.id}')" title="${isRecvd ? 'Reverse receipt (back to Pending)' : 'Reverse submission (back to Draft)'}" class="w-7 h-7 inline-flex items-center justify-center rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100 text-xs"><i class="fas fa-rotate-left"></i></button>
+                                    <button type="button" onclick="deleteVrsClaim('${c.id}')" title="Delete claim" class="w-7 h-7 inline-flex items-center justify-center rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 text-xs"><i class="fas fa-trash"></i></button>
+                                </div>
+                            </td>
+                        </tr>`;
+                    }).join('');
+                }
+            }
+
+            // 3) Received Statement Table & KPIs
+            let totalClaimed = 0, totalPending = 0, totalReceived = 0;
+            submitted.forEach(c => {
+                const claimedAmt = vrsNum((c.summary || {}).netRefundable);
+                totalClaimed += claimedAmt;
+                if (c.status === 'received') {
+                    totalReceived += vrsNum(c.receivedAmount != null ? c.receivedAmount : claimedAmt);
+                } else {
+                    totalPending += claimedAmt;
+                }
+            });
+            const setTxt = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
+            setTxt('vrs-stmt-total-claimed', `${vrsFmtMoney(totalClaimed)} AED`);
+            setTxt('vrs-stmt-total-pending', `${vrsFmtMoney(totalPending)} AED`);
+            setTxt('vrs-stmt-total-received', `${vrsFmtMoney(totalReceived)} AED`);
+
+            const stmtTbody = document.getElementById('vrs-statement-tbody');
+            if (stmtTbody) {
+                const filter = window.vrsState.statementFilter || 'all';
+                const rows = submitted.filter(c => filter === 'all' || c.status === filter);
+                if (rows.length === 0) {
+                    stmtTbody.innerHTML = '<tr><td colspan="9" class="text-center py-8 text-gray-400">No records match this filter.</td></tr>';
+                } else {
+                    stmtTbody.innerHTML = rows.map(c => {
+                        const claimedAmt = vrsNum((c.summary || {}).netRefundable);
+                        const isRecvd = c.status === 'received';
+                        const badge = isRecvd
+                            ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">Received</span>'
+                            : '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">Pending to be Received</span>';
+                        const iconBtns = `
+                            <button type="button" onclick="openVrsEditModal('${c.id}')" title="Edit details" class="w-7 h-7 inline-flex items-center justify-center rounded-lg bg-sky-50 text-sky-700 hover:bg-sky-100 text-xs"><i class="fas fa-pen"></i></button>
+                            <button type="button" onclick="reverseVrsClaim('${c.id}')" title="${isRecvd ? 'Undo receipt (back to Pending)' : 'Reverse submission (back to Draft)'}" class="w-7 h-7 inline-flex items-center justify-center rounded-lg bg-amber-50 text-amber-700 hover:bg-amber-100 text-xs"><i class="fas fa-rotate-left"></i></button>
+                            <button type="button" onclick="deleteVrsClaim('${c.id}')" title="Delete claim" class="w-7 h-7 inline-flex items-center justify-center rounded-lg bg-rose-50 text-rose-600 hover:bg-rose-100 text-xs"><i class="fas fa-trash"></i></button>`;
+                        const primary = isRecvd
+                            ? `<span class="text-xs font-semibold text-emerald-700 mr-1"><i class="fas fa-check-double mr-1"></i>Completed</span>`
+                            : `<button type="button" onclick="openVrsReceivedModal('${c.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm mr-1"><i class="fas fa-check mr-1"></i>Mark Received</button>`;
+                        const actionBtn = `<div class="flex items-center gap-1 whitespace-nowrap">${primary}${iconBtns}</div>`;
+                        return `<tr>
+                            <td class="font-bold text-gray-800">${vrsFmtDMY(c.periodFrom)} – ${vrsFmtDMY(c.periodTo)}</td>
+                            <td class="text-gray-600">${vrsFmtDMY(c.submittedDate)}</td>
+                            <td class="text-gray-700">${vrsEsc(c.ftaRef || '—')}</td>
+                            <td class="text-right font-bold text-gray-800">${vrsFmtMoney(claimedAmt)}</td>
+                            <td>${badge}</td>
+                            <td class="text-gray-600">${isRecvd ? vrsFmtDMY(c.receivedDate) : '—'}</td>
+                            <td class="text-gray-700 font-medium">${isRecvd ? vrsEsc(c.receivedBank || '—') : '—'}</td>
+                            <td class="text-right font-bold ${isRecvd ? 'text-emerald-700' : 'text-gray-400'}">${isRecvd ? vrsFmtMoney(c.receivedAmount != null ? c.receivedAmount : claimedAmt) : '—'}</td>
+                            <td>${actionBtn}</td>
+                        </tr>`;
+                    }).join('');
+                }
+            }
+        };
+
+        window.openVrsClaimInTemplate = (claimId) => {
+            const claim = (window.vrsState.claims || []).find(c => c.id === claimId);
+            if (!claim) return;
+            const fromEl = document.getElementById('vrs-period-from');
+            const toEl = document.getElementById('vrs-period-to');
+            if (fromEl) fromEl.value = claim.periodFrom || '';
+            if (toEl) toEl.value = claim.periodTo || '';
+            window.onVrsCustomDateChange();
+
+            const wb = createEmptyVrsWorkbook();
+            VRS_SHEETS.forEach(s => {
+                wb[s.key] = Array.isArray(claim.workbook?.[s.key])
+                    ? JSON.parse(JSON.stringify(claim.workbook[s.key]))
+                    : [];
+            });
+            window.vrsState.workbook = wb;
+            window.vrsState.editingDraftId = claim.status === 'draft' ? claim.id : null;
+            window.switchVatRefundSectionTab('add-claim');
+            renderVrsWorkbook();
+            updateVrsEditingBanner();
+        };
+
+        window.deleteVrsDraft = async (draftId) => {
+            const c = (window.vrsState.claims || []).find(x => x.id === draftId) || { id: draftId };
+            promptForPassword(async () => {
+                try {
+                    await deleteDoc(doc(db, path('vatRefundClaims'), draftId));
+                    if (window.vrsState.editingDraftId === draftId) {
+                        window.resetVatRefundTemplate();
+                    }
+                    vrsLog('delete', c, 'Draft deleted');
+                    await loadVatRefundClaims();
+                } catch (err) {
+                    console.error('Error deleting draft:', err);
+                    customAlert('Failed to delete draft.', 'Error');
+                }
+            }, `To delete this VAT refund draft, please enter the password:`);
+        };
+
+        window.openVrsSubmitModal = (claimId) => {
+            const claim = (window.vrsState.claims || []).find(c => c.id === claimId);
+            if (!claim) return;
+            window.vrsState.submittingClaimId = claimId;
+            const s = claim.summary || computeVrsSummary(claim.workbook || {});
+            const sumEl = document.getElementById('vrs-submit-summary');
+            if (sumEl) {
+                sumEl.textContent = `Submit claim for ${vrsFmtDMY(claim.periodFrom)} – ${vrsFmtDMY(claim.periodTo)} (Net Refundable: ${vrsFmtMoney(s.netRefundable)} AED)? It will move to History and appear as Pending to be Received.`;
+            }
+            const dateEl = document.getElementById('vrs-submit-date');
+            if (dateEl) dateEl.value = new Date().toISOString().split('T')[0];
+            const refEl = document.getElementById('vrs-submit-ref');
+            if (refEl) refEl.value = '';
+            const modal = document.getElementById('vrs-submit-modal');
+            if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+        };
+
+        window.closeVrsSubmitModal = () => {
+            window.vrsState.submittingClaimId = null;
+            const modal = document.getElementById('vrs-submit-modal');
+            if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+        };
+
+        window.confirmSubmitVatRefundDraft = async () => {
+            const claimId = window.vrsState.submittingClaimId;
+            if (!claimId) return;
+            const c = (window.vrsState.claims || []).find(x => x.id === claimId) || { id: claimId };
+            const submittedDate = document.getElementById('vrs-submit-date')?.value || new Date().toISOString().split('T')[0];
+            const ftaRef = (document.getElementById('vrs-submit-ref')?.value || '').trim();
+            const actor = typeof window.actorName === 'function' ? window.actorName() : '';
+            try {
+                await updateDoc(doc(db, path('vatRefundClaims'), claimId), {
+                    status: 'pending',
+                    submittedDate,
+                    ftaRef,
+                    submittedAt: Timestamp.now(),
+                    updatedAt: Timestamp.now(),
+                    updatedBy: actor
+                });
+                vrsLog('update', c, `Draft submitted (draft → pending)${ftaRef ? ', FTA Ref ' + ftaRef : ''}`);
+                if (window.vrsState.editingDraftId === claimId) {
+                    window.resetVatRefundTemplate();
+                }
+                window.closeVrsSubmitModal();
+                await loadVatRefundClaims();
+                customAlert('Claim confirmed & submitted! It is now in History and Pending to be Received.', 'Claim Submitted');
+            } catch (err) {
+                console.error('Error submitting draft:', err);
+                customAlert('Failed to submit draft.', 'Error');
+            }
+        };
+
+        window.setVrsStatementFilter = (filter) => {
+            window.vrsState.statementFilter = filter;
+            ['all', 'pending', 'received'].forEach(f => {
+                const btn = document.getElementById(`vrs-stmt-filter-${f}`);
+                if (!btn) return;
+                btn.className = f === filter
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-bold bg-indigo-600 text-white'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-bold bg-gray-100 text-gray-700 hover:bg-gray-200';
+            });
+            renderVrsClaimsLists();
+        };
+
+        window.openVrsReceivedModal = (claimId) => {
+            const claim = (window.vrsState.claims || []).find(c => c.id === claimId);
+            if (!claim) return;
+            window.vrsState.receivingClaimId = claimId;
+            const s = claim.summary || computeVrsSummary(claim.workbook || {});
+            const sumEl = document.getElementById('vrs-received-summary');
+            if (sumEl) {
+                sumEl.textContent = `Claim Period: ${vrsFmtDMY(claim.periodFrom)} – ${vrsFmtDMY(claim.periodTo)} (Claimed: ${vrsFmtMoney(s.netRefundable)} AED)`;
+            }
+            const dateEl = document.getElementById('vrs-received-date');
+            if (dateEl) dateEl.value = new Date().toISOString().split('T')[0];
+            const bankEl = document.getElementById('vrs-received-bank');
+            if (bankEl) bankEl.value = '';
+            const amtEl = document.getElementById('vrs-received-amount');
+            if (amtEl) amtEl.value = s.netRefundable.toFixed(2);
+            const remEl = document.getElementById('vrs-received-remarks');
+            if (remEl) remEl.value = '';
+            const modal = document.getElementById('vrs-received-modal');
+            if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+        };
+
+        window.closeVrsReceivedModal = () => {
+            window.vrsState.receivingClaimId = null;
+            const modal = document.getElementById('vrs-received-modal');
+            if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+        };
+
+        window.saveVrsReceivedDetails = async () => {
+            const claimId = window.vrsState.receivingClaimId;
+            const claim = (window.vrsState.claims || []).find(c => c.id === claimId);
+            if (!claim) return;
+
+            const receivedDate = document.getElementById('vrs-received-date')?.value || '';
+            const receivedBank = (document.getElementById('vrs-received-bank')?.value || '').trim();
+            const receivedAmount = vrsNum(document.getElementById('vrs-received-amount')?.value);
+            const receivedRemarks = (document.getElementById('vrs-received-remarks')?.value || '').trim();
+
+            if (!receivedDate) { customAlert('Please enter the Received Date.', 'Required'); return; }
+            if (!receivedBank) { customAlert('Please enter the Bank name where the refund was received.', 'Required'); return; }
+            if (receivedAmount <= 0) { customAlert('Please enter a valid Received Amount.', 'Required'); return; }
+
+            const actor = typeof window.actorName === 'function' ? window.actorName() : '';
+            try {
+                await updateDoc(doc(db, path('vatRefundClaims'), claimId), {
+                    status: 'received',
+                    receivedDate,
+                    receivedBank,
+                    receivedAmount: Math.round(receivedAmount * 100) / 100,
+                    receivedRemarks,
+                    receivedAt: Timestamp.now(),
+                    updatedAt: Timestamp.now(),
+                    updatedBy: actor
+                });
+
+                // Also record in vatRefunds so VAT Refund Ledger stays in sync
+                const applied = claim.submittedDate ? new Date(claim.submittedDate + 'T00:00:00') : null;
+                const recvd = new Date(receivedDate + 'T00:00:00');
+                const daysToReceive = (applied && !isNaN(applied.getTime()) && !isNaN(recvd.getTime()))
+                    ? Math.max(0, Math.ceil((recvd - applied) / 86400000))
+                    : 0;
+
+                await addDoc(collection(db, path('vatRefunds')), {
+                    branch: claim.branch,
+                    filingDate: claim.submittedDate || claim.periodTo || '',
+                    refundDate: receivedDate,
+                    refundAmount: Math.round(receivedAmount * 100) / 100,
+                    daysToReceive,
+                    bank: receivedBank,
+                    ftaRef: claim.ftaRef || '',
+                    vatRefundClaimId: claimId,
+                    createdAt: Timestamp.now(),
+                    createdBy: actor,
+                    updatedAt: Timestamp.now(),
+                    updatedBy: actor
+                });
+
+                vrsLog('update', claim, `Marked received: ${receivedAmount} AED in ${receivedBank} on ${receivedDate}`);
+                window.closeVrsReceivedModal();
+                await loadVatRefundClaims();
+                customAlert(`Status updated to Received (${receivedBank} on ${vrsFmtDMY(receivedDate)}).`, 'Refund Received');
+            } catch (err) {
+                console.error('Error marking VAT refund received:', err);
+                customAlert('Failed to update received status.', 'Error');
+            }
+        };
+
+        window.exportVatRefundWorkbook = (claimId) => {
+            if (typeof XLSX === 'undefined') {
+                customAlert('Excel library (XLSX) is not loaded.', 'Export Unavailable');
+                return;
+            }
+            let wbData = window.vrsState.workbook;
+            let from = document.getElementById('vrs-period-from')?.value || '';
+            let to = document.getElementById('vrs-period-to')?.value || '';
+            let branchName = window.selectedBranch || 'Branch';
+
+            if (claimId) {
+                const claim = (window.vrsState.claims || []).find(c => c.id === claimId);
+                if (!claim) return;
+                wbData = claim.workbook || {};
+                from = claim.periodFrom || '';
+                to = claim.periodTo || '';
+                branchName = claim.branch || branchName;
+            }
+
+            const xlsxWb = XLSX.utils.book_new();
+            VRS_SHEETS.forEach(s => {
+                const rows = wbData[s.key] || [];
+                const aoa = [s.columns];
+                rows.forEach(r => {
+                    aoa.push(s.columns.map(col => r[col] != null ? r[col] : ''));
+                });
+                const ws = XLSX.utils.aoa_to_sheet(aoa);
+                XLSX.utils.book_append_sheet(xlsxWb, ws, s.key);
+            });
+
+            const safeBranch = branchName.replace(/[^a-zA-Z0-9_-]+/g, '_');
+            const filename = `VAT_Refund_Claim_${safeBranch}_${from || 'start'}_to_${to || 'end'}.xlsx`;
+            XLSX.writeFile(xlsxWb, filename);
+        };
+
+        const vrsDeleteLinkedRefunds = async (claimId) => {
+            const snap = await getDocs(query(collection(db, path('vatRefunds')), where('vatRefundClaimId', '==', claimId)));
+            await Promise.all(snap.docs.map(d => deleteDoc(d.ref)));
+            return snap.docs.length;
+        };
+        const vrsClaimLabel = (c) => `${vrsFmtDMY(c.periodFrom)} – ${vrsFmtDMY(c.periodTo)}`;
+        const vrsLog = (action, c, detail) => {
+            if (typeof window.logActivity === 'function') {
+                window.logActivity({ action, entityType: 'VAT Refund Claim', entity: 'vatRefundClaims', ref: vrsClaimLabel(c), branch: c.branch || window.selectedBranch || '', detail, docId: c.id || '' });
+            }
+        };
+
+        window.reverseVrsClaim = async (claimId) => {
+            const c = (window.vrsState.claims || []).find(x => x.id === claimId);
+            if (!c) return;
+            const actor = typeof window.actorName === 'function' ? window.actorName() : '';
+            try {
+                if (c.status === 'received') {
+                    if (!window.confirm(`Reverse RECEIPT for ${vrsClaimLabel(c)}?\n\nStatus will go back to "Pending to be Received" and the linked VAT Refund ledger entry will be removed.`)) return;
+                    const removed = await vrsDeleteLinkedRefunds(claimId);
+                    await updateDoc(doc(db, path('vatRefundClaims'), claimId), {
+                        status: 'pending', receivedDate: '', receivedBank: '', receivedAmount: null, receivedRemarks: '', receivedAt: null,
+                        updatedAt: Timestamp.now(), updatedBy: actor
+                    });
+                    vrsLog('reverse', c, `Receipt reversed (received → pending); ${removed} ledger entr${removed === 1 ? 'y' : 'ies'} removed`);
+                    customAlert('Receipt reversed. Claim is back to Pending to be Received.', 'Reversed');
+                } else if (c.status === 'pending') {
+                    const clash = (window.vrsState.claims || []).find(x => x.id !== claimId && x.status === 'draft' && x.quarterKey === c.quarterKey);
+                    if (clash) { customAlert(`Cannot reverse: a draft already exists for ${vrsClaimLabel(c)}. Every quarter can have only one draft. Delete or submit that draft first.`, 'One Draft Per Quarter'); return; }
+                    if (!window.confirm(`Reverse SUBMISSION for ${vrsClaimLabel(c)}?\n\nThe claim will move back to VAT REFUND DRAFT.`)) return;
+                    await updateDoc(doc(db, path('vatRefundClaims'), claimId), {
+                        status: 'draft', submittedDate: '', ftaRef: '', submittedAt: null,
+                        updatedAt: Timestamp.now(), updatedBy: actor
+                    });
+                    vrsLog('reverse', c, 'Submission reversed (pending → draft)');
+                    customAlert('Submission reversed. The claim is back in VAT REFUND DRAFT.', 'Reversed');
+                } else { return; }
+                await loadVatRefundClaims();
+            } catch (err) {
+                console.error('Error reversing claim:', err);
+                customAlert('Failed to reverse this claim.', 'Error');
+            }
+        };
+
+        window.deleteVrsClaim = async (claimId) => {
+            const c = (window.vrsState.claims || []).find(x => x.id === claimId);
+            if (!c) return;
+            const extra = c.status === 'received' ? ' The linked VAT Refund ledger entry will also be deleted.' : '';
+            promptForPassword(async () => {
+                try {
+                    const removed = await vrsDeleteLinkedRefunds(claimId);
+                    await deleteDoc(doc(db, path('vatRefundClaims'), claimId));
+                    if (window.vrsState.editingDraftId === claimId) window.resetVatRefundTemplate();
+                    vrsLog('delete', c, `Claim deleted (was ${c.status}); ${removed} ledger entr${removed === 1 ? 'y' : 'ies'} removed`);
+                    await loadVatRefundClaims();
+                } catch (err) {
+                    console.error('Error deleting claim:', err);
+                    customAlert('Failed to delete this claim.', 'Error');
+                }
+            }, `Permanently DELETE VAT refund claim for ${vrsClaimLabel(c)} (status: ${c.status})?${extra} Please enter the password:`);
+        };
+
+        window.openVrsEditModal = (claimId) => {
+            const c = (window.vrsState.claims || []).find(x => x.id === claimId);
+            if (!c) return;
+            window.vrsState.editingClaimId = claimId;
+            const isRecvd = c.status === 'received';
+            const s = c.summary || computeVrsSummary(c.workbook || {});
+            const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v == null ? '' : v; };
+            const sumEl = document.getElementById('vrs-edit-summary');
+            if (sumEl) sumEl.textContent = `Claim Period: ${vrsClaimLabel(c)} • Claimed: ${vrsFmtMoney(s.netRefundable)} AED • Status: ${isRecvd ? 'Received' : 'Pending'}`;
+            set('vrs-edit-submitted-date', c.submittedDate || '');
+            set('vrs-edit-fta-ref', c.ftaRef || '');
+            set('vrs-edit-received-date', c.receivedDate || '');
+            set('vrs-edit-received-amount', c.receivedAmount != null ? c.receivedAmount : '');
+            set('vrs-edit-received-bank', c.receivedBank || '');
+            set('vrs-edit-received-remarks', c.receivedRemarks || '');
+            const rf = document.getElementById('vrs-edit-received-fields');
+            if (rf) { rf.classList.toggle('hidden', !isRecvd); rf.classList.toggle('grid', isRecvd); }
+            const modal = document.getElementById('vrs-edit-modal');
+            if (modal) { modal.classList.remove('hidden'); modal.classList.add('flex'); }
+        };
+
+        window.closeVrsEditModal = () => {
+            window.vrsState.editingClaimId = null;
+            const modal = document.getElementById('vrs-edit-modal');
+            if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+        };
+
+        window.saveVrsEditDetails = async () => {
+            const claimId = window.vrsState.editingClaimId;
+            const c = (window.vrsState.claims || []).find(x => x.id === claimId);
+            if (!c) return;
+            const val = (id) => (document.getElementById(id)?.value || '').trim();
+            const submittedDate = val('vrs-edit-submitted-date');
+            const ftaRef = val('vrs-edit-fta-ref');
+            if (!submittedDate) { customAlert('Submitted Date is required.', 'Required'); return; }
+            const actor = typeof window.actorName === 'function' ? window.actorName() : '';
+            const upd = { submittedDate, ftaRef, updatedAt: Timestamp.now(), updatedBy: actor };
+            let refundUpd = null;
+            if (c.status === 'received') {
+                const receivedDate = val('vrs-edit-received-date');
+                const receivedBank = val('vrs-edit-received-bank');
+                const receivedAmount = Math.round(vrsNum(val('vrs-edit-received-amount')) * 100) / 100;
+                if (!receivedDate || !receivedBank || receivedAmount <= 0) { customAlert('Received Date, Bank and a valid Amount are required.', 'Required'); return; }
+                Object.assign(upd, { receivedDate, receivedBank, receivedAmount, receivedRemarks: val('vrs-edit-received-remarks') });
+                const a = new Date(submittedDate + 'T00:00:00'), r = new Date(receivedDate + 'T00:00:00');
+                const daysToReceive = (!isNaN(a) && !isNaN(r)) ? Math.max(0, Math.ceil((r - a) / 86400000)) : 0;
+                refundUpd = { filingDate: submittedDate, refundDate: receivedDate, refundAmount: receivedAmount, bank: receivedBank, ftaRef, daysToReceive, updatedAt: Timestamp.now(), updatedBy: actor };
+            }
+            try {
+                await updateDoc(doc(db, path('vatRefundClaims'), claimId), upd);
+                if (refundUpd) {
+                    const snap = await getDocs(query(collection(db, path('vatRefunds')), where('vatRefundClaimId', '==', claimId)));
+                    if (snap.empty) {
+                        await addDoc(collection(db, path('vatRefunds')), { branch: c.branch, vatRefundClaimId: claimId, createdAt: Timestamp.now(), createdBy: actor, ...refundUpd });
+                    } else {
+                        await Promise.all(snap.docs.map(d => updateDoc(d.ref, refundUpd)));
+                    }
+                }
+                vrsLog('update', c, c.status === 'received' ? 'Submitted & received details edited' : 'Submitted details edited');
+                window.closeVrsEditModal();
+                await loadVatRefundClaims();
+                customAlert('Claim details updated.', 'Saved');
+            } catch (err) {
+                console.error('Error editing claim:', err);
+                customAlert('Failed to update claim details.', 'Error');
+            }
+        };
+
+        window.initVatRefundSection = () => {
+            vrsBuildQuarterOptions();
+            renderVrsWorkbook();
+            loadVatRefundClaims();
+        };
+
+        const VRS_SECTION_META = {
+            'add-claim': { label: '1. ADD NEW VAT REFUND CLAIM', icon: 'fa-plus-circle' },
+            'drafts': { label: '2. VAT REFUND DRAFT', icon: 'fa-file-pen' },
+            'claims-history': { label: '3. HISTORY OF OLD VAT REFUND CLAIMS', icon: 'fa-database' },
+            'received-statement': { label: '4. VAT REFUNDS RECEIVED STATEMENT', icon: 'fa-file-invoice-dollar' }
+        };
+        window.toggleVrsSectionMenu = (ev, forceOpen) => {
+            if (ev) ev.stopPropagation();
+            const menu = document.getElementById('vrs-section-menu');
+            const chev = document.getElementById('vrs-section-chevron');
+            if (!menu) return;
+            const open = typeof forceOpen === 'boolean' ? forceOpen : menu.classList.contains('hidden');
+            menu.classList.toggle('hidden', !open);
+            if (chev) chev.classList.toggle('rotate-180', open);
+        };
+        window.pickVrsSection = (tabId) => {
+            window.toggleVrsSectionMenu(null, false);
+            window.switchVatRefundSectionTab(tabId);
+        };
+        const updateVrsSectionTrigger = (tabId) => {
+            const meta = VRS_SECTION_META[tabId] || VRS_SECTION_META['add-claim'];
+            const lbl = document.getElementById('vrs-section-current-label');
+            const ico = document.getElementById('vrs-section-current-icon');
+            if (lbl) lbl.textContent = meta.label;
+            if (ico) ico.className = `fas ${meta.icon}`;
+        };
+        document.addEventListener('click', (e) => {
+            const wrap = document.getElementById('vrs-section-dropdown');
+            if (wrap && !wrap.contains(e.target)) window.toggleVrsSectionMenu(null, false);
+        });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') window.toggleVrsSectionMenu(null, false); });
+
+        window.updateVrsSubBarVisibility = () => {
+            const bar = document.getElementById('vrs-sub-bar');
+            if (!bar) return;
+            const page = document.getElementById('vatRefundSection-content');
+            const onPage = page && !page.classList.contains('hidden');
+            const show = onPage && (window.vrsState?.activeTab || 'add-claim') === 'add-claim';
+            bar.classList.toggle('hidden', !show);
+            bar.classList.toggle('flex', !!show);
+            const kpiBar = document.getElementById('vrs-kpi-bar');
+            if (kpiBar) {
+                kpiBar.classList.toggle('hidden', !show);
+                kpiBar.classList.toggle('flex', !!show);
+            }
+        };
+
+        window.switchVatRefundSectionTab = (tabId) => {
+            window.vrsState.activeTab = tabId;
+            document.querySelectorAll('.vrs-tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.vrs-tab-btn').forEach(btn => {
+                btn.classList.remove('bg-emerald-600', 'text-white', 'shadow', 'border-emerald-600');
+                btn.classList.add('bg-white', 'text-gray-700', 'border-gray-200', 'hover:bg-gray-100');
+            });
+
+            const targetContent = document.getElementById(`vrs-tab-${tabId}`);
+            if (targetContent) targetContent.classList.remove('hidden');
+
+            const targetBtn = document.getElementById(`vrs-tab-btn-${tabId}`);
+            if (targetBtn) {
+                targetBtn.classList.remove('bg-white', 'text-gray-700', 'border-gray-200', 'hover:bg-gray-100');
+                targetBtn.classList.add('bg-emerald-600', 'text-white', 'shadow', 'border-emerald-600');
+            }
+
+            if (tabId === 'drafts' || tabId === 'claims-history' || tabId === 'received-statement') {
+                loadVatRefundClaims();
+            }
+            updateVrsSectionTrigger(tabId);
+            window.updateVrsSubBarVisibility();
         };
 
         // --- GLOBAL EXCEL SALES IMPORT STATE ---
@@ -12715,7 +14252,7 @@
                 'mainDashboard', 'branchDashboard', 'branches', 'customers', 
                 'sales', 'purchase', 'payment', 'receipt', 'import', 'export', 'vatSubmission', 'vatRefund',
                 'salesLedger', 'purchaseLedger', 'paymentLedger', 'receiptLedger', 'importLedger', 'exportLedger', 'vatRefundLedger',
-                'partyLedgerList', 'detailedPartyLedger', 'quarterlyReport', 'worksheet', 'vatSubmittedDetails', 'importData', 'logHistory'
+                'partyLedgerList', 'detailedPartyLedger', 'quarterlyReport', 'worksheet', 'vatSubmittedDetails', 'importData', 'logHistory', 'vatRefundSection'
             ];
             
             allIds.forEach(id => {
@@ -12732,6 +14269,12 @@
             if (_formContainer) _formContainer.classList.toggle('has-ledger', contentElement.classList.contains('ledger-fixed'));
             const _custTools = document.getElementById('customers-top-tools');
             if (_custTools) _custTools.classList.toggle('hidden', formName !== 'customers');
+            const _vrsTools = document.getElementById('vrs-top-tools');
+            if (_vrsTools) {
+                _vrsTools.classList.toggle('hidden', formName !== 'vatRefundSection');
+                _vrsTools.classList.toggle('flex', formName === 'vatRefundSection');
+            }
+            if (typeof window.updateVrsSubBarVisibility === 'function') window.updateVrsSubBarVisibility();
             if (formName !== 'customers') {
                 const _csw = document.getElementById('customer-search-wrap');
                 if (_csw) _csw.classList.add('hidden');
@@ -12778,11 +14321,21 @@
             let title = formName.replace(/([A-Z])/g, ' $1').replace(/^./, str => str.toUpperCase());
             if (formName === 'customers') title = 'Manage Customers';
             if (formName === 'vatSubmittedDetails') title = 'VATS SUBMITTED DETAILS';
+            if (formName === 'vatRefundSection') {
+                title = 'VAT REFUND SECTION';
+                if (typeof window.initVatRefundSection === 'function') window.initVatRefundSection();
+            }
             if (formName === 'importData') {
                 title = 'Import Data';
                 window.updateImportBranchUI();
             }
             document.getElementById('page-title').innerText = title;
+            const _pt = document.getElementById('page-title');
+            if (_pt) {
+                _pt.classList.toggle('md:text-2xl', formName !== 'vatRefundSection');
+                _pt.classList.toggle('text-xl', formName !== 'vatRefundSection');
+                _pt.classList.toggle('text-base', formName === 'vatRefundSection');
+            }
 
             if (formName === 'mainDashboard') window.showMainDashboardIdle();
             else if (formName === 'branchDashboard') window.updateBranchDashboard();
